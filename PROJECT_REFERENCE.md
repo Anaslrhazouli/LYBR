@@ -1,0 +1,198 @@
+# LYBR Project Reference
+
+_Last updated: 2025-12-01 (i18n FR/EN, Booking Calendar View, Improved Booking Modal)_
+
+## 1. Vision & Product Scope
+- **Goal**: Build a booking platform where artists discover recording/creation studios, request sessions, and manage collaboration logistics with hosts.
+- **Primary actors**: `artist`, `host`, `admin` (reserved for moderation & ops).
+- **Guiding principles**: secure authentication, predictable booking lifecycle, transparent pricing/payments, messaging-first collaboration, cross-platform reach (web + mobile).
+
+## 2. Architecture Snapshot (Current State)
+### Backend (`LYBR-api`)
+- NestJS 11 w/ Prisma ORM, PostgreSQL datastore.
+- Auth module: JWT-based register/login/me endpoints, bcrypt hashing, role-aware guard layer.
+- Studios module: 
+  - Host-only creation with equipment support (nested create).
+  - Public listing with host metadata and future slots count.
+  - Enriched `/studios/:id` (host + equipment + future slots + latest reviews).
+  - Full CRUD: `POST`, `GET`, `PUT /:id`, `DELETE /:id` with ownership guards.
+  - Slot CRUD with overlap prevention + booked-slot edit guard.
+- Bookings module: artists can request partial slots (flexible start/duration), hosts confirm/cancel (status tied to `BookingStatus` enum), slot availability toggles automatically, and `GET /bookings` supports pagination + filters.
+- Reviews module: artists can review studios after confirmed bookings pass, with rating (1-5) and optional comment. Auto-updates studio average rating.
+- Users module: profile management (view/edit), password change, public profile lookup.
+- Prisma schema models: `User`, `Studio`, `Equipment`, `Slot`, `Booking`, `Review`, `Conversation`, `Message`, `ConversationParticipant`.
+- Testing scaffold: default e2e sample (`test/app.e2e-spec.ts`).
+
+### Database
+- Dockerized PostgreSQL (`LYBR-infra/docker-compose.yml`), seeded via Prisma migrations.
+- Schema includes enums: `BookingStatus`, `PaymentStatus`, `UserRole`.
+
+### Infrastructure (`LYBR-infra`)
+- Compose stack: `postgres`, `redis`, `minio`. Redis/MinIO are unused in code today but earmarked for caching/sessions and file storage.
+
+### Web Frontend (`LYBR-web`)
+- React + Vite + TailwindCSS with custom design system.
+- **Design System**:
+  - Colors: Primary (#FB350E red), Dark (#29235C purple), Light (#F2F4F5).
+  - Typography: Satoshi (body), Kaushan Script (display titles via `font-display`).
+  - Reusable UI components: Button, Card, Input, Textarea, Select, Alert, Modal.
+- **Completed Features**:
+  - Auth: Login/Register forms with JWT persistence.
+  - Discover Studios: Grid of StudioCards with slots count badges.
+  - Search & Filters: Real-time filtering by city, price range (dual slider), and equipment.
+  - Studio Detail Page: Hero image, equipment display, reviews, booking widget.
+  - Flexible Booking Modal: Clean dropdown-based time selection (start/end) with auto-calculated duration.
+  - Host Dashboard: My Studios list, Create/Edit studio forms with EquipmentSelector.
+  - Bookings Board: Kanban-style board with list/calendar toggle, pending/confirmed/cancelled columns, review submission for past bookings.
+  - Bookings Calendar: Monthly calendar view with booking indicators, day selection panel, status badges.
+  - Reviews: Submit reviews with star rating from bookings board, display on studio detail page, success animation, reviewed badge display.
+  - Profile: View profile with stats, edit profile form, password change modal.
+  - Navbar: Role-aware navigation with active state detection.
+  - i18n: Full French/English internationalization with browser detection and language switcher (flag icons).
+- **Component Library**:
+  - `StudioCard` - Reusable studio preview card.
+  - `StudioForm` - Shared form for create/edit with equipment.
+  - `EquipmentSelector` - Airbnb-style picker with categories and quantities.
+  - `EquipmentDisplay` - Grouped display for studio detail page.
+  - `BookingModal` - Dropdown-based time selection (start/end) with auto-calculated duration badge.
+  - `BookingsCalendar` - Monthly calendar view with booking indicators and day selection panel.
+  - `ReviewModal` - Star rating picker with success animation.
+  - `SearchFilters` - Real-time search bar with expandable filters panel.
+  - `PriceRangeSlider` - Dual-thumb slider for min/max price selection.
+  - `LanguageSwitcher` - Flag-based FR/EN language toggle.
+  - Icons system via Font Awesome.
+- **i18n System**:
+  - react-i18next with browser language detection.
+  - Translation files: `src/i18n/locales/en.json`, `src/i18n/locales/fr.json`.
+  - Date formatting with date-fns locale support.
+
+### Mobile (`LYBR-mobile`)
+- Placeholder directory; no implementation yet.
+
+## 3. Completed Milestones
+- ✅ Local infra bootstrap with Docker (Postgres, Redis, MinIO).
+- ✅ Prisma schema + initial migration (`20251017155859_init`).
+- ✅ AuthN/AuthZ flow (register/login/me, JWT guard, role decorator & guard).
+- ✅ Studios API with full CRUD (create, read, update, delete) + ownership guards.
+- ✅ Equipment model and nested create/update in studio endpoints.
+- ✅ Studio details endpoint w/ slots, reviews, equipment, host info.
+- ✅ Slot management with overlap prevention and booked-slot protection.
+- ✅ Bookings module (artist request with flexible times, host approval/cancel).
+- ✅ Search & filter endpoint (city, price range, equipment, text search).
+- ✅ Filter options endpoint for dynamic dropdown/slider data.
+- ✅ React frontend with TanStack Query + Axios API client layer.
+- ✅ Custom design system (colors, typography, component library).
+- ✅ Discover page with StudioCard grid and real-time search/filters.
+- ✅ Studio detail page with equipment display and booking widget.
+- ✅ Flexible BookingModal for partial slot booking.
+- ✅ Host studio management (create, edit with pen icon, delete).
+- ✅ EquipmentSelector component (Airbnb-style with icons).
+- ✅ Bookings board with Kanban columns.
+- ✅ Prisma seed script for demo data.
+- ✅ Reviews API and display on studio detail page.
+- ✅ Profile pages (view/edit) with password change.
+- ✅ i18n internationalization (French/English) with react-i18next.
+- ✅ Bookings calendar view with monthly navigation and day selection.
+- ✅ Improved BookingModal with dropdown time selectors.
+
+## 4. Operational Notes & Known Constraints
+- **Environment**: copy `.env.example` → `.env`; default `DATABASE_URL` targets docker compose Postgres.
+- **Prisma**: run `npm run prisma:migrate` for schema changes, `npm run prisma:generate` after DTO/model edits.
+- **Backend dev**: `npm run start:dev` (requires DB up). Port 3000.
+- **Frontend dev**: in `LYBR-web`, `npm run dev` (defaults to http://localhost:5174). Ensure API CORS whitelist includes frontend origin.
+- **Testing**: only placeholder; real unit/e2e suites pending.
+- **Redis/MinIO**: running but unreferenced; plan integration or remove to simplify until needed.
+
+## 5. Roadmap & Next Steps
+### Phase 1 – MVP Completion (Current)
+_Backend_
+1. ✅ **Slot management**: CRUD for studio availability with host ownership checks.
+2. ✅ **Booking requests**: artist endpoint to request slot with flexible time selection.
+3. ✅ **Studio CRUD**: Full create, read, update, delete with equipment support.
+4. ✅ **Validation & guards**: role-based access, ownership verification.
+5. ✅ **Search & filters**: City, price range, equipment filtering on studio list endpoint.
+6. ✅ **Reviews API**: Artists can submit reviews after confirmed bookings pass (POST /reviews, GET endpoints, auto-rating update).
+7. ✅ **Profile API**: GET /users/profile (own), GET /users/:id (public), PATCH /users/profile (update) with stats.
+
+_Frontend_
+1. ✅ **API client layer**: TanStack Query + Axios with token injection.
+2. ✅ **Host dashboard**: Create/edit studios, equipment selector, slot management.
+3. ✅ **Artist flow**: Discover studios, detail page, flexible booking modal.
+4. ✅ **Bookings board**: Kanban view for managing booking statuses.
+5. ✅ **Search UI**: Real-time filters (city, price range slider, equipment) on Discover page.
+6. ✅ **Reviews UI**: Submit reviews from bookings board with star rating, success animation, and reviewed badge.
+7. ✅ **Reviews display**: Show reviews on studio detail page with star ratings, reviewer info, and comments.
+8. ✅ **Profile pages**: User profile view and edit with stats, bio, avatar, and password change.
+9. ✅ **i18n**: Full French/English internationalization with language switcher and date localization.
+10. ✅ **Bookings Calendar**: Monthly calendar view with list/calendar toggle, booking indicators, and day selection panel.
+11. ✅ **BookingModal UX**: Redesigned with clean dropdown selectors for start/end times.
+
+_Infra & Ops_
+1. ✅ Seed scripts for demo data via Prisma.
+2. 🔲 Add unit/e2e test coverage for critical paths.
+
+### Phase 2 – Payments & Messaging
+_Backend_
+1. Integrate payment intent lifecycle (Stripe recommended) mapping to `paymentStatus` & `paymentHistory`.
+2. Implement messaging micro-feature: conversations, messages, unread counts via WebSocket (NestJS Gateway) leveraging Redis for pub/sub.
+3. Review entity ownership/permissions (admin override, audit logs).
+
+_Frontend_
+1. Payment flow UI: checkout, status feedback, receipts.
+2. In-app messaging component with live updates (Socket.io client, message list, composer).
+3. Studio map integration: embed an interactive map on studio detail pages to visualize location pins and support directions.
+
+_Infra_
+1. Secure secrets management (.env templates for payment keys, S3/MinIO creds).
+2. Evaluate background job runner (Bull queue w/ Redis) for notifications/emails.
+
+### Phase 3 – Polish & Scale
+- Profile management (avatars via MinIO/S3, bios, location).
+- Reviews & ratings moderation.
+- Analytics dashboards for admins (bookings volume, revenue).
+- Mobile app parity (React Native or Flutter on top of existing API).
+- CI/CD pipeline (GitHub Actions) running lint/test/build for api & web.
+- Observability: structured logging, request tracing, basic metrics.
+
+## 6. Immediate Task Backlog (Actionable Items)
+| Priority | Area | Task | Status |
+| --- | --- | --- | --- |
+| P0 | Backend | Reviews endpoint (POST for artists, GET included in detail) | ✅ Done |
+| P0 | Frontend | Reviews submission from bookings board | ✅ Done |
+| P0 | Frontend | Reviews display on studio detail page | ✅ Done |
+| P1 | Frontend | User profile page (view/edit) | ✅ Done |
+| P1 | Backend | Profile update endpoint | ✅ Done |
+| P1 | Backend | Password change endpoint | ✅ Done |
+| P1 | QA | Unit tests for booking lifecycle | 🔲 Pending |
+| P1 | QA | E2E tests for auth + studio CRUD | 🔲 Pending |
+| P2 | Frontend | Image upload (MinIO integration) | 🔲 Pending |
+| P2 | Backend | File upload endpoint with MinIO | 🔲 Pending |
+| P2 | Infra | CI/CD pipeline setup | 🔲 Pending |
+
+## 7. Collaboration & Coding Guidelines for Agents
+- **Branching**: create feature branches per task; keep PRs scoped and reference this document in summaries.
+- **Code style**: stick to existing lint/prettier configs; prefer concise helper comments only for non-trivial logic.
+- **Testing**: add unit/e2e coverage alongside new features; ensure `npm test` and `npm run test:e2e` pass before merging.
+- **Database changes**: modify `prisma/schema.prisma`, run `npm run prisma:migrate`, commit generated migration, regenerate client.
+- **Security**: never log secrets; enforce guards & DTO validation on all routes; sanitize user-supplied JSON (address/location).
+- **Documentation**: update README and this reference when feature scope changes; keep API contract examples up to date.
+- **Frontend state**: centralize API URLs in config; handle token expiration gracefully (logout on 401).
+- **Communication**: record assumptions/open questions in section 9 to maintain context for future contributors.
+
+## 8. Quick Reference Commands
+- **Infra up**: `cd LYBR-infra && docker-compose up -d`
+- **Reset DB**: `npm run prisma:migrate` (apply) / `npx prisma migrate reset` (danger: wipes data)
+- **Generate client**: `npm run prisma:generate`
+- **Backend dev**: `npm run start:dev`
+- **Frontend dev**: `npm run dev`
+- **Open Prisma Studio**: `npm run prisma:studio`
+
+## 9. Open Questions & Follow-ups
+1. What payment provider will we integrate (Stripe vs. PayPal)? Needed before Phase 2 planning depth.
+2. Are Redis/MinIO mandatory for MVP, or can we postpone to reduce ops overhead?
+3. Mobile app tech decision outstanding – React Native vs. Flutter vs. shared web.
+4. Do we need multi-tenant support (multiple organizations) or single marketplace?
+5. Define SLA for booking confirmations and cancellation policies.
+
+---
+_Keep this file updated at the end of each major task to maintain a shared project compass._

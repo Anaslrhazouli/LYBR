@@ -1,0 +1,403 @@
+import { useState, useEffect } from 'react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { Button, Input, Textarea, Alert, Card } from './ui'
+import { Lightbulb, CheckCircle } from './icons'
+import EquipmentSelector from './EquipmentSelector'
+import { apiClient } from '../lib/apiClient'
+
+/**
+ * StudioForm - Reusable form for creating and editing studios
+ * @param {Object} props
+ * @param {Object} [props.studio] - Existing studio data for edit mode
+ * @param {boolean} [props.isEdit] - Whether this is edit mode
+ */
+function StudioForm({ studio = null, isEdit = false }) {
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const { t } = useTranslation()
+  
+  const [formData, setFormData] = useState({
+    name: '',
+    description: '',
+    priceHour: '',
+    street: '',
+    city: '',
+    state: '',
+    zipCode: '',
+    country: '',
+    latitude: '',
+    longitude: '',
+    images: ''
+  })
+  const [equipment, setEquipment] = useState([])
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState(false)
+
+  // Populate form when studio data is provided (edit mode)
+  useEffect(() => {
+    if (studio) {
+      const address = studio.address || {}
+      const location = studio.location || {}
+      
+      setFormData({
+        name: studio.name || '',
+        description: studio.description || '',
+        priceHour: studio.priceHour?.toString() || '',
+        street: address.street || '',
+        city: address.city || '',
+        state: address.state || '',
+        zipCode: address.zipCode || '',
+        country: address.country || '',
+        latitude: location.latitude?.toString() || '',
+        longitude: location.longitude?.toString() || '',
+        images: (studio.images || []).join('\n')
+      })
+      
+      // Map equipments to selector format
+      if (studio.equipments?.length) {
+        setEquipment(studio.equipments.map(e => ({
+          id: e.id,
+          name: e.name,
+          category: e.category,
+          quantity: e.quantity
+        })))
+      }
+    }
+  }, [studio])
+
+  const createMutation = useMutation({
+    mutationFn: (payload) => apiClient.post('/studios', payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['studios'] })
+    },
+  })
+
+  const updateMutation = useMutation({
+    mutationFn: (payload) => apiClient.put(`/studios/${studio.id}`, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['studios'] })
+      queryClient.invalidateQueries({ queryKey: ['studio', studio.id] })
+    },
+  })
+
+  const mutation = isEdit ? updateMutation : createMutation
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setError('')
+    setSuccess(false)
+
+    const studioData = {
+      name: formData.name,
+      description: formData.description,
+      priceHour: parseFloat(formData.priceHour),
+      address: {
+        street: formData.street,
+        city: formData.city,
+        state: formData.state,
+        zipCode: formData.zipCode,
+        country: formData.country
+      },
+      location: {
+        latitude: formData.latitude ? parseFloat(formData.latitude) : undefined,
+        longitude: formData.longitude ? parseFloat(formData.longitude) : undefined
+      },
+      images: formData.images.split('\n').filter(img => img.trim() !== ''),
+      equipments: equipment.map(e => ({
+        name: e.name,
+        category: e.category,
+        quantity: e.quantity
+      }))
+    }
+
+    mutation.mutate(studioData, {
+      onError: (err) => {
+        setError(err.response?.data?.message || t('studioForm.failedTo', { action: isEdit ? t('common.update').toLowerCase() : t('common.create').toLowerCase() }))
+      },
+      onSuccess: () => {
+        setSuccess(true)
+        if (isEdit) {
+          // Navigate back to studio detail after short delay
+          setTimeout(() => {
+            navigate(`/studios/${studio.id}`)
+          }, 1500)
+        } else {
+          // Reset form for create mode
+          setFormData({
+            name: '',
+            description: '',
+            priceHour: '',
+            street: '',
+            city: '',
+            state: '',
+            zipCode: '',
+            country: '',
+            latitude: '',
+            longitude: '',
+            images: '',
+          })
+          setEquipment([])
+        }
+      }
+    })
+  }
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    })
+  }
+
+  // Section header component
+  const SectionHeader = ({ number, title }) => (
+    <div className="flex items-center gap-4 pb-4 border-b border-dark/10">
+      <span className="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-white text-sm font-bold font-display">
+        {number}
+      </span>
+      <h3 className="font-display text-xl text-dark">{title}</h3>
+    </div>
+  )
+
+  return (
+    <div className="max-w-3xl mx-auto animate-fade-up">
+      {/* Page Header */}
+      <div className="mb-10">
+        <span className="text-xs font-display uppercase tracking-widest text-primary font-semibold">
+          {t('studioForm.hostDashboard')}
+        </span>
+        <h1 className="font-display text-4xl md:text-5xl text-dark mt-2">
+          {isEdit ? t('studioForm.editStudio') : t('studioForm.createNewStudio')}
+        </h1>
+        <p className="text-muted mt-3 max-w-lg">
+          {isEdit 
+            ? t('studioForm.editDescription')
+            : t('studioForm.createDescription')
+          }
+        </p>
+      </div>
+
+      <Card className="overflow-visible">
+        <Card.Body className="p-8 md:p-10">
+          <form onSubmit={handleSubmit} className="space-y-10">
+            {/* Basic Information */}
+            <section className="space-y-6">
+              <SectionHeader number="1" title={t('studioForm.basicInfo')} />
+              
+              <Input
+                label={t('studioForm.studioName')}
+                name="name"
+                type="text"
+                value={formData.name}
+                onChange={handleChange}
+                required
+                placeholder={t('studioForm.studioNamePlaceholder')}
+              />
+
+              <Textarea
+                label={t('studioForm.description')}
+                name="description"
+                value={formData.description}
+                onChange={handleChange}
+                placeholder={t('studioForm.descriptionPlaceholder')}
+                rows={4}
+              />
+
+              <div className="max-w-xs">
+                <Input
+                  label={t('studioForm.pricePerHour')}
+                  name="priceHour"
+                  type="number"
+                  step="0.01"
+                  value={formData.priceHour}
+                  onChange={handleChange}
+                  required
+                  placeholder="60"
+                />
+                <p className="text-xs text-muted mt-1.5 ml-1">{t('studioForm.usdPerHour')}</p>
+              </div>
+            </section>
+
+            {/* Address */}
+            <section className="space-y-6">
+              <SectionHeader number="2" title={t('studioForm.address')} />
+              
+              <Input
+                label={t('studioForm.street')}
+                name="street"
+                type="text"
+                value={formData.street}
+                onChange={handleChange}
+                placeholder={t('studioForm.streetPlaceholder')}
+              />
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <Input
+                  label={t('studioForm.city')}
+                  name="city"
+                  type="text"
+                  value={formData.city}
+                  onChange={handleChange}
+                  placeholder={t('studioForm.cityPlaceholder')}
+                />
+
+                <Input
+                  label={t('studioForm.state')}
+                  name="state"
+                  type="text"
+                  value={formData.state}
+                  onChange={handleChange}
+                  placeholder={t('studioForm.statePlaceholder')}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <Input
+                  label={t('studioForm.zipCode')}
+                  name="zipCode"
+                  type="text"
+                  value={formData.zipCode}
+                  onChange={handleChange}
+                  placeholder="90210"
+                />
+
+                <Input
+                  label={t('studioForm.country')}
+                  name="country"
+                  type="text"
+                  value={formData.country}
+                  onChange={handleChange}
+                  placeholder={t('studioForm.countryPlaceholder')}
+                />
+              </div>
+            </section>
+
+            {/* Location Coordinates */}
+            <section className="space-y-6">
+              <SectionHeader number="3" title={t('studioForm.coordinates')} />
+              <p className="text-sm text-muted -mt-2">{t('studioForm.coordinatesDescription')}</p>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <Input
+                  label={t('studioForm.latitude')}
+                  name="latitude"
+                  type="number"
+                  step="any"
+                  value={formData.latitude}
+                  onChange={handleChange}
+                  placeholder="34.0522"
+                />
+
+                <Input
+                  label={t('studioForm.longitude')}
+                  name="longitude"
+                  type="number"
+                  step="any"
+                  value={formData.longitude}
+                  onChange={handleChange}
+                  placeholder="-118.2437"
+                />
+              </div>
+            </section>
+
+            {/* Images */}
+            <section className="space-y-6">
+              <SectionHeader number="4" title={t('studioForm.images')} />
+              
+              <Textarea
+                label={t('studioForm.imageUrls')}
+                name="images"
+                value={formData.images}
+                onChange={handleChange}
+                placeholder="https://example.com/studio-photo-1.jpg&#10;https://example.com/studio-photo-2.jpg"
+                rows={4}
+              />
+              <p className="text-xs text-muted -mt-3 ml-1">{t('studioForm.imageUrlsDescription')}</p>
+            </section>
+
+            {/* Equipment */}
+            <section className="space-y-6">
+              <SectionHeader number="5" title={t('studioForm.equipmentAmenities')} />
+              <p className="text-sm text-muted -mt-2">{t('studioForm.equipmentDescription')}</p>
+              
+              <EquipmentSelector
+                selected={equipment}
+                onChange={setEquipment}
+              />
+            </section>
+
+            {/* Feedback */}
+            {error && <Alert variant="error">{error}</Alert>}
+            {success && (
+              <Alert variant="success">
+                {isEdit 
+                  ? t('studioForm.updateSuccess')
+                  : t('studioForm.createSuccess')
+                }
+              </Alert>
+            )}
+
+            {/* Submit */}
+            <div className="pt-4 flex gap-4">
+              {isEdit && (
+                <Button 
+                  type="button" 
+                  variant="secondary"
+                  className="flex-1 text-base py-4"
+                  onClick={() => navigate(`/studios/${studio.id}`)}
+                >
+                  {t('common.cancel')}
+                </Button>
+              )}
+              <Button 
+                type="submit" 
+                variant="accent"
+                className={`${isEdit ? 'flex-1' : 'w-full'} text-base py-4`}
+                disabled={mutation.isPending}
+              >
+                {mutation.isPending ? (
+                  <span className="flex items-center justify-center gap-2">
+                    <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    </svg>
+                    {isEdit ? t('studioForm.updating') : t('studioForm.creating')}
+                  </span>
+                ) : (
+                  isEdit ? t('studioForm.saveChanges') : t('studioForm.createStudio')
+                )}
+              </Button>
+            </div>
+          </form>
+        </Card.Body>
+      </Card>
+
+      {/* Tips Card */}
+      <Card className="mt-8 border-primary/20 bg-primary/5">
+        <Card.Body className="p-6">
+          <h4 className="font-display font-semibold text-dark text-sm uppercase tracking-wider mb-3 flex items-center gap-2">
+            <Lightbulb className="text-primary" /> {t('studioForm.tipsTitle')}
+          </h4>
+          <ul className="space-y-2 text-sm text-muted">
+            <li className="flex items-start gap-2">
+              <CheckCircle className="text-primary mt-0.5" />
+              {t('studioForm.tip1')}
+            </li>
+            <li className="flex items-start gap-2">
+              <CheckCircle className="text-primary mt-0.5" />
+              {t('studioForm.tip2')}
+            </li>
+            <li className="flex items-start gap-2">
+              <CheckCircle className="text-primary mt-0.5" />
+              {t('studioForm.tip3')}
+            </li>
+          </ul>
+        </Card.Body>
+      </Card>
+    </div>
+  )
+}
+
+export default StudioForm

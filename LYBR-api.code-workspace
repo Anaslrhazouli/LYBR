@@ -1,0 +1,22 @@
+{
+	"folders": [
+		{
+			"path": "LYBR-api"
+		},
+		{
+			"path": "LYBR-infra"
+		},
+		{
+			"path": "LYBR-mobile"
+		},
+		{
+			"path": "LYBR-web"
+		},
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"prisma.pinToPrisma6": true
+	}
+}

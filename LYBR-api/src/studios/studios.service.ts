@@ -1,0 +1,479 @@
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+  BadRequestException,
+} from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import { PrismaService } from '../prisma/prisma.service';
+import { CreateStudioDto } from './dto/create-studio.dto';
+import { UpdateStudioDto } from './dto/update-studio.dto';
+import { FilterStudiosDto } from './dto/filter-studios.dto';
+import { CreateSlotDto } from './dto/create-slot.dto';
+import { UpdateSlotDto } from './dto/update-slot.dto';
+
+@Injectable()
+export class StudiosService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create(hostId: string, dto: CreateStudioDto) {
+    const address =
+      dto.address !== undefined
+        ? (dto.address as Prisma.InputJsonValue)
+        : undefined;
+    const location =
+      dto.location !== undefined
+        ? (dto.location as Prisma.InputJsonValue)
+        : undefined;
+
+    return this.prisma.studio.create({
+      data: {
+        name: dto.name,
+        description: dto.description,
+        priceHour: dto.priceHour !== undefined ? dto.priceHour : undefined,
+        address,
+        location,
+        images: dto.images ?? [],
+        hostId,
+        equipments: dto.equipments?.length
+          ? {
+              create: dto.equipments.map((e) => ({
+                name: e.name,
+                category: e.category,
+                quantity: e.quantity ?? 1,
+              })),
+            }
+          : undefined,
+      },
+      include: {
+        equipments: true,
+      },
+    });
+  }
+
+  async list(filters?: FilterStudiosDto) {
+    const where: Prisma.StudioWhereInput = {};
+
+    // City filter (search in address JSON field)
+    if (filters?.city) {
+      where.address = {
+        path: ['city'],
+        string_contains: filters.city,
+        // Case-insensitive handled by normalizing both sides
+      };
+    }
+
+    // Price range filters
+    if (filters?.minPrice !== undefined || filters?.maxPrice !== undefined) {
+      where.priceHour = {};
+      if (filters?.minPrice !== undefined) {
+        where.priceHour.gte = filters.minPrice;
+      }
+      if (filters?.maxPrice !== undefined) {
+        where.priceHour.lte = filters.maxPrice;
+      }
+    }
+
+    // Equipment filter (studios that have ANY of the specified equipment names)
+    if (filters?.equipments?.length) {
+      where.equipments = {
+        some: {
+          name: {
+            in: filters.equipments,
+          },
+        },
+      };
+    }
+
+    // Search filter (name or description)
+    if (filters?.search) {
+      where.OR = [
+        { name: { contains: filters.search, mode: 'insensitive' } },
+        { description: { contains: filters.search, mode: 'insensitive' } },
+      ];
+    }
+
+    return this.prisma.studio.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      include: {
+        host: {
+          select: {
+            id: true,
+            name: true,
+            avatarUrl: true,
+          },
+        },
+        slots: {
+          where: {
+            start: { gte: new Date() },
+            isBooked: false,
+          },
+          select: {
+            id: true,
+            isBooked: true,
+          },
+        },
+        equipments: {
+          select: {
+            id: true,
+            name: true,
+            category: true,
+          },
+        },
+      },
+    });
+  }
+
+  async getFilterOptions() {
+    // Get all studios with their addresses and equipment
+    const studios = await this.prisma.studio.findMany({
+      select: {
+        address: true,
+        priceHour: true,
+        equipments: {
+          select: {
+            name: true,
+            category: true,
+          },
+        },
+      },
+    });
+
+    // Extract unique cities from addresses
+    const cities = new Set<string>();
+    studios.forEach((studio) => {
+      const address = studio.address as { city?: string } | null;
+      if (address?.city) {
+        cities.add(address.city);
+      }
+    });
+
+    // Extract unique equipment names grouped by category
+    const equipmentByCategory: Record<string, Set<string>> = {};
+    studios.forEach((studio) => {
+      studio.equipments.forEach((eq) => {
+        const category = eq.category || 'Other';
+        if (!equipmentByCategory[category]) {
+          equipmentByCategory[category] = new Set();
+        }
+        equipmentByCategory[category].add(eq.name);
+      });
+    });
+
+    // Convert sets to arrays and format
+    const equipmentOptions = Object.entries(equipmentByCategory).map(
+      ([category, names]) => ({
+        category,
+        items: Array.from(names).sort(),
+      }),
+    );
+
+    // Get price range
+    const prices = studios
+      .map((s) => s.priceHour)
+      .filter((p) => p !== null)
+      .map((p) => Number(p));
+    const minPrice = prices.length ? Math.min(...prices) : 0;
+    const maxPrice = prices.length ? Math.max(...prices) : 500;
+
+    return {
+      cities: Array.from(cities).sort(),
+      equipmentOptions,
+      priceRange: { min: minPrice, max: maxPrice },
+    };
+  }
+
+  async getById(id: string) {
+    const studio = await this.prisma.studio.findUnique({
+      where: { id },
+      include: {
+        host: {
+          select: {
+            id: true,
+            name: true,
+            avatarUrl: true,
+          },
+        },
+        equipments: true,
+        slots: {
+          where: {
+            start: {
+              gte: new Date(),
+            },
+          },
+          orderBy: {
+            start: 'asc',
+          },
+        },
+        reviews: {
+          include: {
+            reviewer: {
+              select: {
+                id: true,
+                name: true,
+                avatarUrl: true,
+              },
+            },
+          },
+          orderBy: {
+            createdAt: 'desc',
+          },
+        },
+      },
+    });
+
+    if (!studio) {
+      throw new NotFoundException(`Studio with ID ${id} not found`);
+    }
+
+    return studio;
+  }
+
+  async delete(hostId: string, id: string) {
+    const studio = await this.prisma.studio.findUnique({
+      where: { id },
+    });
+
+    if (!studio) {
+      throw new NotFoundException(`Studio with ID ${id} not found`);
+    }
+
+    if (studio.hostId !== hostId) {
+      throw new ForbiddenException(
+        'You are not authorized to delete this studio',
+      );
+    }
+
+    return this.prisma.studio.delete({
+      where: { id },
+    });
+  }
+
+  async update(hostId: string, id: string, dto: UpdateStudioDto) {
+    const studio = await this.prisma.studio.findUnique({
+      where: { id },
+    });
+
+    if (!studio) {
+      throw new NotFoundException(`Studio with ID ${id} not found`);
+    }
+
+    if (studio.hostId !== hostId) {
+      throw new ForbiddenException(
+        'You are not authorized to update this studio',
+      );
+    }
+
+    const address =
+      dto.address !== undefined
+        ? (dto.address as Prisma.InputJsonValue)
+        : undefined;
+    const location =
+      dto.location !== undefined
+        ? (dto.location as Prisma.InputJsonValue)
+        : undefined;
+
+    // Use transaction to handle equipment updates atomically
+    return this.prisma.$transaction(async (tx) => {
+      // If equipments provided, delete existing and create new
+      if (dto.equipments !== undefined) {
+        await tx.equipment.deleteMany({
+          where: { studioId: id },
+        });
+      }
+
+      return tx.studio.update({
+        where: { id },
+        data: {
+          name: dto.name,
+          description: dto.description,
+          priceHour: dto.priceHour,
+          address,
+          location,
+          images: dto.images,
+          equipments: dto.equipments?.length
+            ? {
+                create: dto.equipments.map((e) => ({
+                  name: e.name,
+                  category: e.category,
+                  quantity: e.quantity ?? 1,
+                })),
+              }
+            : undefined,
+        },
+        include: {
+          equipments: true,
+          host: {
+            select: {
+              id: true,
+              name: true,
+              avatarUrl: true,
+            },
+          },
+        },
+      });
+    });
+  }
+
+  // Slot Management Methods
+  async createSlot(hostId: string, studioId: string, dto: CreateSlotDto) {
+    // Verify studio exists and belongs to host
+    const studio = await this.prisma.studio.findUnique({
+      where: { id: studioId },
+    });
+
+    if (!studio) {
+      throw new NotFoundException(`Studio with ID ${studioId} not found`);
+    }
+
+    if (studio.hostId !== hostId) {
+      throw new ForbiddenException(
+        'You are not authorized to manage slots for this studio',
+      );
+    }
+
+    // Validate dates
+    if (dto.start >= dto.end) {
+      throw new BadRequestException('Start date must be before end date');
+    }
+
+    // Check for overlapping slots
+    const overlapping = await this.prisma.slot.findFirst({
+      where: {
+        studioId,
+        OR: [
+          {
+            AND: [{ start: { lte: dto.start } }, { end: { gt: dto.start } }],
+          },
+          {
+            AND: [{ start: { lt: dto.end } }, { end: { gte: dto.end } }],
+          },
+          {
+            AND: [{ start: { gte: dto.start } }, { end: { lte: dto.end } }],
+          },
+        ],
+      },
+    });
+
+    if (overlapping) {
+      throw new BadRequestException(
+        'This time slot overlaps with an existing slot',
+      );
+    }
+
+    return this.prisma.slot.create({
+      data: {
+        studioId,
+        start: dto.start,
+        end: dto.end,
+        isBooked: dto.isBooked ?? false,
+      },
+    });
+  }
+
+  async getSlots(studioId: string) {
+    const studio = await this.prisma.studio.findUnique({
+      where: { id: studioId },
+    });
+
+    if (!studio) {
+      throw new NotFoundException(`Studio with ID ${studioId} not found`);
+    }
+
+    return this.prisma.slot.findMany({
+      where: { studioId },
+      orderBy: { start: 'asc' },
+    });
+  }
+
+  async updateSlot(hostId: string, slotId: string, dto: UpdateSlotDto) {
+    const slot = await this.prisma.slot.findUnique({
+      where: { id: slotId },
+      include: { studio: true },
+    });
+
+    if (!slot) {
+      throw new NotFoundException(`Slot with ID ${slotId} not found`);
+    }
+
+    if (slot.studio.hostId !== hostId) {
+      throw new ForbiddenException(
+        'You are not authorized to update this slot',
+      );
+    }
+
+    if (slot.isBooked && (dto.start || dto.end)) {
+      throw new BadRequestException('Cannot change the timing of a booked slot');
+    }
+
+    // Validate dates if both are provided or if one is provided, use existing
+    const start = dto.start ?? slot.start;
+    const end = dto.end ?? slot.end;
+
+    if (start >= end) {
+      throw new BadRequestException('Start date must be before end date');
+    }
+
+    // Check for overlapping slots (excluding current slot)
+    if (dto.start || dto.end) {
+      const overlapping = await this.prisma.slot.findFirst({
+        where: {
+          studioId: slot.studioId,
+          id: { not: slotId },
+          OR: [
+            {
+              AND: [{ start: { lte: start } }, { end: { gt: start } }],
+            },
+            {
+              AND: [{ start: { lt: end } }, { end: { gte: end } }],
+            },
+            {
+              AND: [{ start: { gte: start } }, { end: { lte: end } }],
+            },
+          ],
+        },
+      });
+
+      if (overlapping) {
+        throw new BadRequestException(
+          'This time slot overlaps with an existing slot',
+        );
+      }
+    }
+
+    return this.prisma.slot.update({
+      where: { id: slotId },
+      data: {
+        start: dto.start,
+        end: dto.end,
+        isBooked: dto.isBooked,
+      },
+    });
+  }
+
+  async deleteSlot(hostId: string, slotId: string) {
+    const slot = await this.prisma.slot.findUnique({
+      where: { id: slotId },
+      include: { studio: true },
+    });
+
+    if (!slot) {
+      throw new NotFoundException(`Slot with ID ${slotId} not found`);
+    }
+
+    if (slot.studio.hostId !== hostId) {
+      throw new ForbiddenException(
+        'You are not authorized to delete this slot',
+      );
+    }
+
+    if (slot.isBooked) {
+      throw new BadRequestException('Cannot delete a booked slot');
+    }
+
+    return this.prisma.slot.delete({
+      where: { id: slotId },
+    });
+  }
+}
