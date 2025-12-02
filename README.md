@@ -87,7 +87,7 @@ npm run dev
 ```
 
 ### 5. Accéder à l'app
-- **Frontend** : http://localhost:5174
+- **Frontend** : http://localhost:5173
 - **API Backend** : http://localhost:3000
 - **Prisma Studio** : `npm run prisma:studio` (dans LYBR-api)
 
@@ -143,10 +143,3 @@ npm run dev
 
 ---
 
-## 📄 Licence
-
-Ce projet est propriétaire. Tous droits réservés.
-
----
-
-**Créé avec ❤️ pour la communauté musicale**
