@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import StudioCard from '../components/StudioCard';
 import SearchFilters from '../components/SearchFilters';
+import { Search } from '../components/icons';
 import { apiClient } from '../lib/apiClient';
 
 const fetchStudios = async (filters) => {
@@ -68,9 +69,7 @@ function DiscoverStudios() {
       ) : !data.length ? (
         <div className="text-center py-16 space-y-4">
           <div className="w-16 h-16 mx-auto rounded-full bg-dark/5 flex items-center justify-center">
-            <svg className="w-8 h-8 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+            <Search className="w-8 h-8 text-muted" />
           </div>
           <h2 className="font-display text-2xl text-dark">{t('discover.noStudiosFound')}</h2>
           <p className="text-muted max-w-md mx-auto">

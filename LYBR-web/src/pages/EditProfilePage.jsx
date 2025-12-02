@@ -6,6 +6,7 @@ import { Card, Button, Input, Textarea, Alert } from '../components/ui';
 import Modal from '../components/ui/Modal';
 import { useAuth } from '../context/AuthContext';
 import { apiClient } from '../lib/apiClient';
+import { ChevronLeft, Lock, Spinner, Check } from '../components/icons';
 
 const fetchProfile = async () => {
   const { data } = await apiClient.get('/users/profile');
@@ -95,9 +96,7 @@ function EditProfilePage() {
           onClick={() => navigate('/profile')}
           className="flex items-center gap-2 text-muted hover:text-dark transition-colors mb-4"
         >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-          </svg>
+          <ChevronLeft className="w-4 h-4" />
           {t('profile.backToProfile')}
         </button>
         <p className="text-xs uppercase tracking-widest text-primary mb-1">{t('profile.settings')}</p>
@@ -199,9 +198,7 @@ function EditProfilePage() {
             onClick={() => setShowPasswordModal(true)}
             className="flex items-center gap-2 text-sm text-primary hover:text-primary/80 transition-colors"
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
-            </svg>
+            <Lock className="w-4 h-4" />
             {t('profile.edit.changePassword')}
           </button>
         </div>
@@ -221,10 +218,7 @@ function EditProfilePage() {
           >
             {updateMutation.isPending ? (
               <>
-                <svg className="animate-spin w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                </svg>
+                <Spinner className="w-4 h-4 mr-2" />
                 {t('profile.edit.saving')}
               </>
             ) : (
@@ -294,9 +288,7 @@ function PasswordChangeModal({ onClose }) {
         {success ? (
           <div className="text-center py-8">
             <div className="w-16 h-16 mx-auto rounded-full bg-green-100 flex items-center justify-center mb-4">
-              <svg className="w-8 h-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-              </svg>
+              <Check className="w-8 h-8 text-green-600" />
             </div>
             <h3 className="text-lg font-semibold text-dark">{t('profile.edit.passwordSuccess')}</h3>
             <p className="text-muted text-sm mt-1">{t('common.passwordUpdated')}</p>

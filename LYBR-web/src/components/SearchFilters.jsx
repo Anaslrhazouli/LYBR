@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button } from './ui';
 import { apiClient } from '../lib/apiClient';
+import { Search, Xmark, Filter } from './icons';
 
 const fetchFilterOptions = async () => {
   const { data } = await apiClient.get('/studios/filters/options');
@@ -79,19 +80,7 @@ function SearchFilters({ filters, onFiltersChange }) {
       {/* Main Search Bar */}
       <div className="flex gap-3">
         <div className="flex-1 relative">
-          <svg
-            className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-            />
-          </svg>
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
           <input
             type="text"
             placeholder={t('discover.searchPlaceholder')}
@@ -107,9 +96,7 @@ function SearchFilters({ filters, onFiltersChange }) {
               }}
               className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-dark/10 hover:bg-dark/20 flex items-center justify-center transition-colors"
             >
-              <svg className="w-3 h-3 text-dark" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <Xmark className="w-3 h-3 text-dark" />
             </button>
           )}
         </div>
@@ -122,9 +109,7 @@ function SearchFilters({ filters, onFiltersChange }) {
               : 'border-dark/10 text-dark hover:border-dark/20'
           }`}
         >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-          </svg>
+          <Filter className="w-5 h-5" />
           <span className="hidden sm:inline font-medium">{t('discover.filters')}</span>
           {hasActiveFilters && (
             <span className="w-2 h-2 rounded-full bg-primary"></span>
@@ -137,9 +122,7 @@ function SearchFilters({ filters, onFiltersChange }) {
             className="px-4 py-3 rounded-xl border-2 border-dark/10 text-dark hover:border-error hover:text-error transition-all flex items-center gap-2"
             title={t('discover.clearFilters')}
           >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
+            <Xmark className="w-5 h-5" />
             <span className="hidden sm:inline font-medium">{t('discover.clearFilters')}</span>
           </button>
         )}
@@ -226,9 +209,7 @@ function SearchFilters({ filters, onFiltersChange }) {
                 onClick={clearFilters}
                 className="text-sm text-muted hover:text-primary transition-colors flex items-center gap-2"
               >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
+                <Xmark className="w-4 h-4" />
                 Clear all filters
               </button>
             </div>
@@ -358,9 +339,7 @@ function FilterPill({ label, onRemove }) {
         onClick={onRemove}
         className="w-4 h-4 rounded-full bg-primary/20 hover:bg-primary/30 flex items-center justify-center transition-colors"
       >
-        <svg className="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
+        <Xmark className="w-2.5 h-2.5" />
       </button>
     </span>
   );

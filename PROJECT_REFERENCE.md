@@ -94,6 +94,8 @@ _Last updated: 2025-12-01 (i18n FR/EN, Booking Calendar View, Improved Booking M
 - ✅ i18n internationalization (French/English) with react-i18next.
 - ✅ Bookings calendar view with monthly navigation and day selection.
 - ✅ Improved BookingModal with dropdown time selectors.
+- ✅ Notifications system with polling (booking requests, confirmations, cancellations, reviews).
+- ✅ Notification click navigation (to studio, bookings, calendar with date).
 
 ## 4. Operational Notes & Known Constraints
 - **Environment**: copy `.env.example` → `.env`; default `DATABASE_URL` targets docker compose Postgres.
@@ -126,6 +128,7 @@ _Frontend_
 9. ✅ **i18n**: Full French/English internationalization with language switcher and date localization.
 10. ✅ **Bookings Calendar**: Monthly calendar view with list/calendar toggle, booking indicators, and day selection panel.
 11. ✅ **BookingModal UX**: Redesigned with clean dropdown selectors for start/end times.
+12. ✅ **Notifications**: Polling-based notifications with navigation to relevant pages.
 
 _Infra & Ops_
 1. ✅ Seed scripts for demo data via Prisma.
@@ -136,11 +139,14 @@ _Backend_
 1. Integrate payment intent lifecycle (Stripe recommended) mapping to `paymentStatus` & `paymentHistory`.
 2. Implement messaging micro-feature: conversations, messages, unread counts via WebSocket (NestJS Gateway) leveraging Redis for pub/sub.
 3. Review entity ownership/permissions (admin override, audit logs).
+4. Real-time notifications with WebSocket (upgrade from polling).
 
 _Frontend_
 1. Payment flow UI: checkout, status feedback, receipts.
 2. In-app messaging component with live updates (Socket.io client, message list, composer).
 3. Studio map integration: embed an interactive map on studio detail pages to visualize location pins and support directions.
+4. Accept/Decline booking directly from notification dropdown.
+5. WebSocket integration for real-time notifications.
 
 _Infra_
 1. Secure secrets management (.env templates for payment keys, S3/MinIO creds).
@@ -163,6 +169,8 @@ _Infra_
 | P1 | Frontend | User profile page (view/edit) | ✅ Done |
 | P1 | Backend | Profile update endpoint | ✅ Done |
 | P1 | Backend | Password change endpoint | ✅ Done |
+| P0 | Backend | Notifications API (CRUD, mark read) | ✅ Done |
+| P0 | Frontend | NotificationBell component with polling | ✅ Done |
 | P1 | QA | Unit tests for booking lifecycle | 🔲 Pending |
 | P1 | QA | E2E tests for auth + studio CRUD | 🔲 Pending |
 | P2 | Frontend | Image upload (MinIO integration) | 🔲 Pending |

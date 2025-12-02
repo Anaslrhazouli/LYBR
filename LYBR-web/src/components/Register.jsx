@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Input, Alert, Card } from './ui';
-import { Microphone, MixerSliders } from './icons';
+import { Microphone, MixerSliders, Check } from './icons';
 import { apiClient } from '../lib/apiClient';
 
 function Register({ onRegistered, onSwitchToLogin }) {
@@ -160,9 +160,7 @@ function Register({ onRegistered, onSwitchToLogin }) {
                         }
                       `}>
                         {isSelected && (
-                          <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                          </svg>
+                          <Check className="w-3 h-3 text-white" />
                         )}
                       </div>
                     </label>

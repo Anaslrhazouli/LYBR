@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from './ui';
 import LanguageSwitcher from './LanguageSwitcher';
+import NotificationBell from './NotificationBell';
 
 function Navbar({ user, onLogout }) {
   const location = useLocation();
@@ -83,6 +84,7 @@ function Navbar({ user, onLogout }) {
       {/* User menu */}
       {user && (
         <div className="flex items-center gap-2 shrink-0">
+          <NotificationBell />
           <LanguageSwitcher />
           <Link
             to="/profile"

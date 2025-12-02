@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { Xmark } from '../icons';
 
 /**
  * Modal - Accessible modal dialog component
@@ -86,9 +87,7 @@ export function Modal({ isOpen, onClose, children, className = '' }) {
           className="absolute top-4 right-4 w-8 h-8 rounded-full bg-dark/5 hover:bg-dark/10 flex items-center justify-center transition-colors"
           aria-label="Close modal"
         >
-          <svg className="w-4 h-4 text-dark" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+          <Xmark className="w-4 h-4 text-dark" />
         </button>
 
         {children}

@@ -16,6 +16,7 @@ import {
 } from 'date-fns';
 import { getDateLocale } from '../i18n';
 import { Card } from './ui';
+import { ChevronLeft, ChevronRight, CalendarDays, Clock, User, LocationDot } from './icons';
 
 // Same style as BookingsBoard list view
 const statusConfig = {
@@ -115,17 +116,13 @@ function BookingsCalendar({ bookings = [], onBookingClick, userRole }) {
                   onClick={prevMonth}
                   className="w-9 h-9 rounded-lg hover:bg-dark/5 flex items-center justify-center transition-colors"
                 >
-                  <svg className="w-5 h-5 text-dark" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                  </svg>
+                  <ChevronLeft className="w-5 h-5 text-dark" />
                 </button>
                 <button
                   onClick={nextMonth}
                   className="w-9 h-9 rounded-lg hover:bg-dark/5 flex items-center justify-center transition-colors"
                 >
-                  <svg className="w-5 h-5 text-dark" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
+                  <ChevronRight className="w-5 h-5 text-dark" />
                 </button>
               </div>
             </div>
@@ -249,9 +246,7 @@ function BookingsCalendar({ bookings = [], onBookingClick, userRole }) {
             ) : selectedDateBookings.length === 0 ? (
               <div className="text-center py-8">
                 <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-dark/5 flex items-center justify-center">
-                  <svg className="w-8 h-8 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
+                  <CalendarDays className="w-8 h-8 text-muted" />
                 </div>
                 <p className="text-sm text-muted">{t('calendar.noBookings')}</p>
               </div>
@@ -278,23 +273,17 @@ function BookingsCalendar({ bookings = [], onBookingClick, userRole }) {
                       </div>
                       <div className="text-xs text-muted space-y-1.5">
                         <div className="flex items-center gap-1.5">
-                          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                          </svg>
+                          <Clock className="w-3.5 h-3.5" />
                           {format(parseISO(booking.slotStart), 'h:mm a', { locale: getDateLocale() })} 
                           {' → '}
                           {format(parseISO(booking.slotEnd), 'h:mm a', { locale: getDateLocale() })}
                         </div>
                         <div className="flex items-center gap-1.5">
-                          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            {userRole === 'host' ? (
-                              // Person icon for host (show artist)
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                            ) : (
-                              // Location icon for artist (show address)
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                            )}
-                          </svg>
+                          {userRole === 'host' ? (
+                            <User className="w-3.5 h-3.5" />
+                          ) : (
+                            <LocationDot className="w-3.5 h-3.5" />
+                          )}
                           {userRole === 'host' 
                             ? (booking.artist?.name || t('calendar.unknownArtist'))
                             : (getStudioAddress(booking.studio) || t('calendar.noAddress'))

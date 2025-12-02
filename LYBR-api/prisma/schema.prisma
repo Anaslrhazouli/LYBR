@@ -33,6 +33,14 @@ enum PaymentStatus {
   refunded
 }
 
+enum NotificationType {
+  booking_request      // Artist requests a booking -> Host receives
+  booking_confirmed    // Host confirms -> Artist receives
+  booking_cancelled    // Either party cancels -> Other party receives
+  review_received      // Artist leaves review -> Host receives
+  slot_reminder        // Upcoming booking reminder
+}
+
 model User {
   id           String   @id @default(uuid())
   role         UserRole @default(artist)
@@ -52,6 +60,7 @@ model User {
   reviews        Review[]                  @relation("UserReviews")
   sentMessages   Message[]                 @relation("UserSentMessages")
   conversations  ConversationParticipant[]
+  notifications  Notification[]
 
   @@index([role])
 }
@@ -187,4 +196,20 @@ model Message {
 
   @@index([conversationId, createdAt])
   @@index([senderId])
+}
+
+model Notification {
+  id        String           @id @default(uuid())
+  type      NotificationType
+  title     String
+  message   String
+  data      Json?            // Extra data (bookingId, studioId, etc.)
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read])
+  @@index([userId, createdAt])
 }

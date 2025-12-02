@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Button, Input, Textarea, Alert, Card } from './ui'
-import { Lightbulb, CheckCircle } from './icons'
+import { Lightbulb, CheckCircle, Spinner } from './icons'
 import EquipmentSelector from './EquipmentSelector'
 import { apiClient } from '../lib/apiClient'
 
@@ -359,10 +359,7 @@ function StudioForm({ studio = null, isEdit = false }) {
               >
                 {mutation.isPending ? (
                   <span className="flex items-center justify-center gap-2">
-                    <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                    </svg>
+                    <Spinner className="h-5 w-5" />
                     {isEdit ? t('studioForm.updating') : t('studioForm.creating')}
                   </span>
                 ) : (

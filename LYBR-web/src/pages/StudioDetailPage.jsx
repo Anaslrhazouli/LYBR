@@ -8,7 +8,7 @@ import { getDateLocale } from '../i18n';
 import { apiClient } from '../lib/apiClient';
 import { useAuth } from '../context/AuthContext';
 import { Button, Card, Alert, Input, Select } from '../components/ui';
-import { MusicNote, Star, StarRating } from '../components/icons';
+import { MusicNote, Star, StarRating, Pen, Share, Heart, LocationDot, User, Xmark, ChevronLeft, ChevronRight, CalendarDays, Clock } from '../components/icons';
 import BookingModal from '../components/BookingModal';
 import EquipmentDisplay from '../components/EquipmentDisplay';
 
@@ -82,20 +82,14 @@ function StudioDetailPage() {
               className="w-10 h-10 rounded-xl bg-white/90 backdrop-blur-sm border border-dark/10 flex items-center justify-center hover:bg-white transition-colors group"
               title="Edit Studio"
             >
-              <svg className="w-5 h-5 text-dark group-hover:text-primary transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
-              </svg>
+              <Pen className="w-5 h-5 text-dark group-hover:text-primary transition-colors" />
             </button>
           )}
           <button className="w-10 h-10 rounded-xl bg-white/90 backdrop-blur-sm border border-dark/10 flex items-center justify-center hover:bg-white transition-colors">
-            <svg className="w-5 h-5 text-dark" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-            </svg>
+            <Share className="w-5 h-5 text-dark" />
           </button>
           <button className="w-10 h-10 rounded-xl bg-primary/90 backdrop-blur-sm border border-primary flex items-center justify-center hover:bg-primary transition-colors">
-            <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-            </svg>
+            <Heart className="w-5 h-5 text-white" />
           </button>
         </div>
 
@@ -128,19 +122,14 @@ function StudioDetailPage() {
             {/* Location Chip */}
             {studio.address?.city && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/30 text-sm text-dark">
-                <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
+                <LocationDot className="w-4 h-4 text-primary" />
                 {studio.address.street ? `${studio.address.street}, ${studio.address.city}` : studio.address.city}
               </span>
             )}
             
             {/* Host Chip */}
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/30 text-sm text-dark">
-              <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
+              <User className="w-4 h-4 text-primary" />
               {studio.host?.name ?? 'Unknown'}
             </span>
           </div>
@@ -336,9 +325,7 @@ function ImageLightbox({ images, currentIndex, onClose, onNavigate }) {
         onClick={onClose}
         className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-dark/80 hover:bg-dark flex items-center justify-center transition-colors border border-white/10"
       >
-        <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
+        <Xmark className="w-5 h-5 text-white" />
       </button>
 
       {/* Modal Content */}
@@ -363,17 +350,13 @@ function ImageLightbox({ images, currentIndex, onClose, onNavigate }) {
                   onClick={handlePrev}
                   className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-dark/60 hover:bg-dark/80 flex items-center justify-center transition-colors border border-white/10"
                 >
-                  <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-                  </svg>
+                  <ChevronLeft className="w-5 h-5 text-white" />
                 </button>
                 <button
                   onClick={handleNext}
                   className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-dark/60 hover:bg-dark/80 flex items-center justify-center transition-colors border border-white/10"
                 >
-                  <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                  </svg>
+                  <ChevronRight className="w-5 h-5 text-white" />
                 </button>
               </>
             )}
@@ -501,9 +484,7 @@ function BookingWidget({ studio, studioId, onFeedback }) {
             {/* Date Selection */}
             <div className="space-y-2">
               <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-dark">
-                <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
+                <CalendarDays className="w-4 h-4 text-primary" />
                 {t('booking.selectDate')}
               </label>
               <Select
@@ -527,9 +508,7 @@ function BookingWidget({ studio, studioId, onFeedback }) {
             {selectedDate && slotsForDate.length > 0 && (
               <div className="space-y-3">
                 <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-dark">
-                  <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
+                  <Clock className="w-4 h-4 text-primary" />
                   {t('booking.availableWindows')}
                 </label>
                 <div className="space-y-2">
@@ -556,9 +535,7 @@ function BookingWidget({ studio, studioId, onFeedback }) {
                           <span className="text-xs font-semibold uppercase tracking-wider text-primary opacity-0 group-hover:opacity-100 transition-opacity">
                             {t('booking.chooseHours')}
                           </span>
-                          <svg className="w-5 h-5 text-primary group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                          </svg>
+                          <ChevronRight className="w-5 h-5 text-primary group-hover:translate-x-1 transition-transform" />
                         </div>
                       </button>
                     );
@@ -575,9 +552,7 @@ function BookingWidget({ studio, studioId, onFeedback }) {
 
             {!selectedDate && (
               <div className="text-center py-6 text-muted">
-                <svg className="w-12 h-12 mx-auto mb-3 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
+                <CalendarDays className="w-12 h-12 mx-auto mb-3 opacity-30" />
                 <p className="text-sm">{t('booking.selectDateToSee')}</p>
               </div>
             )}
@@ -676,9 +651,7 @@ function SlotManager({ studioId }) {
           {/* Date Picker */}
           <div className="space-y-2">
             <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-dark">
-              <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
+              <CalendarDays className="w-4 h-4 text-primary" />
               {t('studio.date')}
             </label>
             <input
@@ -696,9 +669,7 @@ function SlotManager({ studioId }) {
             {/* Start Time */}
             <div className="space-y-2">
               <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-dark">
-                <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
+                <Clock className="w-4 h-4 text-primary" />
                 {t('studio.start')}
               </label>
               <Select
@@ -722,9 +693,7 @@ function SlotManager({ studioId }) {
             {/* End Time */}
             <div className="space-y-2">
               <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-dark">
-                <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
+                <Clock className="w-4 h-4 text-primary" />
                 {t('studio.end')}
               </label>
               <Select
