@@ -9,6 +9,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
 import { UpdateBookingStatusDto } from './dto/update-booking-status.dto';
 import { ListBookingsQueryDto } from './dto/list-bookings-query.dto';
+import { NotificationsService } from '../notifications/notifications.service';
 
 // Minimum booking duration in milliseconds (1 hour)
 const MIN_BOOKING_DURATION_MS = 60 * 60 * 1000;
@@ -17,7 +18,10 @@ const MIN_SLOT_DURATION_MS = 60 * 60 * 1000;
 
 @Injectable()
 export class BookingsService {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly notificationsService: NotificationsService,
+    ) {}
 
     async create(artistId: string, dto: CreateBookingDto) {
         const studio = await this.prisma.studio.findUnique({
@@ -85,7 +89,13 @@ export class BookingsService {
             );
         }
 
-        return this.prisma.booking.create({
+        // Get artist info for notification
+        const artist = await this.prisma.user.findUnique({
+            where: { id: artistId },
+            select: { name: true },
+        });
+
+        const booking = await this.prisma.booking.create({
             data: {
                 studioId: dto.studioId,
                 artistId,
@@ -95,6 +105,17 @@ export class BookingsService {
                 status: BookingStatus.pending,
             },
         });
+
+        // Notify host about new booking request
+        await this.notificationsService.notifyBookingRequest(
+            studio.hostId,
+            artist?.name || 'Un artiste',
+            studio.name,
+            booking.id,
+            studio.id,
+        );
+
+        return booking;
     }
 
     /**
@@ -197,10 +218,34 @@ export class BookingsService {
         // Note: On cancellation, the split pieces remain available.
         // We don't restore/merge slots on cancel - that would require more complex logic.
 
-        return this.prisma.booking.update({
+        const updatedBooking = await this.prisma.booking.update({
             where: { id: bookingId },
             data: { status: dto.status },
         });
+
+        // Send notifications based on status change
+        if (dto.status === BookingStatus.confirmed) {
+            // Format booking date as YYYY-MM-DD for calendar navigation
+            const bookingDate = booking.slotStart.toISOString().split('T')[0];
+            await this.notificationsService.notifyBookingConfirmed(
+                booking.artistId,
+                booking.studio.name,
+                booking.id,
+                booking.studioId,
+                bookingDate,
+            );
+        } else if (dto.status === BookingStatus.cancelled) {
+            // Notify the artist that their booking was cancelled by host
+            await this.notificationsService.notifyBookingCancelled(
+                booking.artistId,
+                booking.studio.name,
+                booking.id,
+                booking.studioId,
+                'host',
+            );
+        }
+
+        return updatedBooking;
     }
 
     async findAll(

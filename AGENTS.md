@@ -13,6 +13,9 @@ Build a booking platform where artists discover recording/creation studios, requ
 - **Colors**: Primary `#FB350E` (red), Dark `#29235C` (purple), Light `#F2F4F5`.
 - **Typography**: Satoshi (body via `font-sans`), Kaushan Script (display titles via `font-display`).
 - **Icons**: Font Awesome via centralized icon system (`components/icons/index.jsx`).
+  - **⚠️ STRICT RULE**: NEVER create inline SVGs. Always use icons from `components/icons/index.jsx`.
+  - If an icon doesn't exist, add it to `components/icons/index.jsx` first, then import and use it.
+  - Available icons: Bell, CalendarPlus, CheckCircle, CircleXmark, Star, Clock, Trash, Check, CheckDouble, and all equipment/amenity icons.
 - **Components**: Button, Card, Input, Textarea, Select, Alert, Modal (in `components/ui/`).
 
 ## Code Style & Best Practices
@@ -41,9 +44,15 @@ Build a booking platform where artists discover recording/creation studios, requ
     - ✅ Bookings calendar with monthly navigation, booking indicators, day selection panel.
     - ✅ Design system with custom colors, fonts, and component library.
     - ✅ i18n internationalization (French/English) with language switcher.
+    - ✅ Notifications system with polling (booking requests, confirmations, cancellations, reviews).
 - **Immediate Priorities**:
     1. **Backend**: Add search/filter params to studios list, Reviews API.
     2. **Frontend**: Search UI on Discover, Reviews display/submit, Profile pages.
+- **Phase 2 Backlog**:
+    - Accept/Decline booking directly from notification dropdown.
+    - Real-time notifications with WebSocket.
+    - Chat system between artists and hosts.
+    - Payment integration.
 
 ## Key Components Reference
 
@@ -144,6 +153,7 @@ Respect that:
 - Overused font families (Inter, Roboto, Arial)
 - Clichéd color schemes (purple gradients on white)
 - Predictable layouts and cookie-cutter patterns
+- **Inline SVGs** - Always use `components/icons/index.jsx`
 
 ## Quick Reference Commands
 ```bash

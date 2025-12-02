@@ -6,10 +6,14 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateReviewDto } from './dto/create-review.dto';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class ReviewsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private notificationsService: NotificationsService,
+  ) {}
 
   /**
    * Create a review for a completed booking
@@ -74,6 +78,23 @@ export class ReviewsService {
 
     // Update studio average rating
     await this.updateStudioRating(booking.studioId);
+
+    // Notify the host about the new review
+    if (booking.studio.hostId) {
+      const reviewer = await this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { name: true },
+      });
+
+      await this.notificationsService.notifyReviewReceived(
+        booking.studio.hostId,
+        reviewer?.name || 'Un artiste',
+        booking.studio.name,
+        booking.studioId,
+        dto.rating,
+        review.id,
+      );
+    }
 
     return review;
   }
