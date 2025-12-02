@@ -6,6 +6,34 @@
     "discover": "Discover",
     "signOut": "Sign Out"
   },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "No notifications yet",
+    "markAllRead": "Mark all as read",
+    "types": {
+      "booking_request": {
+        "title": "New booking request",
+        "message": "{{artistName}} wants to book {{studioName}}"
+      },
+      "booking_confirmed": {
+        "title": "Booking confirmed!",
+        "message": "Your booking for {{studioName}} has been confirmed"
+      },
+      "booking_cancelled": {
+        "title": "Booking cancelled",
+        "message_artist": "The booking for {{studioName}} was cancelled by the artist",
+        "message_host": "The booking for {{studioName}} was cancelled by the host"
+      },
+      "review_received": {
+        "title": "New review received",
+        "message": "{{artistName}} left a {{rating}}★ review on {{studioName}}"
+      },
+      "slot_reminder": {
+        "title": "Upcoming session",
+        "message": "Your session at {{studioName}} starts soon"
+      }
+    }
+  },
   "auth": {
     "tagline": "Book the studio. Make the sound.",
     "joinNetwork": "Join the network",

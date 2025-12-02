@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { format, addMinutes, differenceInMinutes } from 'date-fns';
 import { useTranslation } from 'react-i18next';
 import { getDateLocale } from '../i18n';
+import { Xmark, CalendarDays, ChevronDown, Clock, Spinner, ArrowRight } from './icons';
 
 /**
  * BookingModal - Clean booking experience with dropdowns
@@ -103,9 +104,7 @@ export function BookingModal({ slot, studio, onClose, onConfirm, isLoading }) {
             onClick={onClose}
             className="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-dark/5 hover:bg-dark/10 flex items-center justify-center transition-colors"
           >
-            <svg className="w-4 h-4 text-dark" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <Xmark className="w-4 h-4 text-dark" />
           </button>
 
           {/* Header */}
@@ -118,9 +117,7 @@ export function BookingModal({ slot, studio, onClose, onConfirm, isLoading }) {
             </h2>
             <div className="mt-2 flex items-center gap-3 text-dark/50 text-sm">
               <span className="flex items-center gap-1.5">
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-                </svg>
+                <CalendarDays className="w-4 h-4" />
                 {format(slotStart, 'EEE, MMM d', { locale: getDateLocale() })}
               </span>
               <span className="w-1 h-1 rounded-full bg-dark/30" />
@@ -149,9 +146,7 @@ export function BookingModal({ slot, studio, onClose, onConfirm, isLoading }) {
                     ))}
                   </select>
                   <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                    <svg className="w-5 h-5 text-dark/40" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
+                    <ChevronDown className="w-5 h-5 text-dark/40" />
                   </div>
                 </div>
               </div>
@@ -177,9 +172,7 @@ export function BookingModal({ slot, studio, onClose, onConfirm, isLoading }) {
                     })}
                   </select>
                   <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                    <svg className="w-5 h-5 text-dark/40" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
+                    <ChevronDown className="w-5 h-5 text-dark/40" />
                   </div>
                 </div>
               </div>
@@ -189,9 +182,7 @@ export function BookingModal({ slot, studio, onClose, onConfirm, isLoading }) {
             {booking && (
               <div className="mt-4 flex items-center justify-center">
                 <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-full">
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
+                  <Clock className="w-4 h-4" />
                   <span className="font-semibold">{formatDuration(booking.hours)}</span>
                 </div>
               </div>
@@ -204,9 +195,7 @@ export function BookingModal({ slot, studio, onClose, onConfirm, isLoading }) {
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                    <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
+                    <Clock className="w-4 h-4 text-primary" />
                   </div>
                   <div>
                     <p className="text-xs text-dark/50">{t('booking.session')}</p>
@@ -243,18 +232,13 @@ export function BookingModal({ slot, studio, onClose, onConfirm, isLoading }) {
             >
               {isLoading ? (
                 <>
-                  <svg className="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                  </svg>
+                  <Spinner className="w-5 h-5" />
                   {t('booking.processing')}
                 </>
               ) : (
                 <>
                   {t('booking.confirmBooking')}
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                  </svg>
+                  <ArrowRight className="w-5 h-5" />
                 </>
               )}
             </button>

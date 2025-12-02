@@ -6,6 +6,34 @@
     "discover": "Découvrir",
     "signOut": "Déconnexion"
   },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "Aucune notification",
+    "markAllRead": "Tout marquer comme lu",
+    "types": {
+      "booking_request": {
+        "title": "Nouvelle demande de réservation",
+        "message": "{{artistName}} souhaite réserver {{studioName}}"
+      },
+      "booking_confirmed": {
+        "title": "Réservation confirmée !",
+        "message": "Votre réservation pour {{studioName}} a été confirmée"
+      },
+      "booking_cancelled": {
+        "title": "Réservation annulée",
+        "message_artist": "La réservation pour {{studioName}} a été annulée par l'artiste",
+        "message_host": "La réservation pour {{studioName}} a été annulée par l'hôte"
+      },
+      "review_received": {
+        "title": "Nouvel avis reçu",
+        "message": "{{artistName}} a laissé un avis {{rating}}★ sur {{studioName}}"
+      },
+      "slot_reminder": {
+        "title": "Session à venir",
+        "message": "Votre session chez {{studioName}} commence bientôt"
+      }
+    }
+  },
   "auth": {
     "tagline": "Réserve le studio. Crée le son.",
     "joinNetwork": "Rejoins le réseau",

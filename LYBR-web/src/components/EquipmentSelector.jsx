@@ -20,6 +20,7 @@ import {
   Wheelchair,
   KeyIcon,
   Shield,
+  Check,
 } from './icons';
 
 // Icon component wrapper for consistent sizing
@@ -162,9 +163,7 @@ function EquipmentSelector({ selected = [], onChange }) {
                 {/* Checkmark */}
                 {isActive && (
                   <div className="absolute top-2 right-2 w-5 h-5 bg-primary rounded-full flex items-center justify-center">
-                    <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
+                    <Check className="w-3 h-3 text-white" />
                   </div>
                 )}
               </button>

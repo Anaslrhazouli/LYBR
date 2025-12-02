@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { apiClient } from '../lib/apiClient';
 import { Button, Modal, Textarea, Alert } from './ui';
+import { Star, StarOutline } from './icons';
 
 /**
  * ReviewModal - Modal for submitting a review after a booking
@@ -106,20 +107,11 @@ function ReviewModal({ isOpen, onClose, booking }) {
                     onMouseLeave={() => setHoveredRating(0)}
                     className="p-1 transition-transform hover:scale-110 focus:outline-none"
                   >
-                    <svg
-                      className={`w-10 h-10 transition-colors ${
-                        isFilled ? 'text-warning fill-warning' : 'text-dark/20 fill-transparent'
-                      }`}
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={1.5}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"
-                      />
-                    </svg>
+                    {isFilled ? (
+                      <Star className="w-10 h-10 text-warning" />
+                    ) : (
+                      <StarOutline className="w-10 h-10 text-dark/20" />
+                    )}
                   </button>
                 );
               })}
@@ -238,19 +230,11 @@ function SuccessAnimation({ rating, studioName, t }) {
       {/* Rating Display */}
       <div className="flex items-center justify-center gap-1 animate-fade-up" style={{ animationDelay: '0.8s' }}>
         {[1, 2, 3, 4, 5].map((star) => (
-          <svg
-            key={star}
-            className={`w-6 h-6 ${star <= rating ? 'text-warning fill-warning' : 'text-dark/20'}`}
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={1.5}
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"
-            />
-          </svg>
+          star <= rating ? (
+            <Star key={star} className="w-6 h-6 text-warning" />
+          ) : (
+            <StarOutline key={star} className="w-6 h-6 text-dark/20" />
+          )
         ))}
       </div>
     </div>

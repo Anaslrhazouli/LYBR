@@ -5,7 +5,7 @@ import { format } from 'date-fns';
 import { Button } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { apiClient } from '../lib/apiClient';
-import { Star } from '../components/icons';
+import { Star, LocationDot, CalendarDays, Pen, MusicNote } from '../components/icons';
 
 const fetchProfile = async () => {
   const { data } = await apiClient.get('/users/profile');
@@ -86,17 +86,12 @@ function ProfilePage() {
         <div className="flex flex-wrap justify-center gap-2 pt-2">
           {locationString && (
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 text-sm text-dark">
-              <svg className="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
+              <LocationDot className="w-4 h-4 text-primary" />
               {locationString}
             </span>
           )}
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-dark/5 text-sm text-muted">
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
+            <CalendarDays className="w-4 h-4" />
             {t('profile.joined')} {format(new Date(profile.createdAt), 'MMM yyyy')}
           </span>
         </div>
@@ -108,9 +103,7 @@ function ProfilePage() {
 
         {/* Edit Button */}
         <Button onClick={() => navigate('/profile/edit')} className="mt-4">
-          <svg className="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
-          </svg>
+          <Pen className="w-4 h-4 mr-2" />
           {t('profile.editProfile')}
         </Button>
       </div>
@@ -118,21 +111,13 @@ function ProfilePage() {
       {/* Stats Grid */}
       <div className={`grid gap-4 pt-4 ${profile.role === 'host' ? 'grid-cols-2' : 'grid-cols-2'}`}>
         <StatCard
-          icon={
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-          }
+          icon={<CalendarDays className="w-5 h-5" />}
           value={profile.stats?.bookingsCount ?? 0}
           label={profile.role === 'host' ? t('profile.sessionsReceived') : t('profile.sessionsBooked')}
         />
         {profile.role === 'host' ? (
           <StatCard
-            icon={
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-              </svg>
-            }
+            icon={<MusicNote className="w-5 h-5" />}
             value={profile.stats?.studiosCount ?? 0}
             label={t('profile.studiosListed')}
           />

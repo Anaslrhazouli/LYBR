@@ -7,6 +7,7 @@ import { getDateLocale } from '../i18n';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Alert } from '../components/ui/Alert';
+import { ChevronDown } from '../components/icons';
 import { useAuth } from '../context/AuthContext';
 import { apiClient } from '../lib/apiClient';
 
@@ -184,14 +185,7 @@ function MyStudios() {
                         </span>
                       )}
                       {studioBookings.length} {t('myStudios.bookings')}
-                      <svg 
-                        className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} 
-                        fill="none" 
-                        viewBox="0 0 24 24" 
-                        stroke="currentColor"
-                      >
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                      </svg>
+                      <ChevronDown className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                     </button>
                   </div>
                 </div>
