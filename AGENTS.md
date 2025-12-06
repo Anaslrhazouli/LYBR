@@ -2,6 +2,7 @@
 
 ## Project Goal
 Build a booking platform where artists discover recording/creation studios, request sessions, and manage collaboration logistics with hosts.
+**Market Strategy**: Launch as a **French-first marketplace** (France 🇫🇷 only) for the first 2 years, then expand worldwide.
 **Primary Actors**: `artist`, `host`, `admin`.
 
 ## Tech Stack
@@ -52,7 +53,7 @@ Build a booking platform where artists discover recording/creation studios, requ
     - Accept/Decline booking directly from notification dropdown.
     - Real-time notifications with WebSocket.
     - Chat system between artists and hosts.
-    - Payment integration.
+    - **Payment integration with Stripe** (France-optimized: 2.9% + €0.30/transaction).
 
 ## Key Components Reference
 

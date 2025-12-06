@@ -1,9 +1,10 @@
 # LYBR Project Reference
 
-_Last updated: 2025-12-01 (i18n FR/EN, Booking Calendar View, Improved Booking Modal)_
+_Last updated: 2025-12-03 (French-first market strategy, Stripe payment integration planned)_
 
 ## 1. Vision & Product Scope
 - **Goal**: Build a booking platform where artists discover recording/creation studios, request sessions, and manage collaboration logistics with hosts.
+- **Market Strategy**: Launch as a **French-first marketplace** (France 🇫🇷 only) for the first 2 years, then expand worldwide in Phase 3.
 - **Primary actors**: `artist`, `host`, `admin` (reserved for moderation & ops).
 - **Guiding principles**: secure authentication, predictable booking lifecycle, transparent pricing/payments, messaging-first collaboration, cross-platform reach (web + mobile).
 
@@ -136,7 +137,7 @@ _Infra & Ops_
 
 ### Phase 2 – Payments & Messaging
 _Backend_
-1. Integrate payment intent lifecycle (Stripe recommended) mapping to `paymentStatus` & `paymentHistory`.
+1. **Integrate Stripe** for card payments (France-optimized: 2.9% + €0.30/transaction, no minimum fees). Use Stripe Connect for marketplace host payouts. Maps to `paymentStatus` & `paymentHistory` in booking workflow.
 2. Implement messaging micro-feature: conversations, messages, unread counts via WebSocket (NestJS Gateway) leveraging Redis for pub/sub.
 3. Review entity ownership/permissions (admin override, audit logs).
 4. Real-time notifications with WebSocket (upgrade from polling).
@@ -156,6 +157,7 @@ _Infra_
 - Profile management (avatars via MinIO/S3, bios, location).
 - Reviews & ratings moderation.
 - Analytics dashboards for admins (bookings volume, revenue).
+- **Worldwide expansion** (EU/International beyond France).
 - Mobile app parity (React Native or Flutter on top of existing API).
 - CI/CD pipeline (GitHub Actions) running lint/test/build for api & web.
 - Observability: structured logging, request tracing, basic metrics.
@@ -196,11 +198,12 @@ _Infra_
 - **Open Prisma Studio**: `npm run prisma:studio`
 
 ## 9. Open Questions & Follow-ups
-1. What payment provider will we integrate (Stripe vs. PayPal)? Needed before Phase 2 planning depth.
+1. ✅ **DECIDED**: Stripe for payments (French market optimized, 2.9% + €0.30 per transaction, transparent fees).
 2. Are Redis/MinIO mandatory for MVP, or can we postpone to reduce ops overhead?
 3. Mobile app tech decision outstanding – React Native vs. Flutter vs. shared web.
-4. Do we need multi-tenant support (multiple organizations) or single marketplace?
+4. ✅ **DECIDED**: Single French marketplace (France 🇫🇷 only for Phase 1, expand to EU/worldwide in Phase 3).
 5. Define SLA for booking confirmations and cancellation policies.
+6. Stripe Connect setup: commission model for platform (booking fees on artist transactions)?
 
 ---
 _Keep this file updated at the end of each major task to maintain a shared project compass._
