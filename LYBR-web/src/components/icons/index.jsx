@@ -65,6 +65,18 @@ import {
   faSpinner,
   faEllipsisVertical,
   faCircleInfo,
+  // Payment Icons
+  faCreditCard,
+  faMoneyCheckDollar,
+  faReceipt,
+  faExclamationTriangle,
+  faEuroSign,
+  // Payout Icons
+  faBuildingColumns,
+  faWallet,
+  faArrowTrendUp,
+  faCircleExclamation,
+  faLink,
 } from '@fortawesome/free-solid-svg-icons';
 import { faHeart as faHeartRegular, faStar as faStarRegular } from '@fortawesome/free-regular-svg-icons';
 
@@ -141,6 +153,20 @@ export const Spinner = (props) => <FontAwesomeIcon icon={faSpinner} spin {...pro
 export const EllipsisVertical = (props) => <FontAwesomeIcon icon={faEllipsisVertical} {...props} />;
 export const CircleInfo = (props) => <FontAwesomeIcon icon={faCircleInfo} {...props} />;
 export const StarOutline = (props) => <FontAwesomeIcon icon={faStarRegular} {...props} />;
+
+// Payment Icons
+export const CreditCard = (props) => <FontAwesomeIcon icon={faCreditCard} {...props} />;
+export const MoneyCheck = (props) => <FontAwesomeIcon icon={faMoneyCheckDollar} {...props} />;
+export const Receipt = (props) => <FontAwesomeIcon icon={faReceipt} {...props} />;
+export const AlertTriangle = (props) => <FontAwesomeIcon icon={faExclamationTriangle} {...props} />;
+
+// Payout Icons
+export const Bank = (props) => <FontAwesomeIcon icon={faBuildingColumns} {...props} />;
+export const Wallet = (props) => <FontAwesomeIcon icon={faWallet} {...props} />;
+export const TrendUp = (props) => <FontAwesomeIcon icon={faArrowTrendUp} {...props} />;
+export const CircleExclamation = (props) => <FontAwesomeIcon icon={faCircleExclamation} {...props} />;
+export const LinkIcon = (props) => <FontAwesomeIcon icon={faLink} {...props} />;
+export const Euro = (props) => <FontAwesomeIcon icon={faEuroSign} {...props} />;
 
 // Star Rating Component
 export function StarRating({ rating = 5, maxRating = 5, className = 'flex gap-0.5' }) {

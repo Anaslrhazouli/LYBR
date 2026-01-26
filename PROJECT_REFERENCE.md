@@ -1,6 +1,6 @@
 # LYBR Project Reference
 
-_Last updated: 2025-12-03 (French-first market strategy, Stripe payment integration planned)_
+_Last updated: 2026-01-26 (IBAN-based host payouts implemented, refund date restriction added)_
 
 ## 1. Vision & Product Scope
 - **Goal**: Build a booking platform where artists discover recording/creation studios, request sessions, and manage collaboration logistics with hosts.
@@ -19,8 +19,10 @@ _Last updated: 2025-12-03 (French-first market strategy, Stripe payment integrat
   - Full CRUD: `POST`, `GET`, `PUT /:id`, `DELETE /:id` with ownership guards.
   - Slot CRUD with overlap prevention + booked-slot edit guard.
 - Bookings module: artists can request partial slots (flexible start/duration), hosts confirm/cancel (status tied to `BookingStatus` enum), slot availability toggles automatically, and `GET /bookings` supports pagination + filters.
+  - **Slot Splitting**: When payment succeeds, the booked time range is carved out of the original slot. Up to 2 new slots (before/after) are created. Pieces < 1 hour are discarded.
 - Reviews module: artists can review studios after confirmed bookings pass, with rating (1-5) and optional comment. Auto-updates studio average rating.
 - Users module: profile management (view/edit), password change, public profile lookup.
+- Payments module: Stripe integration with session-based flow (`create-session` → payment → `confirm-session`). Booking created only after payment succeeds. Includes slot splitting logic.
 - Prisma schema models: `User`, `Studio`, `Equipment`, `Slot`, `Booking`, `Review`, `Conversation`, `Message`, `ConversationParticipant`.
 - Testing scaffold: default e2e sample (`test/app.e2e-spec.ts`).
 
@@ -97,6 +99,12 @@ _Last updated: 2025-12-03 (French-first market strategy, Stripe payment integrat
 - ✅ Improved BookingModal with dropdown time selectors.
 - ✅ Notifications system with polling (booking requests, confirmations, cancellations, reviews).
 - ✅ Notification click navigation (to studio, bookings, calendar with date).
+- ✅ Stripe payment integration (session-based flow, no orphan bookings).
+- ✅ PaymentForm component with Stripe Elements.
+- ✅ BookingWithPaymentModal (3-step: select → pay → success with navigation).
+- ✅ Slot splitting on payment success (original slot carved, leftovers created).
+- ✅ Refund system with tiered artist refunds (90%/75%/50%) and full host refunds (100%).
+- ✅ RefundModal component with policy display and confirmation UI.
 
 ## 4. Operational Notes & Known Constraints
 - **Environment**: copy `.env.example` → `.env`; default `DATABASE_URL` targets docker compose Postgres.
@@ -137,17 +145,20 @@ _Infra & Ops_
 
 ### Phase 2 – Payments & Messaging
 _Backend_
-1. **Integrate Stripe** for card payments (France-optimized: 2.9% + €0.30/transaction, no minimum fees). Use Stripe Connect for marketplace host payouts. Maps to `paymentStatus` & `paymentHistory` in booking workflow.
-2. Implement messaging micro-feature: conversations, messages, unread counts via WebSocket (NestJS Gateway) leveraging Redis for pub/sub.
-3. Review entity ownership/permissions (admin override, audit logs).
-4. Real-time notifications with WebSocket (upgrade from polling).
+1. ✅ **Stripe Integration** for card payments (France-optimized: 2.9% + €0.30/transaction). Session-based flow: `create-session` → payment → `confirm-session` (booking created only after payment succeeds).
+2. ✅ **Refund System**: Artist cancellation (tiered: 90%/75%/50%), Host cancellation (100% refund) with RefundModal UI. Only available before session date.
+3. ✅ **Host Payouts (IBAN-based)**: Simple manual payout system - hosts enter IBAN, platform tracks 15% fee / 85% host earnings, hosts request payouts (€50 min), admin processes via SEPA bank transfer weekly.
+4. 🔲 **Chat via WebSockets**: artist↔host messaging (NestJS Gateway, Redis pub/sub), conversations/unread counts.
+5. 🔲 Review entity ownership/permissions (admin override, audit logs).
+6. 🔲 Real-time notifications with WebSocket (upgrade from polling).
 
 _Frontend_
-1. Payment flow UI: checkout, status feedback, receipts.
-2. In-app messaging component with live updates (Socket.io client, message list, composer).
-3. Studio map integration: embed an interactive map on studio detail pages to visualize location pins and support directions.
-4. Accept/Decline booking directly from notification dropdown.
-5. WebSocket integration for real-time notifications.
+1. ✅ **Payment flow UI**: BookingWithPaymentModal (3-step flow), PaymentForm with Stripe Elements.
+2. ✅ **Host payout dashboard**: Earnings overview with booking details modal (artist info, session time, payment breakdown: artist paid / platform fee 15% / host earnings 85%), payout request UI.
+3. 🔲 In-app messaging (artist↔host chat) with Socket.io client, live thread list, composer, unread badges.
+4. 🔲 Studio map integration: embed an interactive map on studio detail pages to visualize location pins and support directions.
+5. 🔲 Accept/Decline booking directly from notification dropdown.
+6. 🔲 WebSocket integration for real-time notifications.
 
 _Infra_
 1. Secure secrets management (.env templates for payment keys, S3/MinIO creds).
@@ -173,6 +184,12 @@ _Infra_
 | P1 | Backend | Password change endpoint | ✅ Done |
 | P0 | Backend | Notifications API (CRUD, mark read) | ✅ Done |
 | P0 | Frontend | NotificationBell component with polling | ✅ Done |
+| P0 | Backend | Stripe payment integration (session-based flow) | ✅ Done |
+| P0 | Frontend | BookingWithPaymentModal (3-step flow) | ✅ Done |
+| P0 | Backend | Slot splitting on payment success | ✅ Done |
+| P1 | Backend | Refund system (artist/host cancellation) | ✅ Done |
+| P1 | Frontend | Host payout dashboard | ✅ Done |
+| P1 | Backend | Host payouts (IBAN-based manual system) | ✅ Done |
 | P1 | QA | Unit tests for booking lifecycle | 🔲 Pending |
 | P1 | QA | E2E tests for auth + studio CRUD | 🔲 Pending |
 | P2 | Frontend | Image upload (MinIO integration) | 🔲 Pending |
@@ -203,7 +220,13 @@ _Infra_
 3. Mobile app tech decision outstanding – React Native vs. Flutter vs. shared web.
 4. ✅ **DECIDED**: Single French marketplace (France 🇫🇷 only for Phase 1, expand to EU/worldwide in Phase 3).
 5. Define SLA for booking confirmations and cancellation policies.
-6. Stripe Connect setup: commission model for platform (booking fees on artist transactions)?
+6. ✅ **DECIDED**: Simple IBAN-based manual payouts (15% platform fee, 85% host share, €50 min, weekly SEPA transfers by admin). Stripe Connect deferred due to complexity.
 
 ---
 _Keep this file updated at the end of each major task to maintain a shared project compass._
+
+
+// stop web after payement > mobile 
+finish mobile > chat 
+
+avant la reservation un chat se declance 

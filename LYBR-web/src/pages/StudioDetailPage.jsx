@@ -9,7 +9,7 @@ import { apiClient } from '../lib/apiClient';
 import { useAuth } from '../context/AuthContext';
 import { Button, Card, Alert, Input, Select } from '../components/ui';
 import { MusicNote, Star, StarRating, Pen, Share, Heart, LocationDot, User, Xmark, ChevronLeft, ChevronRight, CalendarDays, Clock } from '../components/icons';
-import BookingModal from '../components/BookingModal';
+import BookingWithPaymentModal from '../components/BookingWithPaymentModal';
 import EquipmentDisplay from '../components/EquipmentDisplay';
 
 const fetchStudio = async (studioId) => {
@@ -445,26 +445,19 @@ function BookingWidget({ studio, studioId, onFeedback }) {
     setShowModal(true);
   };
 
-  const bookingMutation = useMutation({
-    mutationFn: ({ slotId, requestedStart, requestedEnd }) =>
-      apiClient.post('/bookings', { studioId, slotId, requestedStart, requestedEnd }),
-    onSuccess: () => {
-      onFeedback({ type: 'success', message: t('booking.successMessage') });
-      queryClient.invalidateQueries({ queryKey: ['studio', studioId] });
-      queryClient.invalidateQueries({ queryKey: ['bookings'] });
-      setSelectedDate('');
-      setSelectedSlot(null);
-      setShowModal(false);
-    },
-    onError: (error) => {
-      const apiMessage = error.response?.data?.message ?? t('booking.unableToRequest');
-      onFeedback({ type: 'error', message: apiMessage });
-      setShowModal(false);
-    },
-  });
+  // Handle successful booking + payment
+  const handleBookingSuccess = () => {
+    onFeedback({ type: 'success', message: t('payment.successMessage') });
+    queryClient.invalidateQueries({ queryKey: ['studio', studioId] });
+    queryClient.invalidateQueries({ queryKey: ['bookings'] });
+    setSelectedDate('');
+    setSelectedSlot(null);
+    setShowModal(false);
+  };
 
-  const handleBookingConfirm = (bookingData) => {
-    bookingMutation.mutate(bookingData);
+  const handleModalClose = () => {
+    setShowModal(false);
+    setSelectedSlot(null);
   };
 
   return (
@@ -564,14 +557,13 @@ function BookingWidget({ studio, studioId, onFeedback }) {
         </Card.Body>
       </Card>
 
-      {/* Booking Modal */}
+      {/* Booking Modal with Payment */}
       {showModal && selectedSlot && (
-        <BookingModal
+        <BookingWithPaymentModal
           slot={selectedSlot}
           studio={studio}
-          onClose={() => setShowModal(false)}
-          onConfirm={handleBookingConfirm}
-          isLoading={bookingMutation.isPending}
+          onClose={handleModalClose}
+          onSuccess={handleBookingSuccess}
         />
       )}
     </>

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { format, addMinutes, differenceInMinutes } from 'date-fns';
 import { useTranslation } from 'react-i18next';
 import { getDateLocale } from '../i18n';
+import { Button } from './ui';
 import { Xmark, CalendarDays, ChevronDown, Clock, Spinner, ArrowRight } from './icons';
 
 /**
@@ -225,30 +226,32 @@ export function BookingModal({ slot, studio, onClose, onConfirm, isLoading }) {
 
           {/* Actions */}
           <div className="px-6 pb-7">
-            <button
+            <Button
               onClick={handleConfirm}
+              variant="accent"
               disabled={!booking || isLoading}
-              className="w-full py-3.5 bg-primary text-white font-semibold rounded-xl hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-2"
+              className="w-full rounded-xl! normal-case! tracking-normal!"
             >
               {isLoading ? (
                 <>
-                  <Spinner className="w-5 h-5" />
+                  <Spinner className="w-5 h-5 mr-2" />
                   {t('booking.processing')}
                 </>
               ) : (
                 <>
                   {t('booking.confirmBooking')}
-                  <ArrowRight className="w-5 h-5" />
+                  <ArrowRight className="w-5 h-5 ml-2" />
                 </>
               )}
-            </button>
+            </Button>
             
-            <button
+            <Button
               onClick={onClose}
-              className="w-full mt-2 py-2 text-dark/50 hover:text-dark text-sm font-medium transition-colors"
+              variant="ghost"
+              className="w-full mt-2 normal-case! tracking-normal!"
             >
               {t('common.cancel')}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

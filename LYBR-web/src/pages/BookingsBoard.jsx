@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { Alert, Button, Card, Select } from '../components/ui';
 import { MusicNote, Star, List, CalendarDays } from '../components/icons';
 import ReviewModal from '../components/ReviewModal';
+import RefundModal from '../components/RefundModal';
 import BookingsCalendar from '../components/BookingsCalendar';
 
 const fetchBookings = async ({ queryKey }) => {
@@ -48,6 +49,7 @@ const statusConfig = {
   pending: { bg: 'bg-warning/15', text: 'text-warning', key: 'pending' },
   confirmed: { bg: 'bg-success/15', text: 'text-success', key: 'confirmed' },
   cancelled: { bg: 'bg-coral/15', text: 'text-coral', key: 'cancelled' },
+  refunded: { bg: 'bg-blue-50 text-blue-600', text: 'text-blue-600', key: 'refunded' },
 };
 
 // Helper to format date in a friendly way
@@ -68,6 +70,9 @@ function BookingsBoard() {
   const [viewMode, setViewMode] = useState('list'); // 'list' or 'calendar'
   const [filters, setFilters] = useState({ page: 1, status: '' });
   const [reviewBooking, setReviewBooking] = useState(null);
+  const [refundBooking, setRefundBooking] = useState(null);
+  const [refundError, setRefundError] = useState(null);
+  const [processingRefundId, setProcessingRefundId] = useState(null);
   const queryClient = useQueryClient();
 
   // List view query (paginated)
@@ -94,6 +99,27 @@ function BookingsBoard() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['bookings'] });
       queryClient.invalidateQueries({ queryKey: ['studio'] });
+    },
+  });
+
+  const refundMutation = useMutation({
+    mutationFn: (bookingId) => apiClient.post('/payments/refund', { bookingId }),
+    onMutate: (bookingId) => {
+      setRefundError(null);
+      setProcessingRefundId(bookingId);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['bookings'] });
+      queryClient.invalidateQueries({ queryKey: ['payments', 'history'] });
+      setRefundBooking(null);
+    },
+    onError: (err) => {
+      setRefundError(
+        err?.response?.data?.message || err?.message || t('common.error'),
+      );
+    },
+    onSettled: () => {
+      setProcessingRefundId(null);
     },
   });
 
@@ -150,6 +176,7 @@ function BookingsBoard() {
               <option value="pending">{t('bookings.pending')}</option>
               <option value="confirmed">{t('bookings.confirmed')}</option>
               <option value="cancelled">{t('bookings.cancelled')}</option>
+              <option value="refunded">{t('bookings.refunded', 'Refunded')}</option>
             </Select>
           )}
         </div>
@@ -290,6 +317,28 @@ function BookingsBoard() {
                       </div>
 
                       {/* Right: Actions */}
+                      {/* Refund/Cancel button for paid bookings - only before session date */}
+                      {booking.paymentStatus === 'succeeded' && 
+                       booking.status === 'confirmed' && 
+                       new Date(booking.slotStart) > new Date() && (
+                        <Button
+                          size="sm"
+                          variant={user.role === 'host' ? 'danger' : 'secondary'}
+                          onClick={() => {
+                            setRefundError(null);
+                            setRefundBooking(booking);
+                          }}
+                          disabled={refundMutation.isPending && processingRefundId === booking.id}
+                          className="shrink-0"
+                        >
+                          {refundMutation.isPending && processingRefundId === booking.id
+                            ? t('payment.processing')
+                            : user.role === 'host'
+                              ? t('payment.refund.cancelBooking')
+                              : t('payment.refund.title')}
+                        </Button>
+                      )}
+
                       {/* Artist: Write Review button */}
                       {user.role === 'artist' && booking.canReview && (
                         <Button
@@ -380,6 +429,20 @@ function BookingsBoard() {
         isOpen={!!reviewBooking}
         onClose={() => setReviewBooking(null)}
         booking={reviewBooking}
+      />
+
+      {/* Refund Modal */}
+      <RefundModal
+        isOpen={!!refundBooking}
+        onClose={() => {
+          setRefundBooking(null);
+          setRefundError(null);
+        }}
+        booking={refundBooking}
+        userRole={user.role}
+        onConfirm={(bookingId) => refundMutation.mutate(bookingId)}
+        isProcessing={refundMutation.isPending}
+        error={refundError}
       />
     </section>
   );

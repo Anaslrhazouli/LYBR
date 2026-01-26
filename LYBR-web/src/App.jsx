@@ -12,6 +12,8 @@ import StudioDetailPage from './pages/StudioDetailPage';
 import BookingsBoard from './pages/BookingsBoard';
 import ProfilePage from './pages/ProfilePage';
 import EditProfilePage from './pages/EditProfilePage';
+import HostPayouts from './pages/HostPayouts';
+import PayoutSetup from './pages/PayoutSetup';
 
 function App() {
   const { user, status, logout } = useAuth();
@@ -101,6 +103,24 @@ function App() {
                 element={
                   <RequireRole allowed={['host', 'artist']}>
                     <EditProfilePage />
+                  </RequireRole>
+                }
+              />
+
+              {/* Host Payout Routes */}
+              <Route
+                path="/host/payouts"
+                element={
+                  <RequireRole allowed={['host']}>
+                    <HostPayouts />
+                  </RequireRole>
+                }
+              />
+              <Route
+                path="/host/payouts/setup"
+                element={
+                  <RequireRole allowed={['host']}>
+                    <PayoutSetup />
                   </RequireRole>
                 }
               />

@@ -23,6 +23,7 @@ const statusConfig = {
   pending: { bg: 'bg-warning/15', text: 'text-warning', key: 'pending' },
   confirmed: { bg: 'bg-success/15', text: 'text-success', key: 'confirmed' },
   cancelled: { bg: 'bg-coral/15', text: 'text-coral', key: 'cancelled' },
+  refunded: { bg: 'bg-blue-50', text: 'text-blue-600', key: 'refunded' },
 };
 
 function BookingsCalendar({ bookings = [], onBookingClick, userRole }) {

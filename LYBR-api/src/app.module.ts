@@ -9,6 +9,8 @@ import { UsersModule } from './users/users.module';
 import { BookingsModule } from './bookings/bookings.module';
 import { ReviewsModule } from './reviews/reviews.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { PaymentsModule } from './payments/payments.module';
+import { PayoutsModule } from './payouts/payouts.module';
 
 @Module({
   imports: [
@@ -20,6 +22,8 @@ import { NotificationsModule } from './notifications/notifications.module';
     BookingsModule,
     ReviewsModule,
     NotificationsModule,
+    PaymentsModule,
+    PayoutsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
