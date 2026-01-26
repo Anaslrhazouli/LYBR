@@ -33,6 +33,13 @@ enum PaymentStatus {
   refunded
 }
 
+enum PayoutStatus {
+  pending     // Host requested, admin hasn't processed yet
+  processing  // Admin is processing the transfer
+  paid        // Money sent to host's bank
+  rejected    // Payout rejected (e.g., invalid IBAN)
+}
+
 enum NotificationType {
   booking_request      // Artist requests a booking -> Host receives
   booking_confirmed    // Host confirms -> Artist receives
@@ -54,6 +61,10 @@ model User {
   rating       Float?
   createdAt    DateTime @default(now())
 
+  // Host payout info (simple IBAN-based)
+  iban              String?   // Host's IBAN for payouts
+  ibanHolderName    String?   // Account holder name
+
   studios        Studio[]                  @relation("HostStudios")
   artistBookings Booking[]                 @relation("ArtistBookings")
   hostBookings   Booking[]                 @relation("HostBookings")
@@ -61,6 +72,7 @@ model User {
   sentMessages   Message[]                 @relation("UserSentMessages")
   conversations  ConversationParticipant[]
   notifications  Notification[]
+  payouts        Payout[]
 
   @@index([role])
 }
@@ -130,9 +142,15 @@ model Booking {
   status    BookingStatus @default(pending)
 
   amount          Decimal?      @db.Decimal(10, 2)
+  platformFee     Decimal?      @db.Decimal(10, 2) // 15% commission
+  hostEarnings    Decimal?      @db.Decimal(10, 2) // 85% to host
   paymentIntentId String?
   paymentStatus   PaymentStatus @default(none)
   paymentHistory  Json?
+  
+  // Track if host earnings have been paid out
+  paidOut         Boolean       @default(false)
+  paidOutAt       DateTime?
 
   createdAt DateTime @default(now())
 
@@ -142,6 +160,8 @@ model Booking {
   @@index([artistId])
   @@index([hostId])
   @@index([slotStart, slotEnd])
+  @@index([paidOut])
+  @@unique([paymentIntentId])
 }
 
 model Review {
@@ -212,4 +232,26 @@ model Notification {
 
   @@index([userId, read])
   @@index([userId, createdAt])
+}
+
+// Payout request from host
+model Payout {
+  id             String       @id @default(uuid())
+  
+  hostId         String
+  host           User         @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  
+  amount         Decimal      @db.Decimal(10, 2) // Payout amount in EUR
+  status         PayoutStatus @default(pending)
+  
+  // Admin notes
+  adminNote      String?      // Admin can add notes (e.g., transfer reference)
+  rejectionReason String?     // If rejected, why
+  
+  createdAt      DateTime     @default(now())  // When host requested
+  processedAt    DateTime?    // When admin processed
+
+  @@index([hostId])
+  @@index([status])
+  @@index([createdAt])
 }

@@ -162,6 +162,43 @@ export class BookingsService {
         ]);
     }
 
+    /**
+     * Confirm a booking after successful payment.
+     * This splits the slot and is called by PaymentsService.
+     */
+    async confirmBookingAfterPayment(bookingId: string) {
+        const booking = await this.prisma.booking.findUnique({
+            where: { id: bookingId },
+            include: { studio: true },
+        });
+
+        if (!booking) {
+            throw new NotFoundException(`Booking with ID ${bookingId} not found`);
+        }
+
+        // Find the slot that contains this booking's time range
+        const originalSlot = await this.prisma.slot.findFirst({
+            where: {
+                studioId: booking.studioId,
+                start: { lte: booking.slotStart },
+                end: { gte: booking.slotEnd },
+                isBooked: false,
+            },
+        });
+
+        if (originalSlot) {
+            // Split the slot into leftover pieces
+            await this.splitSlotOnConfirm(
+                booking.studioId,
+                originalSlot,
+                booking.slotStart,
+                booking.slotEnd,
+            );
+        }
+
+        return booking;
+    }
+
     async updateStatus(
         userId: string,
         bookingId: string,

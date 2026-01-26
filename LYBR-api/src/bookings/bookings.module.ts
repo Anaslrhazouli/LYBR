@@ -10,5 +10,6 @@ import { NotificationsModule } from '../notifications/notifications.module';
     imports: [PrismaModule, AuthModule, NotificationsModule],
     controllers: [BookingsController],
     providers: [BookingsService, RolesGuard],
+    exports: [BookingsService],
 })
 export class BookingsModule {}
