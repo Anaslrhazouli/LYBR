@@ -285,6 +285,52 @@ export class BookingsService {
         return updatedBooking;
     }
 
+    async findOne(userId: string, role: UserRole, bookingId: string) {
+        const booking = await this.prisma.booking.findUnique({
+            where: { id: bookingId },
+            include: {
+                studio: {
+                    select: {
+                        name: true,
+                        address: true,
+                        location: true,
+                        images: true,
+                        priceHour: true,
+                    },
+                },
+                artist: {
+                    select: { id: true, name: true, email: true, avatarUrl: true },
+                },
+                host: {
+                    select: { id: true, name: true, email: true, avatarUrl: true },
+                },
+                review: {
+                    select: { id: true, rating: true, comment: true },
+                },
+            },
+        });
+
+        if (!booking) {
+            throw new NotFoundException(`Booking with ID ${bookingId} not found`);
+        }
+
+        // Verify user has access to this booking
+        if (booking.artistId !== userId && booking.hostId !== userId) {
+            throw new ForbiddenException(
+                'You are not authorized to view this booking',
+            );
+        }
+
+        // Compute canReview for artists
+        const canReview =
+            role === UserRole.artist &&
+            booking.status === BookingStatus.confirmed &&
+            new Date(booking.slotEnd) < new Date() &&
+            !booking.review;
+
+        return { ...booking, canReview };
+    }
+
     async findAll(
         userId: string,
         role: UserRole,
