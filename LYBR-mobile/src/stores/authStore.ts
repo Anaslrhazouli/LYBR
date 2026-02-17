@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import axios from 'axios';
 import { storage } from '../services/storage';
 import { apiClient } from '../services/api/client';
 import type { User } from '../types/models';
@@ -26,10 +27,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   error: null,
 
   initialize: async () => {
+    let token: string | null = null;
+    let cachedUser: User | null = null;
+
     try {
       set({ status: 'loading', error: null });
 
-      const token = await storage.getToken();
+      token = await storage.getToken();
+      cachedUser = await storage.getUser();
       if (!token) {
         set({ status: 'idle', token: null, user: null });
         return;
@@ -42,9 +47,22 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       await storage.setUser(user);
       set({ token, user, status: 'authenticated' });
     } catch (error) {
-      // Token invalid or expired
-      await storage.clearAll();
-      set({ token: null, user: null, status: 'idle', error: null });
+      const isAuthError =
+        axios.isAxiosError(error) &&
+        [401, 403].includes(error.response?.status ?? 0);
+
+      if (isAuthError) {
+        await storage.clearAll();
+        set({ token: null, user: null, status: 'idle', error: null });
+        return;
+      }
+
+      if (token && cachedUser) {
+        set({ token, user: cachedUser, status: 'authenticated', error: null });
+        return;
+      }
+
+      set({ token: token ?? null, user: cachedUser ?? null, status: 'idle', error: null });
     }
   },
 
