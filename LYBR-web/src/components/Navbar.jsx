@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from './ui';
 import LanguageSwitcher from './LanguageSwitcher';
 import NotificationBell from './NotificationBell';
+import Logo from '../assets/Logo.png';
 
 function Navbar({ user, onLogout }) {
   const location = useLocation();
@@ -39,9 +40,11 @@ function Navbar({ user, onLogout }) {
     <nav className="flex items-center gap-4 py-6">
       {/* Logo */}
       <Link to="/" className="group inline-flex items-center gap-2 shrink-0">
-        <span className="font-display text-3xl text-dark group-hover:text-primary transition-colors">
-          LYBR
-        </span>
+        <img
+          src={Logo}
+          alt="LYBR"
+          className="h-10 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
+        />
       </Link>
 
       {/* Spacer */}
