@@ -19,7 +19,7 @@ import { colors } from '../../../src/theme';
 import type { Studio } from '../../../src/types';
 import { Skeleton } from '../../../src/components/ui/Skeleton';
 import { Logo } from '../../../src/components/ui/Logo';
-import { Search, Star, LocationDot, Filter, Xmark, ChevronRight } from '../../../src/components/icons';
+import { Search, Star, LocationDot, Filter, Xmark, ChevronRight, MapLocationDot } from '../../../src/components/icons';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const FEATURED_CARD_WIDTH = SCREEN_WIDTH * 0.42;
@@ -554,6 +554,23 @@ export default function DiscoverScreen() {
 
           {/* Action Buttons */}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            {/* Map Button */}
+            <Pressable
+              onPress={() => router.push('/(tabs)/discover/map')}
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 20,
+                backgroundColor: colors.surface,
+                borderWidth: 1.5,
+                borderColor: colors.border,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            >
+              <MapLocationDot size={18} color={colors.dark} />
+            </Pressable>
+
             {/* Search Button */}
             <Pressable
               onPress={toggleSearch}

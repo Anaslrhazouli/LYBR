@@ -17,7 +17,7 @@ import {
 const TAB_CONFIG = {
   discover: { active: TabDiscover, inactive: TabDiscoverOutline, label: 'Accueil' },
   bookings: { active: TabBookings, inactive: TabBookingsOutline, label: 'Réservations' },
-  notifications: { active: TabNotifications, inactive: TabNotificationsOutline, label: 'Messages' },
+  notifications: { active: TabNotifications, inactive: TabNotificationsOutline, label: 'Notifications' },
   profile: { active: TabProfile, inactive: TabProfileOutline, label: 'Profil' },
 };
 
@@ -75,6 +75,18 @@ function TabItem({ routeName, isFocused, onPress, onLongPress }: TabItemProps) {
 
 export function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+
+  // Hide tab bar when map screen is active inside discover tab
+  const focusedRoute = state.routes[state.index];
+  if (focusedRoute?.name === 'discover') {
+    const nestedState = focusedRoute.state;
+    if (nestedState) {
+      const nestedRoute = nestedState.routes?.[nestedState.index ?? 0];
+      if (nestedRoute?.name === 'map') {
+        return null;
+      }
+    }
+  }
 
   return (
     <View style={[

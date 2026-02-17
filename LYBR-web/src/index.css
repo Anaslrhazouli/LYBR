@@ -138,3 +138,56 @@ body {
   background: var(--color-primary);
   color: #ffffff;
 }
+
+/* ─── MapTiler Container ─── */
+.maplibregl-map {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* ─── MapTiler Popup Overrides ─── */
+.maplibregl-popup-content {
+  padding: 0 !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: #fff !important;
+}
+
+.maplibregl-popup-close-button {
+  font-size: 18px;
+  color: #29235C;
+  right: 6px !important;
+  top: 6px !important;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  z-index: 10;
+  transition: background 0.2s;
+}
+
+.maplibregl-popup-close-button:hover {
+  background: rgba(251, 53, 14, 0.1);
+  color: #FB350E;
+}
+
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+  border-top-color: #fff !important;
+}
+
+.maplibregl-popup-anchor-top .maplibregl-popup-tip {
+  border-bottom-color: #fff !important;
+}
+
+.maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  border-right-color: #fff !important;
+}
+
+.maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  border-left-color: #fff !important;
+}

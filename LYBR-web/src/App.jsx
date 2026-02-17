@@ -14,6 +14,7 @@ import ProfilePage from './pages/ProfilePage';
 import EditProfilePage from './pages/EditProfilePage';
 import HostPayouts from './pages/HostPayouts';
 import PayoutSetup from './pages/PayoutSetup';
+import MapPage from './pages/MapPage';
 import Logo from './assets/Logo.png';
 
 function App() {
@@ -54,7 +55,22 @@ function App() {
                 }
               />
 
-              <Route path="/discover" element={<DiscoverStudios />} />
+              <Route
+                path="/discover"
+                element={
+                  <RequireRole allowed={['artist']}>
+                    <DiscoverStudios />
+                  </RequireRole>
+                }
+              />
+              <Route
+                path="/map"
+                element={
+                  <RequireRole allowed={['artist']}>
+                    <MapPage />
+                  </RequireRole>
+                }
+              />
 
               <Route path="/studios/:studioId" element={<StudioDetailPage />} />
 

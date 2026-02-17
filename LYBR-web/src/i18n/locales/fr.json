@@ -522,5 +522,14 @@
       "minAmount": "Le virement minimum est de 50€",
       "insufficientBalance": "Solde insuffisant"
     }
+  },
+  "map": {
+    "title": "Studios à proximité",
+    "studiosOnMap": "studios sur la carte",
+    "bookNow": "Réservez maintenant",
+    "viewOnMap": "Voir sur la carte",
+    "listView": "Vue liste",
+    "mapPreviewTitle": "Explorer la carte",
+    "mapPreviewDesc": "Découvre les studios autour de toi sur une carte interactive"
   }
 }
