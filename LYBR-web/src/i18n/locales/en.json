@@ -522,5 +522,14 @@
       "minAmount": "Minimum payout is €50",
       "insufficientBalance": "Insufficient balance"
     }
+  },
+  "map": {
+    "title": "Nearby Studios",
+    "studiosOnMap": "studios on map",
+    "bookNow": "Book Now",
+    "viewOnMap": "View on Map",
+    "listView": "List View",
+    "mapPreviewTitle": "Explore the Map",
+    "mapPreviewDesc": "Discover studios near you on an interactive map"
   }
 }

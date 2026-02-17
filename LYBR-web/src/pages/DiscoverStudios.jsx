@@ -1,10 +1,12 @@
 import { useState, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import StudioCard from '../components/StudioCard';
 import SearchFilters from '../components/SearchFilters';
-import { Search } from '../components/icons';
+import { Search, MapLocationDot, ArrowRight } from '../components/icons';
 import { apiClient } from '../lib/apiClient';
+import mapBg from '../assets/map.jpg';
 
 const fetchStudios = async (filters) => {
   const params = new URLSearchParams();
@@ -58,6 +60,42 @@ function DiscoverStudios() {
       </header>
 
       <SearchFilters filters={filters} onFiltersChange={setFilters} />
+
+      {/* Map CTA */}
+      <Link
+        to="/map"
+        className="group block rounded-2xl overflow-hidden relative h-28 md:h-32 hover:shadow-xl hover:shadow-dark/20 transition-shadow"
+      >
+        {/* Map background — visible on the right half */}
+        <img
+          src={mapBg}
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover object-center"
+        />
+        {/* Overlay: solid dark left → transparent right so map peeks through */}
+        <div className="absolute inset-0 bg-gradient-to-r from-dark from-35% via-dark/80 via-60% to-dark/20" />
+
+        {/* Content row */}
+        <div className="relative h-full flex items-center justify-between px-5 md:px-7">
+          <div className="flex items-center gap-4">
+            <div className="w-11 h-11 rounded-xl bg-primary flex items-center justify-center shrink-0">
+              <MapLocationDot className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <h3 className="text-white font-semibold text-sm md:text-base tracking-tight">
+                {t('map.mapPreviewTitle', 'Explore the Map')}
+              </h3>
+              <p className="text-white/50 text-[11px] md:text-xs mt-0.5">
+                {t('map.mapPreviewDesc', 'Discover studios near you on an interactive map')}
+              </p>
+            </div>
+          </div>
+
+          <div className="w-8 h-8 rounded-full bg-dark flex items-center justify-center shrink-0 group-hover:bg-primary transition-colors">
+            <ArrowRight className="w-3.5 h-3.5 text-white" />
+          </div>
+        </div>
+      </Link>
 
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-24 gap-4 text-muted">

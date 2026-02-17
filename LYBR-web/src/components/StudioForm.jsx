@@ -29,8 +29,6 @@ function StudioForm({ studio = null, isEdit = false }) {
     state: '',
     zipCode: '',
     country: '',
-    latitude: '',
-    longitude: ''
   })
   const [imageUrls, setImageUrls] = useState([])
   const [pendingFiles, setPendingFiles] = useState([])
@@ -52,10 +50,8 @@ function StudioForm({ studio = null, isEdit = false }) {
         street: address.street || '',
         city: address.city || '',
         state: address.state || '',
-        zipCode: address.zipCode || '',
+        zipCode: address.zipCode || address.zip || '',
         country: address.country || '',
-        latitude: location.latitude?.toString() || '',
-        longitude: location.longitude?.toString() || ''
       })
       setImageUrls(studio.images || [])
       
@@ -118,16 +114,29 @@ function StudioForm({ studio = null, isEdit = false }) {
         zipCode: formData.zipCode,
         country: formData.country
       },
-      location: {
-        latitude: formData.latitude ? parseFloat(formData.latitude) : undefined,
-        longitude: formData.longitude ? parseFloat(formData.longitude) : undefined
-      },
       images: isEdit ? imageUrls : [],
       equipments: equipment.map(e => ({
         name: e.name,
         category: e.category,
         quantity: e.quantity
       }))
+    }
+
+    // Auto-geocode address to get coordinates for map pins
+    const addressString = [formData.street, formData.city, formData.zipCode, formData.country].filter(Boolean).join(', ')
+    if (addressString) {
+      try {
+        const geoRes = await fetch(
+          `https://api.maptiler.com/geocoding/${encodeURIComponent(addressString)}.json?key=Y8BfEmShFf2LuO7I1ik5&limit=1&country=fr&types=address`
+        )
+        const geoData = await geoRes.json()
+        if (geoData.features?.length > 0) {
+          const [lng, lat] = geoData.features[0].geometry.coordinates
+          studioData.location = { lat, lng, address: addressString }
+        }
+      } catch {
+        // Geocoding failed silently — studio still created without map pin
+      }
     }
 
     try {
@@ -180,8 +189,6 @@ function StudioForm({ studio = null, isEdit = false }) {
           state: '',
           zipCode: '',
           country: '',
-          latitude: '',
-          longitude: '',
         })
         setImageUrls([])
         setEquipment([])
@@ -321,37 +328,9 @@ function StudioForm({ studio = null, isEdit = false }) {
               </div>
             </section>
 
-            {/* Location Coordinates */}
-            <section className="space-y-6">
-              <SectionHeader number="3" title={t('studioForm.coordinates')} />
-              <p className="text-sm text-muted -mt-2">{t('studioForm.coordinatesDescription')}</p>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <Input
-                  label={t('studioForm.latitude')}
-                  name="latitude"
-                  type="number"
-                  step="any"
-                  value={formData.latitude}
-                  onChange={handleChange}
-                  placeholder="34.0522"
-                />
-
-                <Input
-                  label={t('studioForm.longitude')}
-                  name="longitude"
-                  type="number"
-                  step="any"
-                  value={formData.longitude}
-                  onChange={handleChange}
-                  placeholder="-118.2437"
-                />
-              </div>
-            </section>
-
             {/* Images */}
             <section className="space-y-6">
-              <SectionHeader number="4" title={t('studioForm.images')} />
+              <SectionHeader number="3" title={t('studioForm.images')} />
 
               <StudioGalleryEditor
                 studioId={isEdit ? studio?.id : undefined}
@@ -366,7 +345,7 @@ function StudioForm({ studio = null, isEdit = false }) {
 
             {/* Equipment */}
             <section className="space-y-6">
-              <SectionHeader number="5" title={t('studioForm.equipmentAmenities')} />
+              <SectionHeader number="4" title={t('studioForm.equipmentAmenities')} />
               <p className="text-sm text-muted -mt-2">{t('studioForm.equipmentDescription')}</p>
               
               <EquipmentSelector

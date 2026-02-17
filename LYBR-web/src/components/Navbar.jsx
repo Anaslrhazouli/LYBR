@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from './LanguageSwitcher';
 import NotificationBell from './NotificationBell';
 import Logo from '../assets/Logo.png';
-import { SignOut, Menu, Xmark, Plus } from './icons';
+import { SignOut, Menu, Xmark, Plus, MapLocationDot } from './icons';
 import { Button } from './ui';
 
 function Navbar({ user, onLogout }) {
@@ -105,6 +105,15 @@ function Navbar({ user, onLogout }) {
                 )}
 
                 <div className="flex items-center gap-2 pl-2">
+                  {user.role === 'artist' && (
+                    <Link
+                      to="/map"
+                      className="p-2 text-muted hover:text-primary transition-colors rounded-full hover:bg-primary/5"
+                      title={t('map.viewOnMap', 'View on Map')}
+                    >
+                      <MapLocationDot className="w-4 h-4" />
+                    </Link>
+                  )}
                   <NotificationBell />
                   <LanguageSwitcher />
                 </div>
@@ -201,6 +210,14 @@ function Navbar({ user, onLogout }) {
                   <Link to="/create-studio" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-2 text-lg font-medium text-dark">
                     <Plus className="w-4 h-4 text-primary" />
                     {t('nav.newStudio')}
+                  </Link>
+                </li>
+              )}
+              {user.role === 'artist' && (
+                <li>
+                  <Link to="/map" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-2 text-lg font-medium text-dark">
+                    <MapLocationDot className="w-4 h-4 text-primary" />
+                    {t('map.viewOnMap', 'View on Map')}
                   </Link>
                 </li>
               )}

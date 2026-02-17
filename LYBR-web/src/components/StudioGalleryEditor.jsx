@@ -35,10 +35,6 @@ function StudioGalleryEditor({
         previewUrl: URL.createObjectURL(file),
       };
       onPendingFilesChange?.([...pendingFiles, queued]);
-      setFeedback?.({
-        type: 'success',
-        message: 'Image queued. It will upload when you save the studio.',
-      });
       return;
     }
 
