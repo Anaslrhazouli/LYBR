@@ -55,6 +55,7 @@ model User {
   name         String
   email        String   @unique
   passwordHash String
+  phone        String?
   bio          String?
   avatarUrl    String?
   location     Json?

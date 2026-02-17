@@ -7,6 +7,7 @@ import {
   Req,
   UseGuards,
   RawBodyRequest,
+  Query,
 } from '@nestjs/common';
 import { Request } from 'express';
 import { UserRole } from '@prisma/client';
@@ -14,6 +15,7 @@ import { PaymentsService } from './payments.service';
 import { CreatePaymentIntentDto } from './dto/create-payment-intent.dto';
 import { CreatePaymentSessionDto } from './dto/create-payment-session.dto';
 import { ConfirmPaymentSessionDto } from './dto/confirm-payment-session.dto';
+import { CreateCheckoutSessionDto } from './dto/create-checkout-session.dto';
 import { RefundPaymentDto } from './dto/refund-payment.dto';
 import { ConfirmPaymentDto } from './dto/confirm-payment.dto';
 import { CancelPaymentIntentDto } from './dto/cancel-payment-intent.dto';
@@ -53,6 +55,34 @@ export class PaymentsController {
     @Body() dto: CreatePaymentSessionDto,
   ) {
     return this.paymentsService.createPaymentSession(user.userId, dto);
+  }
+
+  /**
+   * Create a Stripe Checkout Session for mobile payments
+   * Returns a URL to redirect the user to Stripe's hosted payment page
+   */
+  @Post('create-checkout')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.artist)
+  createCheckoutSession(
+    @CurrentUser() user: RequestUser,
+    @Body() dto: CreateCheckoutSessionDto,
+  ) {
+    return this.paymentsService.createCheckoutSession(user.userId, dto);
+  }
+
+  /**
+   * Confirm a Checkout Session after successful payment
+   * Called when user returns from Stripe Checkout
+   */
+  @Post('confirm-checkout')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.artist)
+  confirmCheckoutSession(
+    @CurrentUser() user: RequestUser,
+    @Body('sessionId') sessionId: string,
+  ) {
+    return this.paymentsService.confirmCheckoutSession(user.userId, sessionId);
   }
 
   /**

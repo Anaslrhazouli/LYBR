@@ -195,6 +195,177 @@ export class PaymentsService {
     };
   }
 
+  /**
+   * Create a Stripe Checkout Session for mobile payments
+   * This redirects to Stripe's hosted payment page
+   */
+  async createCheckoutSession(
+    artistId: string,
+    dto: {
+      studioId: string;
+      slotId: string;
+      requestedStart: string;
+      requestedEnd: string;
+      successUrl?: string;
+      cancelUrl?: string;
+    },
+  ) {
+    // Get studio details
+    const studio = await this.prisma.studio.findUnique({
+      where: { id: dto.studioId },
+    });
+
+    if (!studio) {
+      throw new NotFoundException('Studio not found');
+    }
+
+    // Verify the slot exists and is available
+    const slot = await this.prisma.slot.findUnique({
+      where: { id: dto.slotId },
+    });
+
+    if (!slot) {
+      throw new NotFoundException('Slot not found');
+    }
+
+    if (slot.isBooked) {
+      throw new BadRequestException('Slot is no longer available');
+    }
+
+    // Calculate amount based on duration and studio hourly rate
+    const startTime = new Date(dto.requestedStart);
+    const endTime = new Date(dto.requestedEnd);
+    const durationHours = (endTime.getTime() - startTime.getTime()) / (1000 * 60 * 60);
+
+    if (durationHours < 1) {
+      throw new BadRequestException('Minimum booking duration is 1 hour');
+    }
+
+    const pricePerHour = Number(studio.priceHour) || 0;
+    const totalAmount = Math.round(pricePerHour * durationHours * 100); // Convert to cents
+
+    if (totalAmount <= 0) {
+      throw new BadRequestException('Invalid booking amount');
+    }
+
+    // Calculate platform fee (15%) and host earnings (85%)
+    const platformFeePercent = 15;
+    const platformFee = Math.round(totalAmount * (platformFeePercent / 100));
+    const hostEarnings = totalAmount - platformFee;
+
+    // Get artist email
+    const artist = await this.prisma.user.findUnique({
+      where: { id: artistId },
+      select: { email: true },
+    });
+
+    // Default URLs for mobile deep linking
+    const successUrl = dto.successUrl || 'lybr://payment-success';
+    const cancelUrl = dto.cancelUrl || 'lybr://payment-cancel';
+
+    // Create Stripe Checkout Session
+    const session = await this.stripe.checkout.sessions.create({
+      payment_method_types: ['card'],
+      mode: 'payment',
+      customer_email: artist?.email,
+      line_items: [
+        {
+          price_data: {
+            currency: 'eur',
+            product_data: {
+              name: `Réservation - ${studio.name}`,
+              description: `Session de ${durationHours}h le ${startTime.toLocaleDateString('fr-FR')}`,
+            },
+            unit_amount: totalAmount,
+          },
+          quantity: 1,
+        },
+      ],
+      metadata: {
+        studioId: dto.studioId,
+        slotId: dto.slotId,
+        artistId: artistId,
+        hostId: studio.hostId || '',
+        requestedStart: dto.requestedStart,
+        requestedEnd: dto.requestedEnd,
+        platformFee: platformFee.toString(),
+        hostEarnings: hostEarnings.toString(),
+      },
+      success_url: `${successUrl}?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: cancelUrl,
+    });
+
+    this.logger.log(
+      `Checkout session created: ${session.id} for studio ${studio.id}`,
+    );
+
+    return {
+      sessionId: session.id,
+      checkoutUrl: session.url,
+      amount: totalAmount,
+      platformFee,
+      hostEarnings,
+      currency: 'eur',
+    };
+  }
+
+  /**
+   * Confirm a Checkout Session and create the booking
+   * Called after successful payment via Stripe Checkout
+   */
+  async confirmCheckoutSession(artistId: string, sessionId: string) {
+    // Retrieve the checkout session from Stripe
+    const session = await this.stripe.checkout.sessions.retrieve(sessionId, {
+      expand: ['payment_intent'],
+    });
+
+    if (session.payment_status !== 'paid') {
+      throw new BadRequestException(`Payment not completed. Status: ${session.payment_status}`);
+    }
+
+    const metadata = session.metadata;
+    if (!metadata) {
+      throw new BadRequestException('Session metadata missing');
+    }
+
+    // Verify the artist matches
+    if (metadata.artistId !== artistId) {
+      throw new BadRequestException('Session does not belong to this user');
+    }
+
+    // Get payment intent ID
+    const paymentIntent = session.payment_intent as Stripe.PaymentIntent;
+    const paymentIntentId = typeof paymentIntent === 'string' ? paymentIntent : paymentIntent.id;
+
+    // Check if booking already exists for this session
+    const existingBooking = await this.prisma.booking.findFirst({
+      where: { paymentIntentId },
+      select: { id: true, status: true },
+    });
+
+    if (existingBooking) {
+      this.logger.warn(
+        `Checkout session ${sessionId} already linked to booking ${existingBooking.id}`,
+      );
+      return {
+        success: true,
+        bookingId: existingBooking.id,
+        status: existingBooking.status,
+      };
+    }
+
+    // Create the booking using the stored metadata
+    const dto = {
+      paymentIntentId,
+      studioId: metadata.studioId,
+      slotId: metadata.slotId,
+      requestedStart: metadata.requestedStart,
+      requestedEnd: metadata.requestedEnd,
+    };
+
+    return this.confirmPaymentSession(artistId, dto);
+  }
+
   async cancelPaymentIntent(artistId: string, dto: CancelPaymentIntentDto) {
     const pi = await this.stripe.paymentIntents.retrieve(dto.paymentIntentId);
 

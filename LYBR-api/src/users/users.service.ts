@@ -141,6 +141,7 @@ export class UsersService {
       data: {
         ...(dto.name && { name: dto.name }),
         ...(dto.email && { email: dto.email.toLowerCase() }),
+        ...(dto.phone !== undefined && { phone: dto.phone?.trim() || null }),
         ...(dto.bio !== undefined && { bio: dto.bio }),
         ...(dto.avatarUrl !== undefined && { avatarUrl: dto.avatarUrl }),
         ...(dto.location && { location: dto.location }),

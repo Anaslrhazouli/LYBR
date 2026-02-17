@@ -1,4 +1,4 @@
-import { IsString, IsOptional, MaxLength, IsUrl, IsObject, IsEmail } from 'class-validator';
+import { IsString, IsOptional, MaxLength, IsUrl, IsObject, IsEmail, Matches } from 'class-validator';
 
 export class UpdateProfileDto {
   @IsOptional()
@@ -9,6 +9,13 @@ export class UpdateProfileDto {
   @IsOptional()
   @IsEmail()
   email?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^(\+33|0)[1-9](\d{2}){4}$/, {
+    message: 'Phone must be a valid French phone number',
+  })
+  phone?: string;
 
   @IsOptional()
   @IsString()

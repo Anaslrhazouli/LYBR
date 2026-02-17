@@ -47,4 +47,9 @@ export class BookingsController {
     ) {
         return this.bookingsService.findAll(user.userId, user.role, query);
     }
+
+    @Get(':id')
+    findOne(@CurrentUser() user: RequestUser, @Param('id') id: string) {
+        return this.bookingsService.findOne(user.userId, user.role, id);
+    }
 }

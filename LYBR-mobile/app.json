@@ -1,0 +1,65 @@
+{
+  "expo": {
+    "name": "LYBR Artist",
+    "slug": "lybr-artist",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/Logo.png",
+    "scheme": "lybr",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/Logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#29235C"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.lybr.artist",
+      "infoPlist": {
+        "NSCameraUsageDescription": "LYBR needs camera access to take profile photos",
+        "NSPhotoLibraryUsageDescription": "LYBR needs photo library access to select profile photos",
+        "NSCalendarsUsageDescription": "LYBR needs calendar access to add your studio sessions to your calendar"
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/Logo.png",
+        "backgroundColor": "#29235C"
+      },
+      "package": "com.lybr.artist",
+      "edgeToEdgeEnabled": true,
+      "permissions": [
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "READ_CALENDAR",
+        "WRITE_CALENDAR"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/Logo.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-notifications",
+        {
+          "color": "#FB350E"
+        }
+      ],
+      "expo-web-browser",
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "LYBR needs calendar access to add your studio sessions to your calendar"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
