@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Post,
+  Patch,
   Put,
   Delete,
   Param,
@@ -20,6 +21,7 @@ import { UpdateStudioDto } from './dto/update-studio.dto';
 import { FilterStudiosDto } from './dto/filter-studios.dto';
 import { CreateSlotDto } from './dto/create-slot.dto';
 import { UpdateSlotDto } from './dto/update-slot.dto';
+import { UpdateStudioImagesDto } from './dto/update-studio-images.dto';
 import { StudiosService } from './studios.service';
 
 @Controller('studios')
@@ -64,6 +66,17 @@ export class StudiosController {
     @Body() dto: UpdateStudioDto,
   ) {
     return this.studiosService.update(user.userId, id, dto);
+  }
+
+  @Patch(':id/images')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.host)
+  updateImages(
+    @CurrentUser() user: RequestUser,
+    @Param('id') id: string,
+    @Body() dto: UpdateStudioImagesDto,
+  ) {
+    return this.studiosService.updateStudioImages(user.userId, id, dto.images);
   }
 
   // Slot Management Endpoints

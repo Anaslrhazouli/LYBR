@@ -11,6 +11,10 @@ import { UpdateStudioDto } from './dto/update-studio.dto';
 import { FilterStudiosDto } from './dto/filter-studios.dto';
 import { CreateSlotDto } from './dto/create-slot.dto';
 import { UpdateSlotDto } from './dto/update-slot.dto';
+import {
+  assertStudioImageUrl,
+  isSupabasePublicStorageUrl,
+} from '../common/utils/supabase-storage.util';
 
 @Injectable()
 export class StudiosService {
@@ -265,6 +269,14 @@ export class StudiosService {
       );
     }
 
+    if (dto.images?.length) {
+      dto.images.forEach((imageUrl) => {
+        if (isSupabasePublicStorageUrl(imageUrl)) {
+          assertStudioImageUrl(id, imageUrl);
+        }
+      });
+    }
+
     const address =
       dto.address !== undefined
         ? (dto.address as Prisma.InputJsonValue)
@@ -313,6 +325,45 @@ export class StudiosService {
           },
         },
       });
+    });
+  }
+
+  async updateStudioImages(hostId: string, studioId: string, images: string[]) {
+    const studio = await this.prisma.studio.findUnique({
+      where: { id: studioId },
+    });
+
+    if (!studio) {
+      throw new NotFoundException(`Studio with ID ${studioId} not found`);
+    }
+
+    if (studio.hostId !== hostId) {
+      throw new ForbiddenException(
+        'You are not authorized to update this studio',
+      );
+    }
+
+    images.forEach((imageUrl) => {
+      if (isSupabasePublicStorageUrl(imageUrl)) {
+        assertStudioImageUrl(studioId, imageUrl);
+      }
+    });
+
+    return this.prisma.studio.update({
+      where: { id: studioId },
+      data: {
+        images,
+      },
+      include: {
+        host: {
+          select: {
+            id: true,
+            name: true,
+            avatarUrl: true,
+          },
+        },
+        equipments: true,
+      },
     });
   }
 

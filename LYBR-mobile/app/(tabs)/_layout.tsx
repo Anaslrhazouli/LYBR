@@ -1,8 +1,8 @@
 import { Tabs, Redirect } from 'expo-router';
-import { Platform } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { useAuthStore } from '../../src/stores/authStore';
 import { colors } from '../../src/theme';
-import { TabDiscover, TabBookings, TabNotifications, TabProfile } from '../../src/components/icons';
+import { CustomTabBar } from '../../src/components/navigation/CustomTabBar';
 
 export default function TabsLayout() {
   const { status } = useAuthStore();
@@ -13,54 +13,25 @@ export default function TabsLayout() {
   }
 
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.muted,
-        tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopWidth: 1,
-          borderTopColor: colors.border,
-          paddingTop: 8,
-          paddingBottom: Platform.OS === 'ios' ? 28 : 12,
-          height: Platform.OS === 'ios' ? 88 : 68,
-        },
-        tabBarLabelStyle: {
-          fontFamily: 'Satoshi-Medium',
-          fontSize: 11,
-          marginTop: 4,
-        },
-      }}
-    >
-      <Tabs.Screen
-        name="discover"
-        options={{
-          title: 'Découvrir',
-          tabBarIcon: ({ color }) => <TabDiscover color={color} size={22} />,
+    <View style={styles.container}>
+      <Tabs
+        tabBar={(props) => <CustomTabBar {...props} />}
+        screenOptions={{
+          headerShown: false,
         }}
-      />
-      <Tabs.Screen
-        name="bookings"
-        options={{
-          title: 'Réservations',
-          tabBarIcon: ({ color }) => <TabBookings color={color} size={22} />,
-        }}
-      />
-      <Tabs.Screen
-        name="notifications"
-        options={{
-          title: 'Notifs',
-          tabBarIcon: ({ color }) => <TabNotifications color={color} size={22} />,
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: 'Profil',
-          tabBarIcon: ({ color }) => <TabProfile color={color} size={22} />,
-        }}
-      />
-    </Tabs>
+      >
+        <Tabs.Screen name="discover" />
+        <Tabs.Screen name="bookings" />
+        <Tabs.Screen name="notifications" />
+        <Tabs.Screen name="profile" />
+      </Tabs>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+});

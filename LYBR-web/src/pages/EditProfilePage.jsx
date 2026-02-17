@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +6,9 @@ import { Card, Button, Input, Textarea, Alert } from '../components/ui';
 import Modal from '../components/ui/Modal';
 import { useAuth } from '../context/AuthContext';
 import { apiClient } from '../lib/apiClient';
-import { ChevronLeft, Lock, Spinner, Check } from '../components/icons';
+import { ChevronLeft, Lock, Spinner, Check, Camera } from '../components/icons';
+import { useAvatarUpload } from '../hooks/useAvatarUpload';
+import Logo from '../assets/Logo.png';
 
 const fetchProfile = async () => {
   const { data } = await apiClient.get('/users/profile');
@@ -21,6 +23,8 @@ function EditProfilePage() {
   
   const [feedback, setFeedback] = useState(null);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const fileInputRef = useRef(null);
+  const avatarUploadMutation = useAvatarUpload();
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ['profile'],
@@ -29,18 +33,23 @@ function EditProfilePage() {
 
   const [formData, setFormData] = useState(null);
 
-  // Initialize form when profile loads
-  if (profile && !formData) {
+  useEffect(() => {
+    if (!profile) {
+      return;
+    }
+
     const location = profile.location;
-    setFormData({
-      name: profile.name || '',
-      email: profile.email || '',
-      bio: profile.bio || '',
-      avatarUrl: profile.avatarUrl || '',
-      city: location?.city || '',
-      country: location?.country || '',
-    });
-  }
+    setFormData((prev) =>
+      prev ?? {
+        name: profile.name || '',
+        email: profile.email || '',
+        bio: profile.bio || '',
+        avatarUrl: profile.avatarUrl || '',
+        city: location?.city || '',
+        country: location?.country || '',
+      },
+    );
+  }, [profile]);
 
   const updateMutation = useMutation({
     mutationFn: (data) => apiClient.patch('/users/profile', data),
@@ -79,11 +88,38 @@ function EditProfilePage() {
     setFormData((prev) => ({ ...prev, [field]: e.target.value }));
   };
 
+  const handleAvatarPick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleAvatarUpload = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+
+    if (!file || !user?.id) {
+      return;
+    }
+
+    try {
+      setFeedback(null);
+      const avatarUrl = await avatarUploadMutation.mutateAsync({ file, userId: user.id });
+      setFormData((prev) => ({ ...prev, avatarUrl }));
+      await refreshUser?.();
+      queryClient.invalidateQueries({ queryKey: ['profile'] });
+      setFeedback({ type: 'success', message: 'Avatar uploaded successfully' });
+    } catch (error) {
+      setFeedback({
+        type: 'error',
+        message: error.message || 'Failed to upload avatar',
+      });
+    }
+  };
+
   if (isLoading || !formData) {
     return (
       <div className="flex flex-col items-center justify-center py-32 gap-4 text-muted">
-        <span className="font-display text-2xl text-dark">LYBR</span>
-        <span className="text-xs uppercase tracking-widest animate-pulse">{t('common.loading')}</span>
+        <img src={Logo} alt="LYBR" className="h-12 w-auto animate-pulse" />
+        <span className="text-xs uppercase tracking-widest">{t('common.loading')}</span>
       </div>
     );
   }
@@ -111,13 +147,20 @@ function EditProfilePage() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Avatar */}
-        <div className="flex items-center gap-5">
-          <div className="relative shrink-0">
+        <div className="flex flex-col items-center gap-3">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleAvatarUpload}
+            className="hidden"
+          />
+          <div className="relative group">
             {formData.avatarUrl ? (
               <img
                 src={formData.avatarUrl}
                 alt="Preview"
-                className="w-20 h-20 rounded-full object-cover ring-2 ring-primary/20"
+                className="w-24 h-24 rounded-full object-cover ring-4 ring-primary/10"
                 onError={(e) => {
                   e.target.style.display = 'none';
                   e.target.nextSibling.style.display = 'flex';
@@ -125,25 +168,27 @@ function EditProfilePage() {
               />
             ) : null}
             <div 
-              className={`w-20 h-20 rounded-full bg-linear-to-br from-primary to-dark flex items-center justify-center ring-2 ring-primary/20 ${formData.avatarUrl ? 'hidden' : ''}`}
+              className={`w-24 h-24 rounded-full bg-linear-to-br from-primary to-dark flex items-center justify-center ring-4 ring-primary/10 ${formData.avatarUrl ? 'hidden' : ''}`}
             >
-              <span className="text-2xl font-bold text-white uppercase">
+              <span className="text-3xl font-bold text-white uppercase">
                 {formData.name?.charAt(0) || '?'}
               </span>
             </div>
+            {/* Overlay upload button */}
+            <button
+              type="button"
+              onClick={handleAvatarPick}
+              disabled={avatarUploadMutation.isPending}
+              className="absolute inset-0 flex items-center justify-center rounded-full bg-dark/50 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer disabled:cursor-wait"
+            >
+              {avatarUploadMutation.isPending ? (
+                <Spinner className="w-6 h-6 text-white" />
+              ) : (
+                <Camera className="w-6 h-6 text-white" />
+              )}
+            </button>
           </div>
-          
-          <div className="flex-1">
-            <Input
-              label={t('profile.edit.avatarUrl')}
-              placeholder={t('profile.edit.avatarPlaceholder')}
-              value={formData.avatarUrl}
-              onChange={handleChange('avatarUrl')}
-            />
-            <p className="text-xs text-muted mt-1">
-              Image upload coming soon!
-            </p>
-          </div>
+          <p className="text-xs text-muted">{t('profile.edit.clickToUpload', 'Click to upload')}</p>
         </div>
 
         {/* Name & Email */}

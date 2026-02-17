@@ -1,9 +1,19 @@
-import { Controller, Get, Patch, Post, Param, Body, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Patch,
+  Post,
+  Put,
+  Param,
+  Body,
+  UseGuards,
+} from '@nestjs/common';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { UsersService } from './users.service';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { UpdateAvatarDto } from './dto/update-avatar.dto';
 
 @Controller('users')
 export class UsersController {
@@ -28,6 +38,16 @@ export class UsersController {
     @Body() dto: UpdateProfileDto,
   ) {
     return this.usersService.updateProfile(userId, dto);
+  }
+
+  @Put(':id/avatar')
+  @UseGuards(JwtAuthGuard)
+  async updateAvatar(
+    @CurrentUser('userId') userId: string,
+    @Param('id') id: string,
+    @Body() dto: UpdateAvatarDto,
+  ) {
+    return this.usersService.updateAvatar(userId, id, dto.avatarUrl);
   }
 
   /**

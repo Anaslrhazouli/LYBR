@@ -91,12 +91,19 @@ import {
   faArrowTrendUp,
   faCircleExclamation,
   faLink,
+  faHouse,
+  faFileLines,
+  faCommentDots,
 } from '@fortawesome/free-solid-svg-icons';
 import { 
   faHeart as faHeartRegular, 
   faStar as faStarRegular,
   faBell as faBellRegular,
   faCalendar as faCalendarRegular,
+  faFileLines as faFileLinesRegular,
+  faCommentDots as faCommentDotsRegular,
+  faUser as faUserRegular,
+  faBuilding as faBuildingRegular,
 } from '@fortawesome/free-regular-svg-icons';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 
@@ -241,10 +248,16 @@ export const RightFromBracket = createIcon(faSignOutAlt);
 // ============================================
 // Tab Bar Icons (for navigation)
 // ============================================
-export const TabDiscover = createIcon(faMagnifyingGlass);
-export const TabBookings = createIcon(faCalendarDays);
-export const TabNotifications = createIcon(faBell);
+export const TabDiscover = createIcon(faHouse);
+export const TabBookings = createIcon(faFileLines);
+export const TabNotifications = createIcon(faCommentDots);
 export const TabProfile = createIcon(faUser);
+
+// Inactive/Active variants if needed
+export const TabDiscoverOutline = createIcon(faHouse); // House doesn't have regular, using solid for both or find alternative
+export const TabBookingsOutline = createIcon(faFileLinesRegular);
+export const TabNotificationsOutline = createIcon(faCommentDotsRegular);
+export const TabProfileOutline = createIcon(faUserRegular);
 
 // ============================================
 // Export raw icons for custom usage

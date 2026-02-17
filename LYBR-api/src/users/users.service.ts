@@ -1,9 +1,19 @@
-import { Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { User, UserRole } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import {
+  assertAvatarUrlForUser,
+  isSupabasePublicStorageUrl,
+} from '../common/utils/supabase-storage.util';
 
 export type PublicUser = Omit<User, 'passwordHash'>;
 
@@ -136,6 +146,10 @@ export class UsersService {
       }
     }
 
+    if (dto.avatarUrl && isSupabasePublicStorageUrl(dto.avatarUrl)) {
+      assertAvatarUrlForUser(userId, dto.avatarUrl);
+    }
+
     const user = await this.prisma.user.update({
       where: { id: userId },
       data: {
@@ -146,6 +160,25 @@ export class UsersService {
         ...(dto.avatarUrl !== undefined && { avatarUrl: dto.avatarUrl }),
         ...(dto.location && { location: dto.location }),
       },
+    });
+
+    return this.toPublicUser(user);
+  }
+
+  async updateAvatar(
+    requesterUserId: string,
+    targetUserId: string,
+    avatarUrl: string,
+  ): Promise<PublicUser> {
+    if (requesterUserId !== targetUserId) {
+      throw new ForbiddenException('You can only update your own avatar');
+    }
+
+    assertAvatarUrlForUser(requesterUserId, avatarUrl);
+
+    const user = await this.prisma.user.update({
+      where: { id: requesterUserId },
+      data: { avatarUrl },
     });
 
     return this.toPublicUser(user);

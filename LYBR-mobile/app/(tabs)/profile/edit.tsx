@@ -8,6 +8,10 @@ import {
   Platform,
   Alert as RNAlert,
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import * as ImageManipulator from 'expo-image-manipulator';
+import { readAsStringAsync } from 'expo-file-system/legacy';
+import { decode } from 'base64-arraybuffer';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -23,6 +27,9 @@ import { Alert } from '../../../src/components/ui/Alert';
 import { Avatar } from '../../../src/components/ui/Avatar';
 import { ArrowLeft, Camera } from '../../../src/components/icons';
 import type { User } from '../../../src/types';
+import { supabase } from '../../../src/services/supabase/client';
+
+const AVATARS_BUCKET = process.env.EXPO_PUBLIC_SUPABASE_AVATARS_BUCKET ?? 'avatars';
 
 // Profile form schema
 const profileSchema = z.object({
@@ -48,6 +55,84 @@ export default function EditProfileScreen() {
   const queryClient = useQueryClient();
   const { user, refreshUser } = useAuthStore();
   const [apiError, setApiError] = useState<string | null>(null);
+
+  const avatarUploadMutation = useMutation({
+    mutationFn: async (source: 'camera' | 'library') => {
+      if (!user?.id) {
+        throw new Error('Utilisateur non authentifié');
+      }
+
+      if (source === 'camera') {
+        const permission = await ImagePicker.requestCameraPermissionsAsync();
+        if (!permission.granted) {
+          throw new Error('Permission caméra refusée');
+        }
+      } else {
+        const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (!permission.granted) {
+          throw new Error('Permission galerie refusée');
+        }
+      }
+
+      const pickerResult =
+        source === 'camera'
+          ? await ImagePicker.launchCameraAsync({
+              mediaTypes: ImagePicker.MediaTypeOptions.Images,
+              allowsEditing: true,
+              aspect: [1, 1],
+              quality: 1,
+            })
+          : await ImagePicker.launchImageLibraryAsync({
+              mediaTypes: ImagePicker.MediaTypeOptions.Images,
+              allowsEditing: true,
+              aspect: [1, 1],
+              quality: 1,
+            });
+
+      if (pickerResult.canceled || !pickerResult.assets[0]?.uri) {
+        return;
+      }
+
+      const optimized = await ImageManipulator.manipulateAsync(
+        pickerResult.assets[0].uri,
+        [{ resize: { width: 1200 } }],
+        {
+          compress: 0.82,
+          format: ImageManipulator.SaveFormat.JPEG,
+        },
+      );
+
+      // Read file as base64 (React Native compatible)
+      const base64 = await readAsStringAsync(optimized.uri, {
+        encoding: 'base64',
+      });
+
+      const objectPath = `public/${user.id}/avatar-${Date.now()}.jpg`;
+
+      const { error: uploadError } = await supabase.storage
+        .from(AVATARS_BUCKET)
+        .upload(objectPath, decode(base64), {
+          upsert: true,
+          contentType: 'image/jpeg',
+          cacheControl: '3600',
+        });
+
+      if (uploadError) {
+        throw new Error(uploadError.message);
+      }
+
+      const { data } = supabase.storage.from(AVATARS_BUCKET).getPublicUrl(objectPath);
+      const avatarUrl = data.publicUrl;
+
+      await apiClient.put(`/users/${user.id}/avatar`, { avatarUrl });
+      await refreshUser();
+      queryClient.invalidateQueries({ queryKey: ['user'] });
+      queryClient.invalidateQueries({ queryKey: ['profile'] });
+    },
+    onError: (error: any) => {
+      RNAlert.alert('Erreur', error.message ?? 'Échec de mise à jour de la photo');
+    },
+  });
 
   const {
     control,
@@ -94,13 +179,18 @@ export default function EditProfileScreen() {
   };
 
   const handleChangeAvatar = () => {
-    // TODO: Implement image picker
     RNAlert.alert(
       'Changer la photo',
       'Choisissez une option',
       [
-        { text: 'Prendre une photo', onPress: () => console.log('Camera') },
-        { text: 'Galerie', onPress: () => console.log('Library') },
+        {
+          text: 'Prendre une photo',
+          onPress: () => avatarUploadMutation.mutate('camera'),
+        },
+        {
+          text: 'Galerie',
+          onPress: () => avatarUploadMutation.mutate('library'),
+        },
         { text: 'Annuler', style: 'cancel' },
       ],
       { cancelable: true }
@@ -148,7 +238,7 @@ export default function EditProfileScreen() {
           {/* Avatar */}
           <View style={{ alignItems: 'center', marginBottom: 32 }}>
             <Pressable onPress={handleChangeAvatar}>
-              <Avatar name={user?.name ?? 'User'} imageUrl={user?.avatarUrl} size="xl" />
+              <Avatar name={user?.name ?? 'User'} src={user?.avatarUrl} size="xl" />
               <View
                 style={{
                   position: 'absolute',
@@ -169,7 +259,7 @@ export default function EditProfileScreen() {
             </Pressable>
             <Pressable onPress={handleChangeAvatar} style={{ marginTop: 12 }}>
               <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.primary }}>
-                Changer la photo
+                {avatarUploadMutation.isPending ? 'Upload...' : 'Changer la photo'}
               </Text>
             </Pressable>
           </View>

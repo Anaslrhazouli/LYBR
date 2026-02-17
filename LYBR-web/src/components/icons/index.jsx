@@ -31,6 +31,8 @@ import {
   faWrench,
   faTableCellsLarge,
   faKeyboard,
+  faCamera,
+  faRightFromBracket,
   // Notification Icons
   faBell,
   faCalendarPlus,
@@ -77,6 +79,7 @@ import {
   faArrowTrendUp,
   faCircleExclamation,
   faLink,
+  faBars,
 } from '@fortawesome/free-solid-svg-icons';
 import { faHeart as faHeartRegular, faStar as faStarRegular } from '@fortawesome/free-regular-svg-icons';
 
@@ -167,6 +170,9 @@ export const TrendUp = (props) => <FontAwesomeIcon icon={faArrowTrendUp} {...pro
 export const CircleExclamation = (props) => <FontAwesomeIcon icon={faCircleExclamation} {...props} />;
 export const LinkIcon = (props) => <FontAwesomeIcon icon={faLink} {...props} />;
 export const Euro = (props) => <FontAwesomeIcon icon={faEuroSign} {...props} />;
+export const Camera = (props) => <FontAwesomeIcon icon={faCamera} {...props} />;
+export const SignOut = (props) => <FontAwesomeIcon icon={faRightFromBracket} {...props} />;
+export const Menu = (props) => <FontAwesomeIcon icon={faBars} {...props} />;
 
 // Star Rating Component
 export function StarRating({ rating = 5, maxRating = 5, className = 'flex gap-0.5' }) {

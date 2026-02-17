@@ -14,15 +14,20 @@ import ProfilePage from './pages/ProfilePage';
 import EditProfilePage from './pages/EditProfilePage';
 import HostPayouts from './pages/HostPayouts';
 import PayoutSetup from './pages/PayoutSetup';
+import Logo from './assets/Logo.png';
 
 function App() {
   const { user, status, logout } = useAuth();
 
   if (status === 'loading') {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-surface gap-4">
-        <span className="font-serif italic text-4xl text-ink">LYBR</span>
-        <span className="text-xs uppercase tracking-widest text-muted animate-pulse">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-surface gap-8">
+        <img
+          src={Logo}
+          alt="LYBR"
+          className="h-24 w-auto object-contain animate-pulse"
+        />
+        <span className="text-xs uppercase tracking-widest text-muted">
           Loading your profile...
         </span>
       </div>

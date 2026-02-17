@@ -5,7 +5,9 @@ import { useTranslation } from 'react-i18next'
 import { Button, Input, Textarea, Alert, Card } from './ui'
 import { Lightbulb, CheckCircle, Spinner } from './icons'
 import EquipmentSelector from './EquipmentSelector'
+import StudioGalleryEditor from './StudioGalleryEditor'
 import { apiClient } from '../lib/apiClient'
+import { useStudioImageUpload } from '../hooks/useStudioImageUpload'
 
 /**
  * StudioForm - Reusable form for creating and editing studios
@@ -28,12 +30,14 @@ function StudioForm({ studio = null, isEdit = false }) {
     zipCode: '',
     country: '',
     latitude: '',
-    longitude: '',
-    images: ''
+    longitude: ''
   })
+  const [imageUrls, setImageUrls] = useState([])
+  const [pendingFiles, setPendingFiles] = useState([])
   const [equipment, setEquipment] = useState([])
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
+  const [galleryFeedback, setGalleryFeedback] = useState(null)
 
   // Populate form when studio data is provided (edit mode)
   useEffect(() => {
@@ -51,9 +55,9 @@ function StudioForm({ studio = null, isEdit = false }) {
         zipCode: address.zipCode || '',
         country: address.country || '',
         latitude: location.latitude?.toString() || '',
-        longitude: location.longitude?.toString() || '',
-        images: (studio.images || []).join('\n')
+        longitude: location.longitude?.toString() || ''
       })
+      setImageUrls(studio.images || [])
       
       // Map equipments to selector format
       if (studio.equipments?.length) {
@@ -82,7 +86,21 @@ function StudioForm({ studio = null, isEdit = false }) {
     },
   })
 
-  const mutation = isEdit ? updateMutation : createMutation
+  const uploadImageMutation = useStudioImageUpload()
+
+  const syncImagesMutation = useMutation({
+    mutationFn: ({ studioId, images }) => apiClient.patch(`/studios/${studioId}/images`, { images }),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['studio', variables.studioId] })
+      queryClient.invalidateQueries({ queryKey: ['studios'] })
+    },
+  })
+
+  const isSubmitting =
+    createMutation.isPending ||
+    updateMutation.isPending ||
+    uploadImageMutation.isPending ||
+    syncImagesMutation.isPending
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -104,7 +122,7 @@ function StudioForm({ studio = null, isEdit = false }) {
         latitude: formData.latitude ? parseFloat(formData.latitude) : undefined,
         longitude: formData.longitude ? parseFloat(formData.longitude) : undefined
       },
-      images: formData.images.split('\n').filter(img => img.trim() !== ''),
+      images: isEdit ? imageUrls : [],
       equipments: equipment.map(e => ({
         name: e.name,
         category: e.category,
@@ -112,36 +130,65 @@ function StudioForm({ studio = null, isEdit = false }) {
       }))
     }
 
-    mutation.mutate(studioData, {
-      onError: (err) => {
-        setError(err.response?.data?.message || t('studioForm.failedTo', { action: isEdit ? t('common.update').toLowerCase() : t('common.create').toLowerCase() }))
-      },
-      onSuccess: () => {
-        setSuccess(true)
-        if (isEdit) {
-          // Navigate back to studio detail after short delay
-          setTimeout(() => {
-            navigate(`/studios/${studio.id}`)
-          }, 1500)
-        } else {
-          // Reset form for create mode
-          setFormData({
-            name: '',
-            description: '',
-            priceHour: '',
-            street: '',
-            city: '',
-            state: '',
-            zipCode: '',
-            country: '',
-            latitude: '',
-            longitude: '',
-            images: '',
-          })
-          setEquipment([])
+    try {
+      if (isEdit) {
+        await updateMutation.mutateAsync(studioData)
+      } else {
+        const created = await createMutation.mutateAsync(studioData)
+        const createdStudioId = created?.data?.id ?? created?.id
+
+        if (!createdStudioId) {
+          throw new Error('Studio created but id was not returned')
         }
+
+        const uploadedUrls = []
+        for (const item of pendingFiles) {
+          const uploadedUrl = await uploadImageMutation.mutateAsync({
+            file: item.file,
+            studioId: createdStudioId,
+          })
+          uploadedUrls.push(uploadedUrl)
+          if (item.previewUrl) {
+            URL.revokeObjectURL(item.previewUrl)
+          }
+        }
+
+        const finalImages = [...imageUrls, ...uploadedUrls]
+        if (finalImages.length > 0) {
+          await syncImagesMutation.mutateAsync({
+            studioId: createdStudioId,
+            images: finalImages,
+          })
+        }
+
+        setPendingFiles([])
       }
-    })
+
+      setSuccess(true)
+
+      if (isEdit) {
+        setTimeout(() => {
+          navigate(`/studios/${studio.id}`)
+        }, 1500)
+      } else {
+        setFormData({
+          name: '',
+          description: '',
+          priceHour: '',
+          street: '',
+          city: '',
+          state: '',
+          zipCode: '',
+          country: '',
+          latitude: '',
+          longitude: '',
+        })
+        setImageUrls([])
+        setEquipment([])
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || t('studioForm.failedTo', { action: isEdit ? t('common.update').toLowerCase() : t('common.create').toLowerCase() }))
+    }
   }
 
   const handleChange = (e) => {
@@ -305,16 +352,16 @@ function StudioForm({ studio = null, isEdit = false }) {
             {/* Images */}
             <section className="space-y-6">
               <SectionHeader number="4" title={t('studioForm.images')} />
-              
-              <Textarea
-                label={t('studioForm.imageUrls')}
-                name="images"
-                value={formData.images}
-                onChange={handleChange}
-                placeholder="https://example.com/studio-photo-1.jpg&#10;https://example.com/studio-photo-2.jpg"
-                rows={4}
+
+              <StudioGalleryEditor
+                studioId={isEdit ? studio?.id : undefined}
+                images={imageUrls}
+                onChange={setImageUrls}
+                pendingFiles={pendingFiles}
+                onPendingFilesChange={setPendingFiles}
+                feedback={galleryFeedback}
+                setFeedback={setGalleryFeedback}
               />
-              <p className="text-xs text-muted -mt-3 ml-1">{t('studioForm.imageUrlsDescription')}</p>
             </section>
 
             {/* Equipment */}
@@ -355,9 +402,9 @@ function StudioForm({ studio = null, isEdit = false }) {
                 type="submit" 
                 variant="accent"
                 className={`${isEdit ? 'flex-1' : 'w-full'} text-base py-4`}
-                disabled={mutation.isPending}
+                disabled={isSubmitting}
               >
-                {mutation.isPending ? (
+                {isSubmitting ? (
                   <span className="flex items-center justify-center gap-2">
                     <Spinner className="h-5 w-5" />
                     {isEdit ? t('studioForm.updating') : t('studioForm.creating')}

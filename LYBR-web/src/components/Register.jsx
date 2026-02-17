@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, Input, Alert, Card } from './ui';
 import { Microphone, MixerSliders, Check } from './icons';
 import { apiClient } from '../lib/apiClient';
+import Logo from '../assets/Logo.png';
 
 function Register({ onRegistered, onSwitchToLogin }) {
   const { t } = useTranslation();
@@ -63,8 +64,12 @@ function Register({ onRegistered, onSwitchToLogin }) {
     <section className="w-full max-w-md px-5 animate-fade-up">
       <Card className="overflow-hidden">
         <Card.Body className="space-y-7 py-10">
-          <header className="text-center space-y-2">
-            <h1 className="font-display text-5xl text-dark tracking-tight">LYBR</h1>
+          <header className="text-center space-y-4">
+            <img
+              src={Logo}
+              alt="LYBR"
+              className="h-16 w-auto mx-auto object-contain"
+            />
             <p className="text-xs uppercase tracking-widest text-muted">
               {t('auth.joinNetwork')}
             </p>

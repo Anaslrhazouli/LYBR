@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, Input, Alert, Card } from './ui';
 import { apiClient } from '../lib/apiClient';
 import { useAuth } from '../context/AuthContext';
+import Logo from '../assets/Logo.png';
 
 function Login({ onSwitchToRegister }) {
   const { t } = useTranslation();
@@ -39,8 +40,12 @@ function Login({ onSwitchToRegister }) {
       <Card className="overflow-hidden">
         <Card.Body className="space-y-7 py-10">
           {/* Brand mark */}
-          <header className="text-center space-y-2">
-            <h1 className="font-display text-5xl text-dark tracking-tight">LYBR</h1>
+          <header className="text-center space-y-4">
+            <img
+              src={Logo}
+              alt="LYBR"
+              className="h-16 w-auto mx-auto object-contain"
+            />
             <p className="text-xs uppercase tracking-widest text-muted">
               {t('auth.tagline')}
             </p>
