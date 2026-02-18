@@ -1,5 +1,14 @@
 # 🎵 LYBR — Plateforme de Réservation de Studios
 
+> _Documentation refresh: 2026-02-18_
+
+## 🔄 Recent Pushes (2026-02-18)
+
+- `bb348f8` — feat: enhance Discover and Map screens (mobile map UX, tab bar visibility controls, detail → map preselection, spacing/icon updates).
+- `07f17ed` — enhance authentication error handling and user state management.
+- Mobile auth bootstrap now preserves session on offline/network failures and logs out only on real auth errors (`401/403`).
+- Quick diagnostics review on key touched mobile files reports no TypeScript errors.
+
 > Une plateforme de réservation où les artistes découvrent des studios d'enregistrement/création, réservent des sessions et gèrent la collaboration avec les propriétaires.
 
 ![Status](https://img.shields.io/badge/Status-MVP%20Phase%201-green)
@@ -24,7 +33,7 @@ LYBR connecte les **artistes** à la recherche d'espaces créatifs avec les **ho
 LYBR/
 ├── LYBR-api/          # Backend — NestJS + Prisma + PostgreSQL
 ├── LYBR-web/          # Frontend — React + Vite + TailwindCSS
-├── LYBR-mobile/       # App Mobile — React Native (bientôt)
+├── LYBR-mobile/       # App Mobile — React Native + Expo (actif)
 ├── LYBR-infra/        # Infrastructure — Docker Compose
 ├── AGENTS.md          # Guide de collaboration AI/Dev
 └── PROJECT_REFERENCE.md  # Documentation technique détaillée
@@ -36,7 +45,9 @@ LYBR/
 
 ### Pour les Artistes
 - 🔍 Découvrir des studios avec recherche & filtres (ville, prix, équipements)
+- 🗺️ Explorer les studios sur carte interactive (web + mobile)
 - 📅 Réserver des créneaux avec sélection flexible début/fin
+- 💳 Payer la réservation via Stripe (booking créé après confirmation paiement)
 - ⭐ Laisser des avis après les sessions terminées
 - 📊 Suivre ses réservations (en attente, confirmées, annulées)
 - 🗓️ Vue calendrier pour gérer ses réservations
@@ -47,6 +58,13 @@ LYBR/
 - ⏰ Définir les créneaux de disponibilité
 - ✅ Accepter ou refuser les demandes de réservation
 - 📈 Voir toutes les réservations en vue Kanban ou Calendrier
+- 💶 Consulter les gains et demander des payouts (IBAN, traitement admin)
+
+### Mobile (Expo)
+- 📱 App mobile artiste en production MVP (Discover, Booking, Notifications, Profile)
+- 🗺️ Expérience map améliorée: comportement tab bar, sélection studio depuis la page détail
+- 🔐 Résilience auth: une coupure réseau temporaire ne force plus la déconnexion
+- 🖼️ Upload avatar + images studio avec validation stockage
 
 ---
 
@@ -115,13 +133,14 @@ npm run dev
 - Vue calendrier
 
 ### 🔜 Phase 2 — Paiements & Messagerie
-- Intégration paiement Stripe
+- Messagerie in-app artistes ↔ hosts
 - Chat in-app entre artistes & hosts
-- Notifications email
+- Notifications temps réel (WebSocket)
+- Durcissement QA (tests e2e + monitoring)
 
 ### 📊 Phase 3 — Scaling & Polish
 - Dashboard admin avec analytics
-- App mobile (React Native)
+- Expansion mobile (features hôte + optimisation perf)
 - Pipeline CI/CD
 - Recherche avancée (vue carte)
 

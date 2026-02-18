@@ -1,5 +1,12 @@
 # AGENTS.md
 
+_Documentation refresh: 2026-02-18_
+
+## Recent Pushes (2026-02-18)
+- `bb348f8` — mobile Discover/Map UX and navigation behavior enhancements.
+- `07f17ed` — authentication/user-state handling improvements.
+- Operational note: mobile auth bootstrap now preserves session on temporary offline/network errors and logs out only on `401/403`.
+
 ## Project Goal
 Build a booking platform where artists discover recording/creation studios, request sessions, and manage collaboration logistics with hosts.
 **Market Strategy**: Launch as a **French-first marketplace** (France 🇫🇷 only) for the first 2 years, then expand worldwide.

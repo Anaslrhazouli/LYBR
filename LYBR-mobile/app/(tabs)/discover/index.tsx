@@ -13,13 +13,14 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useQuery } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { apiClient } from '../../../src/services/api/client';
 import { colors } from '../../../src/theme';
 import type { Studio } from '../../../src/types';
 import { Skeleton } from '../../../src/components/ui/Skeleton';
 import { Logo } from '../../../src/components/ui/Logo';
 import { Search, Star, LocationDot, Filter, Xmark, ChevronRight, MapLocationDot } from '../../../src/components/icons';
+import { useUIStore } from '../../../src/stores/uiStore';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const FEATURED_CARD_WIDTH = SCREEN_WIDTH * 0.42;
@@ -498,7 +499,18 @@ export default function DiscoverScreen() {
     setRefreshing(false);
   }, [refetch]);
 
+  const hideTabBar = useUIStore((s) => s.hideTabBar);
+  const showTabBar = useUIStore((s) => s.showTabBar);
+
+  // Show tab bar when this screen is focused (returning from studio detail/map)
+  useFocusEffect(
+    useCallback(() => {
+      showTabBar();
+    }, [showTabBar])
+  );
+
   const handleStudioPress = (studioId: string) => {
+    hideTabBar();
     router.push(`/(tabs)/discover/${studioId}`);
   };
 
@@ -538,12 +550,12 @@ export default function DiscoverScreen() {
       {/* Compact Header */}
       <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1, marginRight: 12 }}>
             <Logo size={28} color={colors.dark} />
             <Text
               style={{
-                fontFamily: 'KaushanScript-Regular',
-                fontSize: 28,
+                fontFamily: 'Poppins-SemiBold',
+                fontSize: 24,
                 color: colors.dark,
                 marginLeft: 12,
               }}
@@ -556,7 +568,7 @@ export default function DiscoverScreen() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             {/* Map Button */}
             <Pressable
-              onPress={() => router.push('/(tabs)/discover/map')}
+              onPress={() => { hideTabBar(); router.push('/(tabs)/discover/map'); }}
               style={{
                 width: 40,
                 height: 40,
@@ -859,7 +871,7 @@ export default function DiscoverScreen() {
 
           {/* Other Studios - List */}
           {otherStudios.length > 0 && (
-            <View style={{ paddingHorizontal: 20, marginTop: 28, paddingBottom: 20 }}>
+            <View style={{ paddingHorizontal: 20, marginTop: 28, paddingBottom: 100 }}>
               <SectionHeader title="Autres studios près de vous" />
               {otherStudios.map((studio) => (
                 <OtherStudioCard
@@ -873,7 +885,7 @@ export default function DiscoverScreen() {
 
           {/* If no rated studios, show all in list format */}
           {ratedStudios.length === 0 && studioList.length > 0 && (
-            <View style={{ paddingHorizontal: 20, marginTop: 16, paddingBottom: 20 }}>
+            <View style={{ paddingHorizontal: 20, marginTop: 16, paddingBottom: 100 }}>
               <SectionHeader title="Tous les studios" />
               {studioList.map((studio) => (
                 <OtherStudioCard

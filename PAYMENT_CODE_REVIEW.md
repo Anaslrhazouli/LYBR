@@ -1,5 +1,12 @@
 # Payment Integration Code Review
 
+_Documentation refresh: 2026-02-18_
+
+## Recent Pushes (2026-02-18)
+- `bb348f8` — mobile Discover/Map UX updates.
+- `07f17ed` — auth and user-state hardening.
+- Note: recent pushes were primarily mobile UX/auth-focused and do not change Stripe backend payment flow directly.
+
 ## Scope
 - Backend: `payments.service.ts`, `payments.controller.ts`, payment DTOs, `bookings.service.ts` (slot splitting), webhook/refund logic.
 - Frontend: `BookingWithPaymentModal.jsx`, `PaymentForm.jsx`, `apiClient.js`.

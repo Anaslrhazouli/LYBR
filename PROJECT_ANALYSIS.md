@@ -1,57 +1,72 @@
 # Project Analysis & Status Report
 
-**Date:** 2025-11-28
-**Project:** LYBR
+_Documentation refresh: 2026-02-18_
+
+## Latest Delivered Work (Jan 31 → Feb 18, 2026)
+- Mobile app introduced and actively expanded (React Native + Expo).
+- Web interactive map delivered with studio markers, popups, and filter-aware fetching.
+- Mobile Discover/Map UX refined:
+  - route-aware animated tab bar visibility,
+  - correct tab bar restore on return to Discover,
+  - map auto-select when opened from studio detail,
+  - spacing and icon polish on Discover/Notifications/Profile.
+- Auth/session reliability improved on mobile:
+  - temporary offline/network failures no longer force logout,
+  - logout reserved for real auth failures (`401/403`).
+- Avatar and studio image upload flows implemented with storage URL validation.
 
 ## 1. Executive Summary
-The application is in the **Early MVP Phase**. Core infrastructure and authentication are solid, the studios API now returns full detail (host, equipment, future slots, reviews), and the initial booking loop (request, confirm/cancel, paginated listings) is live. The remaining critical gap is the frontend experience, which still lacks the interactive booking flows.
+The project is in **mid-MVP** (not early MVP). The core booking + payment loop is operational end-to-end on web, and mobile artist experience is now substantial (discover, map, booking, notifications, profile). Current risk is not missing core features; it is **quality hardening** (tests, edge cases, real-time messaging/notifications).
 
 ## 2. Current State Assessment
 
 ### Backend (`LYBR-api`)
 - **Framework**: NestJS 11 + Prisma + PostgreSQL.
-- **Modules**:
-  - ✅ `Auth`: Complete (Register, Login, JWT Guards, Roles).
-  - ✅ `Users`: Basic implementation.
-  - ✅ `Studios`: Host CRUD plus slot management (overlap checks, booked-slot edit guard) and `GET /studios/:id` now returns host, equipment, future slots, and recent reviews in one payload.
-  - ✅ `Seed Script`: **Exists** (`prisma/seed.ts`). Populates users, studios, and slots.
-  - ✅ `Bookings`: Module exposes `POST /bookings`, `PATCH /bookings/:id/status`, and paginated/filterable `GET /bookings` with guards to prevent duplicate requests and to flip slot availability during confirmations/cancellations.
-- **Database**: Schema is ready and includes `Booking`, `Slot`, `Review`, etc.
+- **Delivered modules**:
+  - ✅ Auth + role guards.
+  - ✅ Studios CRUD + slots CRUD + overlap protection.
+  - ✅ Bookings lifecycle + filtering/pagination.
+  - ✅ Reviews lifecycle + studio rating update.
+  - ✅ Payments (create session, confirm session, webhook, refund).
+  - ✅ Host payouts (IBAN setup, earnings summary, payout requests, admin processing).
+  - ✅ Media-related validation utilities for uploaded URLs.
 
-### Frontend (`LYBR-web`)
-- **Framework**: React + Vite + TailwindCSS.
-- **State**: Basic shell.
-  - ✅ Authentication forms (Login/Register).
-  - ✅ Basic Studio Creation & Listing.
-- **Gaps**:
-  - ❌ **No API Client Layer**: Missing `axios` or `react-query`. Fetch calls are likely scattered or basic.
-  - ❌ **No Host Dashboard**: No UI to manage slots or view bookings.
-  - ❌ **No Artist Booking Flow**: No detail view, no booking request UI.
+### Web Frontend (`LYBR-web`)
+- **Framework**: React + Vite + TailwindCSS + TanStack Query.
+- **Delivered**:
+  - ✅ Auth, discover, studio details, booking flow, bookings board/calendar, profile, notifications.
+  - ✅ Interactive map page with studio markers/popups and filters integration.
+  - ✅ Image upload UX for profile/studio media management.
+
+### Mobile Frontend (`LYBR-mobile`)
+- **Framework**: Expo SDK 54 + Expo Router + Zustand + TanStack Query.
+- **Delivered**:
+  - ✅ Auth, discover, studio details, map, bookings, notifications, profile.
+  - ✅ Route-aware custom tab bar behavior with animated hide/show.
+  - ✅ Session bootstrap hardening for offline/network instability.
+  - ✅ UI spacing/typography/icon improvements in key tabs.
 
 ### Infrastructure (`LYBR-infra`)
-- ✅ Docker Compose is up with Postgres, Redis, and MinIO.
-- ℹ️ Redis and MinIO are currently unused in the code.
+- ✅ Docker Compose stack available (`postgres`, `redis`, `minio`).
+- ℹ️ Redis/MinIO partial usage; further consolidation/hardening is still needed.
 
-## 3. Discrepancies vs. Reference
-- Previous discrepancies (seed script status, missing slots/reviews on `/studios/:id`) have been resolved and the reference file now mirrors the shipped backend features.
+## 3. Key Risks / Gaps
+1. **Testing depth is still low**: critical payment/booking/chat-adjacent paths need stronger automated coverage.
+2. **Real-time layer pending**: notifications and chat are not yet WebSocket-first.
+3. **Operational maturity**: CI/CD quality gates and observability remain light.
 
-## 4. Missing Components (The "To-Do" List)
+## 4. Priority Next Steps
 
-### Immediate Priority (P0)
-1.  **Frontend - Core Architecture**:
-  -   Install `@tanstack/react-query` and `axios`.
-  -   Create a centralized API client with interceptors for JWT handling.
-2.  **Frontend - Studio Details & Booking UI**:
-  -   Consume the enriched `/studios/:id` payload (slots + reviews).
-  -   Build artist slot-selection + booking request flow and host approval screens backed by the new bookings endpoints/pagination.
+### P0 (Immediate)
+1. Add end-to-end tests for booking/payment/refund and session edge cases.
+2. Add integration tests around auth bootstrap behavior (offline vs `401/403`).
+3. Final pass on discover/map/navigation UX consistency across web + mobile.
 
-### Secondary Priority (P1)
-1.  **Frontend - Studio Details Page**: View studio info, slots, and reviews.
-2.  **Frontend - Booking UI**:
-    -   Artist: Select slot -> Request Booking.
-    -   Host: Dashboard -> Approve/Reject Booking.
+### P1 (Near-term)
+1. Deliver chat foundation (backend gateway + mobile/web client shell).
+2. Upgrade notifications to real-time events.
+3. Add CI checks for lint/test/build per app package.
 
-## 5. Recommended Next Steps
-1.  **Frontend wiring**: Hook the Discover/Detail views into the richer `/studios/:id` response and surface slots/reviews in the UI.
-2.  **Booking interfaces**: Implement artist booking forms and host approval dashboards leveraging the paginated `GET /bookings` responses.
-3.  **Testing & telemetry**: Add unit/e2e coverage for the booking lifecycle and track slot/booking state transitions for future analytics.
+### P2 (After stabilization)
+1. Expand host workflows on mobile parity.
+2. Add richer admin analytics and reliability dashboards.

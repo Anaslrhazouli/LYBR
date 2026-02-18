@@ -1,5 +1,13 @@
 # LYBR Artist Mobile App
 
+_Documentation refresh: 2026-02-18_
+
+## Recent Pushes (2026-02-18)
+- `bb348f8` — Discover/Map UX enhancement set for mobile (full-screen map behavior, tab bar visibility control, route handoff for studio preselection, spacing/icon polish).
+- `07f17ed` — authentication and user-state handling enhancements.
+- Session persistence was hardened so transient offline/network failures no longer force logout during bootstrap.
+- Current diagnostics on touched mobile files report no TypeScript errors.
+
 ## Overview
 
 **LYBR Artist** is a React Native mobile application built with Expo that enables artists to discover recording studios, book sessions, manage their bookings, and handle payments directly from their phones. It mirrors the artist-facing features of the LYBR web platform.

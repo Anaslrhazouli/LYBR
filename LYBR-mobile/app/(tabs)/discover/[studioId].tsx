@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -6,31 +6,61 @@ import {
   Image,
   Pressable,
   Dimensions,
-  ActivityIndicator,
   FlatList,
   StatusBar,
+  Modal,
+  Linking,
+  Platform,
+  Animated,
+  Share,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+import MapView, { Marker } from 'react-native-maps';
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { apiClient } from '../../../src/services/api/client';
 import { colors } from '../../../src/theme';
 import type { Studio, Slot, Review, Equipment } from '../../../src/types';
 import { Button } from '../../../src/components/ui/Button';
-import { Card } from '../../../src/components/ui/Card';
-import { Badge } from '../../../src/components/ui/Badge';
-import { Avatar } from '../../../src/components/ui/Avatar';
 import { Skeleton } from '../../../src/components/ui/Skeleton';
-import { ArrowLeft, Star, LocationDot, Clock, Check } from '../../../src/components/icons';
+import {
+  ArrowLeft,
+  Star,
+  LocationDot,
+  Clock,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Xmark,
+  Microphone,
+  Keyboard,
+  Desktop,
+  Wheelchair,
+  MixerSliders,
+  Headphones,
+  VolumeHigh,
+  Wrench,
+  EllipsisVertical,
+  Phone,
+  Share as ShareIcon,
+  Heart,
+  LinkIcon,
+  CircleExclamation,
+} from '../../../src/components/icons';
 import { BookingModal } from '../../../src/components/BookingModal';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+const IMAGE_HEIGHT = SCREEN_WIDTH;
+const LINK_COLOR = '#2853AF';
 
 interface StudioDetail extends Omit<Studio, 'host'> {
   host?: {
     id: string;
     name: string;
     avatarUrl?: string;
+    phone?: string;
+    email?: string;
   };
   slots: Slot[];
   reviews: Review[];
@@ -42,26 +72,104 @@ interface StudioDetail extends Omit<Studio, 'host'> {
   };
 }
 
-// Equipment categories for display
+// Maps actual DB category names → French display labels
 const EQUIPMENT_CATEGORIES: Record<string, string> = {
-  microphone: 'Microphones',
-  headphones: 'Casques',
-  speakers: 'Moniteurs & Enceintes',
-  mixer: 'Équipement de mixage',
-  computer: 'Ordinateurs',
-  software: 'Logiciels',
-  instruments: 'Instruments',
-  other: 'Autres équipements',
+  'Recording': 'Enregistrement',
+  'Instruments': 'Instruments',
+  'Software & DAW': 'Logiciels & DAW',
+  'Amenities': 'Accessibilité',
+  // fallback lowercase keys
+  'microphone': 'Microphones',
+  'instruments': 'Instruments',
+  'software': 'Logiciels',
+  'other': 'Autres',
+  'mixer': 'Console de mixage',
+  'headphones': 'Casques',
+  'speakers': 'Moniteurs & Enceintes',
+  'computer': 'Ordinateurs',
 };
 
-// Image Carousel Component
+// Maps actual DB category names → icons
+const CATEGORY_ICON_MAP: Record<string, React.ComponentType<{ size?: number; color?: string }>> = {
+  'Recording': Microphone,
+  'Instruments': Keyboard,
+  'Software & DAW': Desktop,
+  'Amenities': Wheelchair,
+  // fallback lowercase keys
+  'microphone': Microphone,
+  'instruments': Keyboard,
+  'software': Desktop,
+  'other': Wheelchair,
+  'mixer': MixerSliders,
+  'headphones': Headphones,
+  'speakers': VolumeHigh,
+  'computer': Desktop,
+};
+
+// Priority order for displaying facility tiles
+const CATEGORY_PRIORITY = [
+  'Recording',
+  'Instruments',
+  'Software & DAW',
+  'Amenities',
+  // fallback lowercase
+  'microphone',
+  'instruments',
+  'software',
+  'other',
+  'mixer',
+  'headphones',
+  'speakers',
+  'computer',
+];
+
+function getStudioCoords(location?: { lat: number; lng: number }) {
+  if (!location) return null;
+  const { lat, lng } = location;
+  if (lat == null || lng == null || isNaN(lat) || isNaN(lng)) return null;
+  return { latitude: Number(lat), longitude: Number(lng) };
+}
+
+// ---------- Sub-components ----------
+
+// Lazy-loaded image with fade-in animation
+function FadeImage({ uri, style }: { uri: string; style: any }) {
+  const opacity = useRef(new Animated.Value(0)).current;
+
+  const onLoad = () => {
+    Animated.timing(opacity, {
+      toValue: 1,
+      duration: 350,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  return (
+    <View style={[style, { backgroundColor: colors.light }]}>
+      <Animated.Image
+        source={{ uri }}
+        style={[style, { opacity }]}
+        resizeMode="cover"
+        onLoad={onLoad}
+      />
+    </View>
+  );
+}
+
 function ImageCarousel({ images }: { images: string[] }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const flatListRef = useRef<FlatList>(null);
 
   if (!images || images.length === 0) {
     return (
-      <View style={{ height: 300, backgroundColor: colors.light, justifyContent: 'center', alignItems: 'center' }}>
+      <View
+        style={{
+          height: IMAGE_HEIGHT,
+          backgroundColor: colors.light,
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
         <Text style={{ fontSize: 64 }}>🎵</Text>
       </View>
     );
@@ -73,7 +181,7 @@ function ImageCarousel({ images }: { images: string[] }) {
   };
 
   return (
-    <View style={{ height: 300 }}>
+    <View style={{ height: IMAGE_HEIGHT }}>
       <FlatList
         ref={flatListRef}
         data={images}
@@ -83,20 +191,17 @@ function ImageCarousel({ images }: { images: string[] }) {
         onMomentumScrollEnd={handleScroll}
         keyExtractor={(_, index) => index.toString()}
         renderItem={({ item }) => (
-          <Image
-            source={{ uri: item }}
-            style={{ width: SCREEN_WIDTH, height: 300 }}
-            resizeMode="cover"
+          <FadeImage
+            uri={item}
+            style={{ width: SCREEN_WIDTH, height: IMAGE_HEIGHT }}
           />
         )}
       />
-      
-      {/* Pagination Dots */}
       {images.length > 1 && (
         <View
           style={{
             position: 'absolute',
-            bottom: 16,
+            bottom: 32,
             left: 0,
             right: 0,
             flexDirection: 'row',
@@ -111,7 +216,8 @@ function ImageCarousel({ images }: { images: string[] }) {
                 width: currentIndex === index ? 20 : 8,
                 height: 8,
                 borderRadius: 4,
-                backgroundColor: currentIndex === index ? colors.primary : 'rgba(255,255,255,0.7)',
+                backgroundColor:
+                  currentIndex === index ? '#FFFFFF' : 'rgba(255,255,255,0.5)',
               }}
             />
           ))}
@@ -121,34 +227,60 @@ function ImageCarousel({ images }: { images: string[] }) {
   );
 }
 
-// Section Header Component
-function SectionHeader({ title }: { title: string }) {
-  return (
-    <Text
-      style={{
-        fontFamily: 'Satoshi-Bold',
-        fontSize: 18,
-        color: colors.dark,
-        marginBottom: 12,
-      }}
-    >
-      {title}
-    </Text>
-  );
-}
-
-// Star Rating Component
 function StarRating({ rating, size = 16 }: { rating: number; size?: number }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
       {[1, 2, 3, 4, 5].map((star) => (
-        <Star key={star} size={size} color={star <= Math.round(rating) ? colors.warning : colors.muted} />
+        <Star
+          key={star}
+          size={size}
+          color={star <= Math.round(rating) ? colors.warning : colors.border}
+        />
       ))}
     </View>
   );
 }
 
-// Review Card Component - Fixed to use reviewer field
+function FacilityTile({
+  icon: IconComponent,
+  label,
+}: {
+  icon: React.ComponentType<{ size?: number; color?: string }>;
+  label: string;
+}) {
+  return (
+    <View style={{ alignItems: 'center', width: (SCREEN_WIDTH - 48 - 36) / 4 }}>
+      <View
+        style={{
+          width: 56,
+          height: 56,
+          borderRadius: 28,
+          borderWidth: 1.5,
+          borderColor: colors.border,
+          justifyContent: 'center',
+          alignItems: 'center',
+          backgroundColor: '#FFFFFF',
+        }}
+      >
+        <IconComponent size={22} color={colors.dark} />
+      </View>
+      <Text
+        style={{
+          fontFamily: 'Satoshi-Medium',
+          fontSize: 11,
+          color: colors.muted,
+          textAlign: 'center',
+          marginTop: 6,
+          lineHeight: 14,
+        }}
+        numberOfLines={2}
+      >
+        {label}
+      </Text>
+    </View>
+  );
+}
+
 function ReviewCard({ review }: { review: Review }) {
   const formattedDate = new Date(review.createdAt).toLocaleDateString('fr-FR', {
     month: 'long',
@@ -156,12 +288,11 @@ function ReviewCard({ review }: { review: Review }) {
     year: 'numeric',
   });
 
-  // Use reviewer field (from backend) instead of user
   const reviewerName = review.reviewer?.name ?? 'Artiste anonyme';
   const reviewerAvatar = review.reviewer?.avatarUrl;
 
   return (
-    <Card padding="md" shadow style={{ marginBottom: 12 }}>
+    <View style={{ marginBottom: 16 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
         {reviewerAvatar ? (
           <Image
@@ -179,32 +310,58 @@ function ReviewCard({ review }: { review: Review }) {
               alignItems: 'center',
             }}
           >
-            <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.primary }}>
+            <Text
+              style={{
+                fontFamily: 'Satoshi-Bold',
+                fontSize: 16,
+                color: colors.primary,
+              }}
+            >
               {reviewerName.charAt(0).toUpperCase()}
             </Text>
           </View>
         )}
         <View style={{ flex: 1, marginLeft: 12 }}>
-          <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.dark }}>
+          <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 14, color: colors.dark }}>
             {reviewerName}
           </Text>
-          <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.muted }}>
+          <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.subtle }}>
             {formattedDate}
           </Text>
         </View>
-        <StarRating rating={review.rating} size={14} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <Star size={14} color={colors.warning} />
+          <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 13, color: colors.dark }}>
+            {review.rating.toFixed(1)}
+          </Text>
+        </View>
       </View>
       {review.comment && (
-        <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 14, color: colors.dark, lineHeight: 20 }}>
+        <Text
+          style={{
+            fontFamily: 'Satoshi-Regular',
+            fontSize: 13,
+            color: colors.subtle,
+            lineHeight: 20,
+            marginLeft: 52,
+          }}
+        >
           {review.comment}
         </Text>
       )}
-    </Card>
+    </View>
   );
 }
 
-// Slot Card Component - Entire card is clickable
-function SlotCard({ slot, priceHour, onBook }: { slot: Slot; priceHour: number; onBook: () => void }) {
+function SlotCard({
+  slot,
+  priceHour,
+  onBook,
+}: {
+  slot: Slot;
+  priceHour: number;
+  onBook: () => void;
+}) {
   const startDate = new Date(slot.start);
   const endDate = new Date(slot.end);
   const isBooked = slot.isBooked;
@@ -214,27 +371,23 @@ function SlotCard({ slot, priceHour, onBook }: { slot: Slot; priceHour: number; 
     month: 'short',
     day: 'numeric',
   });
-
   const formattedTimeStart = startDate.toLocaleTimeString('fr-FR', {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
   });
-
   const formattedTimeEnd = endDate.toLocaleTimeString('fr-FR', {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
   });
-
-  const durationHours = Math.round((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60));
+  const durationHours = Math.round(
+    (endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60),
+  );
   const estimatedPrice = durationHours * priceHour;
 
   return (
-    <Pressable
-      onPress={onBook}
-      disabled={isBooked}
-    >
+    <Pressable onPress={onBook} disabled={isBooked}>
       {({ pressed }) => (
         <View
           style={{
@@ -244,88 +397,77 @@ function SlotCard({ slot, priceHour, onBook }: { slot: Slot; priceHour: number; 
             marginRight: 16,
             width: 180,
             borderWidth: 1.5,
-            borderColor: pressed ? colors.primary : '#E8E8E8',
+            borderColor: pressed ? colors.primary : colors.border,
             opacity: isBooked ? 0.5 : 1,
             shadowColor: '#000000',
             shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.08,
+            shadowOpacity: 0.06,
             shadowRadius: 8,
-            elevation: 3,
+            elevation: 2,
           }}
         >
-          {/* Date */}
-          <Text style={{ 
-            fontFamily: 'Satoshi-Bold', 
-            fontSize: 14, 
-            color: colors.dark,
-            marginBottom: 12,
-            textTransform: 'capitalize',
-          }}>
+          <Text
+            style={{
+              fontFamily: 'Satoshi-Bold',
+              fontSize: 14,
+              color: colors.dark,
+              marginBottom: 12,
+              textTransform: 'capitalize',
+            }}
+          >
             {formattedDate}
           </Text>
-          
-          {/* Time */}
-          <View style={{ 
-            flexDirection: 'row', 
-            alignItems: 'center', 
-            marginBottom: 14,
-            gap: 6,
-          }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              marginBottom: 14,
+              gap: 6,
+            }}
+          >
             <Clock size={14} color={colors.primary} />
-            <Text style={{ 
-              fontFamily: 'Satoshi-Medium', 
-              fontSize: 14, 
-              color: colors.dark,
-            }}>
+            <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.dark }}>
               {formattedTimeStart} → {formattedTimeEnd}
             </Text>
           </View>
-          
-          {/* Duration and Price */}
-          <View style={{ 
-            flexDirection: 'row', 
-            alignItems: 'center', 
-            justifyContent: 'space-between',
-          }}>
-            <View style={{ 
-              backgroundColor: `${colors.info}15`, 
-              paddingHorizontal: 10, 
-              paddingVertical: 5, 
-              borderRadius: 8,
-            }}>
-              <Text style={{ 
-                fontFamily: 'Satoshi-Bold', 
-                fontSize: 12, 
-                color: colors.info,
-              }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <View
+              style={{
+                backgroundColor: `${colors.info}15`,
+                paddingHorizontal: 10,
+                paddingVertical: 5,
+                borderRadius: 8,
+              }}
+            >
+              <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 12, color: colors.info }}>
                 {durationHours}h
               </Text>
             </View>
-            <Text style={{ 
-              fontFamily: 'Satoshi-Bold', 
-              fontSize: 16, 
-              color: colors.primary,
-            }}>
+            <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.primary }}>
               ~€{estimatedPrice}
             </Text>
           </View>
-          
-          {/* Booked indicator */}
           {isBooked && (
-            <View style={{ 
-              position: 'absolute', 
-              top: 8, 
-              right: 8, 
-              backgroundColor: `${colors.muted}20`, 
-              paddingHorizontal: 8, 
-              paddingVertical: 4, 
-              borderRadius: 6,
-            }}>
-              <Text style={{ 
-                fontFamily: 'Satoshi-Medium', 
-                fontSize: 10, 
-                color: colors.muted,
-              }}>
+            <View
+              style={{
+                position: 'absolute',
+                top: 8,
+                right: 8,
+                backgroundColor: `${colors.muted}20`,
+                paddingHorizontal: 8,
+                paddingVertical: 4,
+                borderRadius: 6,
+              }}
+            >
+              <Text
+                style={{ fontFamily: 'Satoshi-Medium', fontSize: 10, color: colors.muted }}
+              >
                 Réservé
               </Text>
             </View>
@@ -336,14 +478,206 @@ function SlotCard({ slot, priceHour, onBook }: { slot: Slot; priceHour: number; 
   );
 }
 
+// ---------- Facilities Bottom Sheet Modal ----------
+
+function FacilitiesModal({
+  visible,
+  onClose,
+  groupedEquipment,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  groupedEquipment: Record<string, Equipment[]>;
+}) {
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const insets = useSafeAreaInsets();
+
+  const toggleCategory = (cat: string) => {
+    setExpanded((prev) => ({ ...prev, [cat]: !prev[cat] }));
+  };
+
+  const sortedCategories = useMemo(() => {
+    const cats = Object.keys(groupedEquipment);
+    return cats.sort((a, b) => {
+      const ai = CATEGORY_PRIORITY.indexOf(a);
+      const bi = CATEGORY_PRIORITY.indexOf(b);
+      return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+    });
+  }, [groupedEquipment]);
+
+  return (
+    <Modal visible={visible} animationType="slide" transparent>
+      <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' }}>
+        <Pressable style={{ flex: 1 }} onPress={onClose} />
+        <View
+          style={{
+            backgroundColor: '#FFFFFF',
+            borderTopLeftRadius: 20,
+            borderTopRightRadius: 20,
+            height: SCREEN_HEIGHT * 0.75,
+            paddingBottom: insets.bottom > 0 ? insets.bottom : 20,
+          }}
+        >
+          {/* Handle bar */}
+          <View style={{ alignItems: 'center', paddingVertical: 12 }}>
+            <View
+              style={{
+                width: 40,
+                height: 4,
+                borderRadius: 2,
+                backgroundColor: colors.border,
+              }}
+            />
+          </View>
+
+          {/* Header */}
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              paddingHorizontal: 24,
+              marginBottom: 8,
+            }}
+          >
+            <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 20, color: colors.dark }}>
+              Équipements
+            </Text>
+            <Pressable
+              onPress={onClose}
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 18,
+                backgroundColor: colors.light,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            >
+              <Xmark size={18} color={colors.dark} />
+            </Pressable>
+          </View>
+
+          {/* Accordion list */}
+          <ScrollView showsVerticalScrollIndicator={false}>
+            {sortedCategories.map((cat) => {
+              const items = groupedEquipment[cat];
+              const isExpanded = expanded[cat] ?? false;
+              const IconComp = CATEGORY_ICON_MAP[cat] ?? Wrench;
+
+              return (
+                <View key={cat}>
+                  <Pressable
+                    onPress={() => toggleCategory(cat)}
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      paddingHorizontal: 24,
+                      paddingVertical: 14,
+                      gap: 12,
+                    }}
+                  >
+                    <View
+                      style={{
+                        width: 40,
+                        height: 40,
+                        borderRadius: 20,
+                        backgroundColor: `${colors.dark}10`,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <IconComp size={18} color={colors.dark} />
+                    </View>
+                    <Text
+                      style={{
+                        flex: 1,
+                        fontFamily: 'Satoshi-Bold',
+                        fontSize: 16,
+                        color: colors.dark,
+                      }}
+                    >
+                      {EQUIPMENT_CATEGORIES[cat] ?? cat}
+                    </Text>
+                    <Text
+                      style={{
+                        fontFamily: 'Satoshi-Regular',
+                        fontSize: 13,
+                        color: colors.muted,
+                        marginRight: 4,
+                      }}
+                    >
+                      ({items.length})
+                    </Text>
+                    {isExpanded ? (
+                      <ChevronUp size={16} color={colors.muted} />
+                    ) : (
+                      <ChevronDown size={16} color={colors.muted} />
+                    )}
+                  </Pressable>
+
+                  {isExpanded && (
+                    <View style={{ paddingLeft: 76, paddingRight: 24, paddingBottom: 8 }}>
+                      {items.map((eq) => (
+                        <View
+                          key={eq.id}
+                          style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            paddingVertical: 8,
+                            gap: 8,
+                          }}
+                        >
+                          <Check size={14} color={colors.success} />
+                          <Text
+                            style={{
+                              fontFamily: 'Satoshi-Regular',
+                              fontSize: 14,
+                              color: colors.dark,
+                            }}
+                          >
+                            {eq.name}
+                            {eq.quantity > 1 ? ` (×${eq.quantity})` : ''}
+                          </Text>
+                        </View>
+                      ))}
+                    </View>
+                  )}
+
+                  <View
+                    style={{
+                      height: 1,
+                      backgroundColor: colors.border,
+                      marginHorizontal: 24,
+                    }}
+                  />
+                </View>
+              );
+            })}
+            <View style={{ height: 16 }} />
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+// ---------- Main Screen ----------
+
 export default function StudioDetailScreen() {
   const { studioId } = useLocalSearchParams<{ studioId: string }>();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null);
   const [isBookingModalVisible, setIsBookingModalVisible] = useState(false);
   const [showAllReviews, setShowAllReviews] = useState(false);
+  const [isDescExpanded, setIsDescExpanded] = useState(false);
+  const [isFacilitiesModalVisible, setIsFacilitiesModalVisible] = useState(false);
+  const [showPhoneTooltip, setShowPhoneTooltip] = useState(false);
+  const [showMoreMenu, setShowMoreMenu] = useState(false);
+  const phoneTooltipTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tooltipAnim = useRef(new Animated.Value(0)).current;
 
-  // Fetch studio details
   const { data: studio, isLoading, isError, refetch } = useQuery({
     queryKey: ['studio', studioId],
     queryFn: async () => {
@@ -353,320 +687,756 @@ export default function StudioDetailScreen() {
     enabled: !!studioId,
   });
 
-  // Group equipment by category - MUST be before conditional returns
   const groupedEquipment = useMemo(() => {
     if (!studio?.equipments) return {};
-    return studio.equipments.reduce((acc, eq) => {
-      const category = eq.category || 'other';
-      if (!acc[category]) acc[category] = [];
-      acc[category].push(eq);
-      return acc;
-    }, {} as Record<string, Equipment[]>);
+    return studio.equipments.reduce(
+      (acc, eq) => {
+        const category = eq.category || 'other';
+        if (!acc[category]) acc[category] = [];
+        acc[category].push(eq);
+        return acc;
+      },
+      {} as Record<string, Equipment[]>,
+    );
   }, [studio?.equipments]);
 
-  // Calculate available slots - MUST be before conditional returns
+  // Build facility tiles: first equipment from each category, in priority order
+  const facilityTiles = useMemo(() => {
+    const available = CATEGORY_PRIORITY.filter((cat) => groupedEquipment[cat]);
+    // Add any remaining categories not in the priority list
+    Object.keys(groupedEquipment).forEach((cat) => {
+      if (!available.includes(cat)) available.push(cat);
+    });
+    return available.slice(0, 4).map((cat) => ({
+      category: cat,
+      label: groupedEquipment[cat][0].name,
+      icon: CATEGORY_ICON_MAP[cat] ?? Wrench,
+    }));
+  }, [groupedEquipment]);
+
   const availableSlots = useMemo(() => {
-    return (studio?.slots ?? []).filter(s => !s.isBooked);
+    return (studio?.slots ?? []).filter((s) => !s.isBooked);
   }, [studio?.slots]);
 
-  // Calculate review stats - MUST be before conditional returns
   const reviewCount = studio?._count?.reviews ?? studio?.reviews?.length ?? 0;
   const avgRating = useMemo(() => {
     if (!studio?.reviews || studio.reviews.length === 0) return 0;
     return studio.reviews.reduce((sum, r) => sum + r.rating, 0) / studio.reviews.length;
   }, [studio?.reviews]);
 
+  const studioCoords = useMemo(
+    () => getStudioCoords(studio?.location as { lat: number; lng: number } | undefined),
+    [studio?.location],
+  );
+
   const handleBookSlot = (slot: Slot) => {
     setSelectedSlot(slot);
     setIsBookingModalVisible(true);
   };
 
-  const handleBookingSuccess = (bookingId: string) => {
-    // Refetch studio data to update slot availability
+  const handleBookingSuccess = (_bookingId: string) => {
     refetch();
   };
 
+  const hostPhone = studio?.host?.phone;
+  const hostEmail = studio?.host?.email;
+  const hasContact = !!hostPhone || !!hostEmail;
+
+  const handlePhonePress = () => {
+    if (!hasContact) return;
+    if (showPhoneTooltip) {
+      // Already showing — dismiss
+      Animated.timing(tooltipAnim, { toValue: 0, duration: 150, useNativeDriver: true }).start(() =>
+        setShowPhoneTooltip(false),
+      );
+      return;
+    }
+    setShowPhoneTooltip(true);
+    tooltipAnim.setValue(0);
+    Animated.spring(tooltipAnim, {
+      toValue: 1,
+      damping: 16,
+      stiffness: 200,
+      mass: 0.6,
+      useNativeDriver: true,
+    }).start();
+    if (phoneTooltipTimer.current) clearTimeout(phoneTooltipTimer.current);
+    phoneTooltipTimer.current = setTimeout(() => {
+      Animated.timing(tooltipAnim, { toValue: 0, duration: 150, useNativeDriver: true }).start(() =>
+        setShowPhoneTooltip(false),
+      );
+    }, 4000);
+  };
+
+  const handleCallHost = () => {
+    Animated.timing(tooltipAnim, { toValue: 0, duration: 100, useNativeDriver: true }).start(() => {
+      setShowPhoneTooltip(false);
+      if (hostPhone) {
+        Linking.openURL(`tel:${hostPhone}`);
+      } else if (hostEmail) {
+        Linking.openURL(`mailto:${hostEmail}`);
+      }
+    });
+  };
+
+  const handleShare = async () => {
+    setShowMoreMenu(false);
+    if (!studio) return;
+    const city = studio.address?.city ?? '';
+    const price = studio.priceHour ?? 0;
+    try {
+      await Share.share({
+        message: `${studio.name} — Studio d'enregistrement${city ? ` à ${city}` : ''} • ${price} €/h\n\nDécouvre ce studio sur LYBR !`,
+      });
+    } catch {}
+  };
+
+  const handleCopyAddress = () => {
+    setShowMoreMenu(false);
+    if (!studio) return;
+    const address = [studio.address?.street, studio.address?.postalCode, studio.address?.city]
+      .filter(Boolean)
+      .join(', ');
+    if (address) {
+      // Use Share as a copy fallback (clipboard needs expo-clipboard)
+      Share.share({ message: address });
+    }
+  };
+
+  // ---- Loading state ----
   if (isLoading) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
-        <Skeleton width="100%" height={300} borderRadius={0} />
-        <View style={{ padding: 20 }}>
-          <Skeleton width="70%" height={28} borderRadius={4} />
-          <Skeleton width="40%" height={20} borderRadius={4} style={{ marginTop: 8 }} />
+      <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
+        <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
+        <Skeleton width="100%" height={IMAGE_HEIGHT} borderRadius={0} />
+        <View
+          style={{
+            marginTop: -24,
+            borderTopLeftRadius: 16,
+            borderTopRightRadius: 16,
+            backgroundColor: '#FFFFFF',
+            padding: 24,
+          }}
+        >
+          <Skeleton width="60%" height={24} borderRadius={6} />
+          <Skeleton width="40%" height={16} borderRadius={4} style={{ marginTop: 12 }} />
+          <View style={{ flexDirection: 'row', gap: 12, marginTop: 24 }}>
+            {[1, 2, 3, 4].map((i) => (
+              <Skeleton key={i} width={56} height={56} borderRadius={28} />
+            ))}
+          </View>
           <Skeleton width="100%" height={80} borderRadius={8} style={{ marginTop: 24 }} />
-          <Skeleton width="100%" height={120} borderRadius={8} style={{ marginTop: 16 }} />
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
+  // ---- Error state ----
   if (isError || !studio) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
-        <View style={{ padding: 20 }}>
+      <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
+        <StatusBar barStyle="dark-content" />
+        <View style={{ padding: 20, paddingTop: insets.top + 12 }}>
           <Pressable onPress={() => router.back()} style={{ padding: 8, marginLeft: -8 }}>
             <ArrowLeft size={24} color={colors.dark} />
           </Pressable>
         </View>
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 40 }}>
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+            paddingHorizontal: 40,
+          }}
+        >
           <Text style={{ fontSize: 48, marginBottom: 16 }}>😕</Text>
-          <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 18, color: colors.dark, textAlign: 'center' }}>
+          <Text
+            style={{
+              fontFamily: 'Satoshi-Medium',
+              fontSize: 18,
+              color: colors.dark,
+              textAlign: 'center',
+            }}
+          >
             Studio introuvable
           </Text>
           <Button variant="primary" onPress={() => router.back()} style={{ marginTop: 24 }}>
             Retour
           </Button>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
+  const descriptionNeedsTruncation = (studio.description?.length ?? 0) > 150;
+
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['bottom']}>
-      <StatusBar barStyle="light-content" />
-      <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Image Carousel */}
-        <View>
+    <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
+      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        bounces={false}
+        onScrollBeginDrag={() => showPhoneTooltip && setShowPhoneTooltip(false)}
+      >
+        {/* ===== Hero Image ===== */}
+        <View style={{ height: IMAGE_HEIGHT }}>
           <ImageCarousel images={studio.images ?? []} />
 
-          {/* Back Button Overlay */}
-          <Pressable
-            onPress={() => router.back()}
+          <LinearGradient
+            colors={['rgba(0,0,0,0.5)', 'rgba(0,0,0,0)']}
             style={{
               position: 'absolute',
-              top: 50,
-              left: 20,
-              width: 40,
-              height: 40,
-              borderRadius: 20,
-              backgroundColor: 'rgba(255,255,255,0.9)',
-              justifyContent: 'center',
+              top: 0,
+              left: 0,
+              right: 0,
+              height: insets.top + 80,
+            }}
+          />
+
+          {/* Header overlay */}
+          <View
+            style={{
+              position: 'absolute',
+              top: insets.top + 8,
+              left: 0,
+              right: 0,
+              flexDirection: 'row',
               alignItems: 'center',
-              shadowColor: '#000',
-              shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.15,
-              shadowRadius: 4,
-              elevation: 3,
+              paddingHorizontal: 20,
             }}
           >
-            <ArrowLeft size={20} color={colors.dark} />
-          </Pressable>
+            <Pressable
+              onPress={() => router.back()}
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 22,
+                backgroundColor: 'rgba(255,255,255,0.2)',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            >
+              <ArrowLeft size={20} color="#FFFFFF" />
+            </Pressable>
+
+            <Text
+              style={{
+                flex: 1,
+                fontFamily: 'Satoshi-Bold',
+                fontSize: 18,
+                color: '#FFFFFF',
+                textAlign: 'center',
+              }}
+            >
+              Détail du Studio
+            </Text>
+
+            <Pressable
+              onPress={() => setShowMoreMenu(true)}
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 22,
+                backgroundColor: 'rgba(255,255,255,0.2)',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            >
+              <EllipsisVertical size={20} color="#FFFFFF" />
+            </Pressable>
+          </View>
         </View>
 
-        {/* Content */}
-        <View style={{ padding: 20 }}>
-          {/* Title & Price */}
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <View style={{ flex: 1, marginRight: 16 }}>
-              <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 24, color: colors.dark }}>
-                {studio.name}
-              </Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8 }}>
-                <LocationDot size={16} color={colors.muted} />
-                <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 14, color: colors.muted, marginLeft: 6 }}>
-                  {studio.address?.city ?? 'Lieu non défini'}
-                </Text>
-              </View>
-            </View>
-            <View style={{ alignItems: 'flex-end' }}>
-              <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 28, color: colors.primary }}>
-                €{studio.priceHour ?? 0}
-              </Text>
-              <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 14, color: colors.muted }}>
-                par heure
-              </Text>
-            </View>
-          </View>
+        {/* ===== Content Card (overlapping image) ===== */}
+        <View
+          style={{
+            marginTop: -24,
+            borderTopLeftRadius: 16,
+            borderTopRightRadius: 16,
+            backgroundColor: '#FFFFFF',
+            paddingTop: 24,
+            paddingBottom: 120,
+          }}
+        >
+          <View style={{ paddingHorizontal: 24 }}>
+            {/* Studio Name */}
+            <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 22, color: colors.dark }}>
+              {studio.name}
+            </Text>
 
-          {/* Rating */}
-          {reviewCount > 0 && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 16 }}>
-              <StarRating rating={avgRating} />
-              <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.dark, marginLeft: 8 }}>
-                {avgRating.toFixed(1)}
-              </Text>
-              <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 14, color: colors.muted, marginLeft: 4 }}>
-                ({reviewCount} {reviewCount === 1 ? 'avis' : 'avis'})
-              </Text>
-            </View>
-          )}
-
-          {/* Host Info */}
-          {studio.host && (
-            <Card padding="md" shadow style={{ marginTop: 24 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                {studio.host.avatarUrl ? (
-                  <Image
-                    source={{ uri: studio.host.avatarUrl }}
-                    style={{ width: 48, height: 48, borderRadius: 24 }}
-                  />
-                ) : (
-                  <View
+            {/* Location + Rating + Phone */}
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                marginTop: 10,
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+                {/* Location */}
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <LocationDot size={14} color={colors.dark} />
+                  <Text
                     style={{
-                      width: 48,
-                      height: 48,
-                      borderRadius: 24,
-                      backgroundColor: `${colors.primary}15`,
-                      justifyContent: 'center',
-                      alignItems: 'center',
+                      fontFamily: 'Satoshi-Regular',
+                      fontSize: 14,
+                      color: colors.muted,
                     }}
                   >
-                    <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 20, color: colors.primary }}>
-                      {studio.host.name?.charAt(0)?.toUpperCase() ?? 'H'}
+                    {studio.address?.city ?? 'Lieu non défini'}
+                  </Text>
+                </View>
+
+                {/* Rating */}
+                {reviewCount > 0 && (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                    <Star size={16} color={colors.warning} />
+                    <Text
+                      style={{
+                        fontFamily: 'Satoshi-Bold',
+                        fontSize: 14,
+                        color: colors.dark,
+                      }}
+                    >
+                      {avgRating.toFixed(1)}
                     </Text>
                   </View>
                 )}
-                <View style={{ flex: 1, marginLeft: 12 }}>
-                  <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.muted }}>
-                    Hébergé par
-                  </Text>
-                  <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.dark }}>
-                    {studio.host.name}
-                  </Text>
-                </View>
               </View>
-            </Card>
-          )}
 
-          {/* Description */}
-          {studio.description && (
-            <View style={{ marginTop: 24 }}>
-              <SectionHeader title="À propos de ce studio" />
-              <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 14, color: colors.dark, lineHeight: 22 }}>
-                {studio.description}
-              </Text>
+              {/* Phone/Contact button with tooltip */}
+              <View style={{ zIndex: 100 }}>
+                <Pressable
+                  onPress={handlePhonePress}
+                  style={{
+                    width: 44,
+                    height: 44,
+                    borderRadius: 22,
+                    borderWidth: 1.5,
+                    borderColor: hasContact ? colors.border : colors.light,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    opacity: hasContact ? 1 : 0.4,
+                  }}
+                >
+                  <Phone size={20} color={colors.dark} />
+                </Pressable>
+
+                {/* Contact tooltip */}
+                {showPhoneTooltip && hasContact && (
+                  <Animated.View
+                    style={{
+                      position: 'absolute',
+                      right: 0,
+                      top: 52,
+                      zIndex: 200,
+                      opacity: tooltipAnim,
+                      transform: [
+                        { translateY: tooltipAnim.interpolate({ inputRange: [0, 1], outputRange: [-8, 0] }) },
+                        { scale: tooltipAnim.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) },
+                      ],
+                    }}
+                  >
+                    <Pressable
+                      onPress={handleCallHost}
+                      style={{
+                        backgroundColor: '#FFFFFF',
+                        borderRadius: 14,
+                        borderWidth: 1.5,
+                        borderColor: `${LINK_COLOR}30`,
+                        paddingHorizontal: 16,
+                        paddingVertical: 12,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 10,
+                        minWidth: 220,
+                        ...Platform.select({
+                          ios: {
+                            shadowColor: LINK_COLOR,
+                            shadowOffset: { width: 0, height: 4 },
+                            shadowOpacity: 0.12,
+                            shadowRadius: 12,
+                          },
+                          android: { elevation: 6 },
+                        }),
+                      }}
+                    >
+                      <View
+                        style={{
+                          width: 36,
+                          height: 36,
+                          borderRadius: 18,
+                          backgroundColor: `${LINK_COLOR}12`,
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                        }}
+                      >
+                        <Phone size={16} color={LINK_COLOR} />
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text
+                          style={{
+                            color: colors.dark,
+                            fontFamily: 'Satoshi-Bold',
+                            fontSize: 14,
+                          }}
+                        >
+                          {hostPhone ?? hostEmail}
+                        </Text>
+                        <Text
+                          style={{
+                            color: LINK_COLOR,
+                            fontFamily: 'Satoshi-Medium',
+                            fontSize: 12,
+                            marginTop: 1,
+                          }}
+                        >
+                          {hostPhone ? 'Appeler le studio' : 'Envoyer un e-mail'}
+                        </Text>
+                      </View>
+                    </Pressable>
+                  </Animated.View>
+                )}
+              </View>
+            </View>
+          </View>
+
+          {/* ===== Équipements (Common Facilities) ===== */}
+          {facilityTiles.length > 0 && (
+            <View style={{ marginTop: 28 }}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  paddingHorizontal: 24,
+                  marginBottom: 16,
+                }}
+              >
+                <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.dark }}>
+                  Équipements
+                </Text>
+                <Pressable onPress={() => setIsFacilitiesModalVisible(true)}>
+                  <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: LINK_COLOR }}>
+                    Voir plus
+                  </Text>
+                </Pressable>
+              </View>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  paddingHorizontal: 24,
+                }}
+              >
+                {facilityTiles.map((tile) => (
+                  <FacilityTile key={tile.category} icon={tile.icon} label={tile.label} />
+                ))}
+              </View>
             </View>
           )}
 
-          {/* Equipment */}
-          {Object.keys(groupedEquipment).length > 0 && (
-            <View style={{ marginTop: 24 }}>
-              <SectionHeader title="Équipements" />
-              {Object.entries(groupedEquipment).map(([category, items]) => (
-                <View key={category} style={{ marginBottom: 16 }}>
+          {/* ===== Description ===== */}
+          {studio.description && (
+            <View style={{ marginTop: 28, paddingHorizontal: 24 }}>
+              <Text
+                style={{
+                  fontFamily: 'Satoshi-Bold',
+                  fontSize: 16,
+                  color: colors.dark,
+                  marginBottom: 10,
+                }}
+              >
+                Description
+              </Text>
+              <Text
+                style={{
+                  fontFamily: 'Satoshi-Regular',
+                  fontSize: 14,
+                  color: colors.subtle,
+                  lineHeight: 22,
+                }}
+                numberOfLines={isDescExpanded ? undefined : 4}
+              >
+                {studio.description}
+              </Text>
+              {descriptionNeedsTruncation && !isDescExpanded && (
+                <Pressable onPress={() => setIsDescExpanded(true)} style={{ marginTop: 4 }}>
+                  <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 14, color: LINK_COLOR }}>
+                    Lire plus
+                  </Text>
+                </Pressable>
+              )}
+              {isDescExpanded && descriptionNeedsTruncation && (
+                <Pressable onPress={() => setIsDescExpanded(false)} style={{ marginTop: 4 }}>
+                  <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 14, color: LINK_COLOR }}>
+                    Lire moins
+                  </Text>
+                </Pressable>
+              )}
+            </View>
+          )}
+
+          {/* ===== Localisation du studio ===== */}
+          <View style={{ marginTop: 28, paddingHorizontal: 24 }}>
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: 10,
+              }}
+            >
+              <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.dark }}>
+                Localisation du studio
+              </Text>
+              {studioCoords && (
+                <Pressable onPress={() => router.push({ pathname: '/(tabs)/discover/map', params: { studioId } })}>
                   <Text
                     style={{
                       fontFamily: 'Satoshi-Medium',
-                      fontSize: 14,
-                      color: colors.muted,
-                      marginBottom: 8,
+                      fontSize: 13,
+                      color: LINK_COLOR,
                     }}
                   >
-                    {EQUIPMENT_CATEGORIES[category] ?? category}
+                    Voir sur la carte
                   </Text>
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                    {items.map((eq) => (
+                </Pressable>
+              )}
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+              <LocationDot size={16} color={colors.subtle} />
+              <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 14, color: colors.subtle }}>
+                {[studio.address?.street, studio.address?.postalCode, studio.address?.city]
+                  .filter(Boolean)
+                  .join(', ') || 'Adresse non disponible'}
+              </Text>
+            </View>
+
+            {/* Mini Map — tap to open full map with studio selected */}
+            {studioCoords && (
+              <Pressable onPress={() => router.push({ pathname: '/(tabs)/discover/map', params: { studioId } })}>
+              <View
+                style={{
+                  height: 160,
+                  borderRadius: 14,
+                  overflow: 'hidden',
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                }}
+                pointerEvents="none"
+              >
+                <MapView
+                  style={{ flex: 1 }}
+                  initialRegion={{
+                    ...studioCoords,
+                    latitudeDelta: 0.008,
+                    longitudeDelta: 0.008,
+                  }}
+                  scrollEnabled={false}
+                  zoomEnabled={false}
+                  rotateEnabled={false}
+                  pitchEnabled={false}
+                  toolbarEnabled={false}
+                  showsCompass={false}
+                  showsMyLocationButton={false}
+                >
+                  <Marker coordinate={studioCoords} tracksViewChanges={false}>
+                    <View style={{ alignItems: 'center' }}>
                       <View
-                        key={eq.id}
                         style={{
-                          flexDirection: 'row',
-                          alignItems: 'center',
+                          width: 48,
+                          height: 48,
+                          borderRadius: 24,
+                          borderWidth: 3,
+                          borderColor: colors.dark,
+                          overflow: 'hidden',
                           backgroundColor: colors.light,
-                          paddingHorizontal: 12,
-                          paddingVertical: 8,
-                          borderRadius: 8,
                         }}
                       >
-                        <Check size={14} color={colors.success} />
-                        <Text
+                        {studio.images?.[0] ? (
+                          <Image
+                            source={{ uri: studio.images[0] }}
+                            style={{ width: '100%', height: '100%' }}
+                            resizeMode="cover"
+                          />
+                        ) : (
+                          <View
+                            style={{
+                              flex: 1,
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                            }}
+                          >
+                            <Text style={{ fontSize: 18 }}>🎵</Text>
+                          </View>
+                        )}
+                      </View>
+                      {/* Rating badge below marker */}
+                      {avgRating > 0 && (
+                        <View
                           style={{
-                            fontFamily: 'Satoshi-Regular',
-                            fontSize: 13,
-                            color: colors.dark,
-                            marginLeft: 6,
+                            position: 'absolute',
+                            bottom: -2,
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            backgroundColor: '#FFFFFF',
+                            paddingHorizontal: 5,
+                            paddingVertical: 2,
+                            borderRadius: 8,
+                            shadowColor: '#000',
+                            shadowOffset: { width: 0, height: 1 },
+                            shadowOpacity: 0.15,
+                            shadowRadius: 2,
+                            elevation: 3,
                           }}
                         >
-                          {eq.name}
-                          {eq.quantity > 1 && ` (${eq.quantity})`}
-                        </Text>
-                      </View>
-                    ))}
-                  </View>
-                </View>
-              ))}
-            </View>
-          )}
+                          <Star size={8} color={colors.warning} />
+                          <Text
+                            style={{
+                              fontFamily: 'Satoshi-Bold',
+                              fontSize: 9,
+                              color: colors.dark,
+                              marginLeft: 2,
+                            }}
+                          >
+                            {avgRating.toFixed(1)}
+                          </Text>
+                        </View>
+                      )}
+                    </View>
+                  </Marker>
+                </MapView>
+              </View>
+              </Pressable>
+            )}
+          </View>
 
-          {/* Available Slots */}
-          {studio.slots && studio.slots.length > 0 && (
-            <View style={{ marginTop: 32 }}>
-              <SectionHeader title="Créneaux disponibles" />
-              <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 13, color: colors.muted, marginBottom: 16 }}>
-                Sélectionnez un créneau pour réserver
-              </Text>
-              <ScrollView 
-                horizontal 
-                showsHorizontalScrollIndicator={false} 
-                style={{ marginHorizontal: -20, paddingVertical: 4 }}
-                contentContainerStyle={{ paddingHorizontal: 20, paddingRight: 40 }}
-              >
-                {studio.slots.filter(s => !s.isBooked).map((slot) => (
-                  <SlotCard key={slot.id} slot={slot} priceHour={studio.priceHour ?? 0} onBook={() => handleBookSlot(slot)} />
-                ))}
-              </ScrollView>
-            </View>
-          )}
-
-          {/* Reviews */}
+          {/* ===== Reviews ===== */}
           {studio.reviews && studio.reviews.length > 0 && (
-            <View style={{ marginTop: 24, marginBottom: 140 }}>
-              <SectionHeader title={`Avis (${reviewCount})`} />
-              {(showAllReviews ? studio.reviews : studio.reviews.slice(0, 4)).map((review) => (
+            <View style={{ marginTop: 28, paddingHorizontal: 24 }}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: 16,
+                }}
+              >
+                <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.dark }}>
+                  Avis des utilisateurs
+                </Text>
+                {reviewCount > 2 && (
+                  <Pressable onPress={() => setShowAllReviews(!showAllReviews)}>
+                    <Text
+                      style={{
+                        fontFamily: 'Satoshi-Medium',
+                        fontSize: 13,
+                        color: LINK_COLOR,
+                      }}
+                    >
+                      {showAllReviews ? 'Voir moins' : 'Voir tous les avis'}
+                    </Text>
+                  </Pressable>
+                )}
+              </View>
+
+              {/* Rating summary */}
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 12,
+                  marginBottom: 20,
+                }}
+              >
+                <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 32, color: colors.dark }}>
+                  {avgRating.toFixed(1)}
+                </Text>
+                <View>
+                  <StarRating rating={avgRating} size={16} />
+                  <Text
+                    style={{
+                      fontFamily: 'Satoshi-Regular',
+                      fontSize: 12,
+                      color: colors.subtle,
+                      marginTop: 2,
+                    }}
+                  >
+                    Basée sur {reviewCount} avis
+                  </Text>
+                </View>
+              </View>
+
+              {(showAllReviews ? studio.reviews : studio.reviews.slice(0, 2)).map((review) => (
                 <ReviewCard key={review.id} review={review} />
               ))}
-              {reviewCount > 4 && !showAllReviews && (
-                <Pressable
-                  onPress={() => setShowAllReviews(true)}
-                  style={{
-                    marginTop: 8,
-                    paddingVertical: 12,
-                    alignItems: 'center',
-                    backgroundColor: `${colors.dark}08`,
-                    borderRadius: 12,
-                  }}
-                >
-                  <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 14, color: colors.dark }}>
-                    Voir les {reviewCount - 4} autres avis
-                  </Text>
-                </Pressable>
-              )}
-              {showAllReviews && reviewCount > 4 && (
-                <Pressable
-                  onPress={() => setShowAllReviews(false)}
-                  style={{
-                    marginTop: 8,
-                    paddingVertical: 12,
-                    alignItems: 'center',
-                    backgroundColor: `${colors.dark}08`,
-                    borderRadius: 12,
-                  }}
-                >
-                  <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 14, color: colors.dark }}>
-                    Voir moins
-                  </Text>
-                </Pressable>
-              )}
             </View>
           )}
 
-          {/* Extra bottom padding for fixed CTA */}
-          {(!studio.reviews || studio.reviews.length === 0) && (
-            <View style={{ height: 140 }} />
+          {/* ===== Available Slots ===== */}
+          {studio.slots && studio.slots.length > 0 && (
+            <View style={{ marginTop: 28 }}>
+              <Text
+                style={{
+                  fontFamily: 'Satoshi-Bold',
+                  fontSize: 16,
+                  color: colors.dark,
+                  marginBottom: 6,
+                  paddingHorizontal: 24,
+                }}
+              >
+                Créneaux disponibles
+              </Text>
+              <Text
+                style={{
+                  fontFamily: 'Satoshi-Regular',
+                  fontSize: 13,
+                  color: colors.muted,
+                  marginBottom: 16,
+                  paddingHorizontal: 24,
+                }}
+              >
+                Sélectionnez un créneau pour réserver
+              </Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{
+                  paddingHorizontal: 24,
+                  paddingRight: 40,
+                  paddingVertical: 4,
+                }}
+              >
+                {studio.slots
+                  .filter((s) => !s.isBooked)
+                  .map((slot) => (
+                    <SlotCard
+                      key={slot.id}
+                      slot={slot}
+                      priceHour={studio.priceHour ?? 0}
+                      onBook={() => handleBookSlot(slot)}
+                    />
+                  ))}
+              </ScrollView>
+            </View>
           )}
         </View>
       </ScrollView>
 
-      {/* Fixed Bottom CTA */}
+      {/* ===== Fixed Bottom CTA ===== */}
       <View
         style={{
           position: 'absolute',
           bottom: 0,
           left: 0,
           right: 0,
-          backgroundColor: colors.surface,
-          paddingHorizontal: 20,
-          paddingTop: 16,
-          paddingBottom: 34,
+          backgroundColor: '#FFFFFF',
+          paddingHorizontal: 24,
+          paddingTop: 14,
+          paddingBottom: insets.bottom > 0 ? insets.bottom : 20,
           borderTopWidth: 1,
           borderTopColor: colors.border,
           flexDirection: 'row',
@@ -675,27 +1445,166 @@ export default function StudioDetailScreen() {
         }}
       >
         <View>
-          <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 20, color: colors.dark }}>
-            €{studio.priceHour ?? 0}
-            <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 14, color: colors.muted }}> /heure</Text>
+          <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 13, color: colors.subtle }}>
+            Price
           </Text>
-          {availableSlots.length > 0 && (
-            <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.success }}>
-              {availableSlots.length} {availableSlots.length === 1 ? 'créneau disponible' : 'créneaux disponibles'}
-            </Text>
-          )}
+          <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 22, color: colors.dark }}>
+            {studio.priceHour ?? 0} € / heure
+          </Text>
         </View>
         <Button
-          variant="accent"
+          variant="primary"
           size="lg"
           disabled={availableSlots.length === 0}
           onPress={() => setIsBookingModalVisible(true)}
         >
-          Réserver
+          Réservez
         </Button>
       </View>
 
-      {/* Booking Modal */}
+      {/* ===== More Menu (3-dots) ===== */}
+      <Modal visible={showMoreMenu} animationType="fade" transparent>
+        <Pressable
+          style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}
+          onPress={() => setShowMoreMenu(false)}
+        >
+          <Pressable
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderTopLeftRadius: 20,
+              borderTopRightRadius: 20,
+              paddingTop: 12,
+              paddingBottom: insets.bottom > 0 ? insets.bottom : 24,
+            }}
+          >
+            {/* Handle */}
+            <View style={{ alignItems: 'center', marginBottom: 8 }}>
+              <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border }} />
+            </View>
+
+            {/* Share */}
+            <Pressable
+              onPress={handleShare}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                paddingHorizontal: 24,
+                paddingVertical: 16,
+                gap: 16,
+              }}
+            >
+              <View style={{
+                width: 40, height: 40, borderRadius: 20,
+                backgroundColor: `${colors.primary}10`,
+                justifyContent: 'center', alignItems: 'center',
+              }}>
+                <ShareIcon size={18} color={colors.primary} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.dark }}>
+                  Partager le studio
+                </Text>
+                <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.muted, marginTop: 1 }}>
+                  Envoyer à un ami
+                </Text>
+              </View>
+            </Pressable>
+
+            {/* Copy Address */}
+            <Pressable
+              onPress={handleCopyAddress}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                paddingHorizontal: 24,
+                paddingVertical: 16,
+                gap: 16,
+              }}
+            >
+              <View style={{
+                width: 40, height: 40, borderRadius: 20,
+                backgroundColor: `${LINK_COLOR}10`,
+                justifyContent: 'center', alignItems: 'center',
+              }}>
+                <LinkIcon size={18} color={LINK_COLOR} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.dark }}>
+                  Copier l'adresse
+                </Text>
+                <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.muted, marginTop: 1 }}>
+                  {studio?.address?.city ?? 'Adresse du studio'}
+                </Text>
+              </View>
+            </Pressable>
+
+            {/* Favorite */}
+            <Pressable
+              onPress={() => setShowMoreMenu(false)}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                paddingHorizontal: 24,
+                paddingVertical: 16,
+                gap: 16,
+              }}
+            >
+              <View style={{
+                width: 40, height: 40, borderRadius: 20,
+                backgroundColor: `${colors.error}10`,
+                justifyContent: 'center', alignItems: 'center',
+              }}>
+                <Heart size={18} color={colors.error} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.dark }}>
+                  Ajouter aux favoris
+                </Text>
+                <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.muted, marginTop: 1 }}>
+                  Retrouver facilement ce studio
+                </Text>
+              </View>
+            </Pressable>
+
+            {/* Report */}
+            <Pressable
+              onPress={() => setShowMoreMenu(false)}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                paddingHorizontal: 24,
+                paddingVertical: 16,
+                gap: 16,
+              }}
+            >
+              <View style={{
+                width: 40, height: 40, borderRadius: 20,
+                backgroundColor: `${colors.muted}10`,
+                justifyContent: 'center', alignItems: 'center',
+              }}>
+                <CircleExclamation size={18} color={colors.muted} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.dark }}>
+                  Signaler un problème
+                </Text>
+                <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.muted, marginTop: 1 }}>
+                  Contenu inapproprié ou incorrect
+                </Text>
+              </View>
+            </Pressable>
+          </Pressable>
+        </Pressable>
+      </Modal>
+
+      {/* ===== Facilities Modal ===== */}
+      <FacilitiesModal
+        visible={isFacilitiesModalVisible}
+        onClose={() => setIsFacilitiesModalVisible(false)}
+        groupedEquipment={groupedEquipment}
+      />
+
+      {/* ===== Booking Modal ===== */}
       <BookingModal
         visible={isBookingModalVisible}
         slot={selectedSlot}
@@ -708,6 +1617,6 @@ export default function StudioDetailScreen() {
         onSlotChange={(slot) => setSelectedSlot(slot)}
         onSuccess={handleBookingSuccess}
       />
-    </SafeAreaView>
+    </View>
   );
 }

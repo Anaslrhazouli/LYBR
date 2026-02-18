@@ -1,5 +1,12 @@
 # Lybr API Quickstart
 
+_Documentation refresh: 2026-02-18_
+
+## Recent Pushes (2026-02-18)
+- `bb348f8` — primarily mobile Discover/Map UX changes; includes related service-touch commits in monorepo history.
+- `07f17ed` — authentication state/error-handling improvement in mobile client.
+- API quickstart flow below remains valid for local backend setup and smoke testing.
+
 Lightweight notes to install, seed, and hit the core endpoints.
 
 ## 1. Setup

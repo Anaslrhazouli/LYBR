@@ -10,16 +10,20 @@ interface ToastMessage {
 interface UIState {
   isOffline: boolean;
   toast: ToastMessage | null;
+  tabBarHidden: boolean;
 
   // Actions
   setOffline: (offline: boolean) => void;
   showToast: (toast: ToastMessage) => void;
   hideToast: () => void;
+  hideTabBar: () => void;
+  showTabBar: () => void;
 }
 
 export const useUIStore = create<UIState>((set) => ({
   isOffline: false,
   toast: null,
+  tabBarHidden: false,
 
   setOffline: (offline: boolean) => set({ isOffline: offline }),
 
@@ -33,4 +37,7 @@ export const useUIStore = create<UIState>((set) => ({
   },
 
   hideToast: () => set({ toast: null }),
+
+  hideTabBar: () => set({ tabBarHidden: true }),
+  showTabBar: () => set({ tabBarHidden: false }),
 }));

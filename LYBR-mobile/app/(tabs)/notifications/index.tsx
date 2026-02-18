@@ -287,6 +287,7 @@ export default function NotificationsScreen() {
           )}
           ItemSeparatorComponent={() => <View style={{ height: 1, backgroundColor: '#F5F5F5', marginLeft: 72 }} />}
           showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 90 }}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}

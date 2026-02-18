@@ -1,5 +1,13 @@
 # LYBR Artist Mobile App
 
+_Documentation refresh: 2026-02-18_
+
+## Recent Pushes (2026-02-18)
+- `bb348f8` — Discover/Map UX polish, tab bar visibility behavior, and detail → map preselection.
+- `07f17ed` — auth error handling and user-state reliability improvements.
+- Bootstrap auth now preserves session during temporary offline/network failures and clears only on `401/403`.
+- Diagnostics on key touched mobile files are currently clean.
+
 A React Native mobile app for artists to discover and book recording studio sessions.
 
 ## Tech Stack

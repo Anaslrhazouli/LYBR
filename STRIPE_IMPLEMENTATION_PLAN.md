@@ -1,5 +1,12 @@
 # Stripe Payment Integration Plan
 
+_Documentation refresh: 2026-02-18_
+
+## Recent Pushes (2026-02-18)
+- `bb348f8` — Discover/Map mobile UX enhancement set.
+- `07f17ed` — auth error handling and user-state reliability updates.
+- These changes are complementary to payments (UX/session stability) and do not alter Stripe integration phases.
+
 ## Overview
 Integrate Stripe payments into the LYBR booking platform. Artists pay when booking, hosts receive funds automatically.
 

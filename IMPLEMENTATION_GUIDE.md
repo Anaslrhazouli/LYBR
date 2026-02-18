@@ -1,5 +1,13 @@
 # LYBR Phase 1 Implementation Guide
 
+_Documentation refresh: 2026-02-18_
+
+## Recent Pushes (2026-02-18)
+- `bb348f8` — improved mobile Discover/Map experience (tab bar behavior, preselected studio handoff to map, spacing and icon updates).
+- `07f17ed` — improved authentication error handling and user-state reliability.
+- Mobile auth bootstrap now preserves local session on offline/network errors and invalidates only on `401/403`.
+- Quick diagnostics pass on modified mobile files is clean.
+
 ## Overview
 This document covers all changes made in Phase 1 of the LYBR platform development, focusing on role-based navigation, slot management for hosts, and testing setup.
 

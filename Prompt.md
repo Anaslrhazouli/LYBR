@@ -1,5 +1,12 @@
 Frontend — Navigation & Role-Based Access:
 
+_Documentation refresh: 2026-02-18_
+
+## Recent Pushes (2026-02-18)
+- `bb348f8` — mobile Discover/Map UX improvements and navigation behavior updates.
+- `07f17ed` — authentication error handling and user-state resilience updates.
+- The original prompt scope has largely been implemented and extended in subsequent iterations.
+
 Navigation Bar Implementation:
 
 Display navigation options based on user roles.

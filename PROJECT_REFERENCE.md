@@ -1,6 +1,37 @@
 # LYBR Project Reference
 
-_Last updated: 2026-01-26 (IBAN-based host payouts implemented, refund date restriction added)_
+_Documentation refresh: 2026-02-18_
+
+## Recent Functional Changes (Jan 31 → Feb 18, 2026)
+
+### Mobile (LYBR-mobile)
+- **Navigation + map UX polish** (`bb348f8`):
+  - Added `hideTabBar` / `showTabBar` actions in UI store.
+  - Updated custom tab bar to support animated visibility based on route + UI state.
+  - Added `useFocusEffect` behavior so tab bar reappears correctly when returning to Discover.
+  - Improved spacing on Discover, Notifications, and Profile screens.
+  - Added `CommentDots` icon to the icon library.
+- **Map flow improvements** (`bb348f8` + interactive map line):
+  - Map screen can auto-select a studio when opened from studio detail.
+  - Interactive map experience includes studio markers and popup/card details.
+- **Auth resilience hardening** (`07f17ed`):
+  - Session bootstrap now preserves local login on temporary offline/network errors.
+  - Logout is now restricted to real auth failures (`401/403`).
+
+### Web (LYBR-web)
+- **Interactive map feature** (`feature/interactive_map` merge + Feb 17 commits):
+  - Added map container and marker/popup UI for studios.
+  - Added dedicated map page with studio fetching + filters integration.
+  - Added cleanup logic for map markers/popups on unmount.
+- **Media upload improvements** (Feb 17 commits):
+  - Avatar upload flow with compression.
+  - Studio gallery upload/edit/delete support in studio forms.
+  - Supabase URL validation utilities and related DTO updates.
+
+### Platform history
+- **Mobile app introduction** (Jan 31): React Native + Expo app launched for artist flows (discover, booking, payments, bookings management, reviews).
+
+_Last synchronized with commits on: 2026-02-18_
 
 ## 1. Vision & Product Scope
 - **Goal**: Build a booking platform where artists discover recording/creation studios, request sessions, and manage collaboration logistics with hosts.
@@ -70,7 +101,9 @@ _Last updated: 2026-01-26 (IBAN-based host payouts implemented, refund date rest
   - Date formatting with date-fns locale support.
 
 ### Mobile (`LYBR-mobile`)
-- Placeholder directory; no implementation yet.
+- React Native + Expo mobile app is actively implemented and shipped in MVP scope.
+- Core delivered flows: authentication, discover, studio details, bookings, notifications, profile, booking/payment flow, reviews/refunds.
+- Recent delivered polish: map UX, tab bar route-aware behavior, and improved auth/session reliability under network instability.
 
 ## 3. Completed Milestones
 - ✅ Local infra bootstrap with Docker (Postgres, Redis, MinIO).
@@ -105,6 +138,10 @@ _Last updated: 2026-01-26 (IBAN-based host payouts implemented, refund date rest
 - ✅ Slot splitting on payment success (original slot carved, leftovers created).
 - ✅ Refund system with tiered artist refunds (90%/75%/50%) and full host refunds (100%).
 - ✅ RefundModal component with policy display and confirmation UI.
+- ✅ Interactive map experience (web + mobile) with marker-based studio exploration.
+- ✅ Avatar and studio image upload flows with Supabase-backed storage validation.
+- ✅ Mobile tab bar visibility control and discover/map navigation polish.
+- ✅ Mobile auth bootstrap resilience (prevents unintended logout on transient offline/network failures).
 
 ## 4. Operational Notes & Known Constraints
 - **Environment**: copy `.env.example` → `.env`; default `DATABASE_URL` targets docker compose Postgres.
@@ -192,7 +229,7 @@ _Infra_
 | P1 | Backend | Host payouts (IBAN-based manual system) | ✅ Done |
 | P1 | QA | Unit tests for booking lifecycle | 🔲 Pending |
 | P1 | QA | E2E tests for auth + studio CRUD | 🔲 Pending |
-| P2 | Frontend | Image upload (MinIO integration) | 🔲 Pending |
+| P2 | Frontend | Image upload (avatar + studio gallery) | ✅ Done |
 | P2 | Backend | File upload endpoint with MinIO | 🔲 Pending |
 | P2 | Infra | CI/CD pipeline setup | 🔲 Pending |
 
@@ -224,9 +261,3 @@ _Infra_
 
 ---
 _Keep this file updated at the end of each major task to maintain a shared project compass._
-
-
-// stop web after payement > mobile 
-finish mobile > chat 
-
-avant la reservation un chat se declance 

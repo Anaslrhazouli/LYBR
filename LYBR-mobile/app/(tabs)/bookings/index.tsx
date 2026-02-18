@@ -569,8 +569,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerTitle: {
-    fontFamily: 'KaushanScript-Regular',
-    fontSize: 32,
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 24,
     color: colors.dark,
   },
   headerSubtitle: {

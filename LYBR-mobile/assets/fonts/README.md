@@ -1,5 +1,12 @@
 # Font Setup Instructions
 
+_Documentation refresh: 2026-02-18_
+
+## Recent Pushes (2026-02-18)
+- `bb348f8` includes typography-related mobile polish work.
+- `07f17ed` focuses on auth/user-state reliability and does not change font setup requirements.
+- Font installation and usage instructions below remain valid.
+
 The LYBR Artist mobile app uses custom fonts:
 
 1. **Satoshi** (body text) - https://www.fontshare.com/fonts/satoshi

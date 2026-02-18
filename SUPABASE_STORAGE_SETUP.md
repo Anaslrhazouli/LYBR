@@ -1,5 +1,12 @@
 # Supabase Storage Setup (LYBR)
 
+_Documentation refresh: 2026-02-18_
+
+## Recent Pushes (2026-02-18)
+- `bb348f8` — mobile Discover/Map UX updates.
+- `07f17ed` — auth state/error handling improvements.
+- Storage setup steps remain valid; no storage-policy changes were introduced by these pushes.
+
 Project ID: `nvbmdvbmibfvfqxscsgm`
 
 ## 1) Buckets + Policies (run once in Supabase SQL Editor)

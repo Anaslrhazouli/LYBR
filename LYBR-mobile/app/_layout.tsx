@@ -34,6 +34,8 @@ export default function RootLayout() {
     'Satoshi-Medium': require('../assets/fonts/Satoshi-Medium.otf'),
     'Satoshi-Bold': require('../assets/fonts/Satoshi-Bold.otf'),
     'KaushanScript-Regular': require('../assets/fonts/KaushanScript-Regular.ttf'),
+    'Poppins-SemiBold': require('@expo-google-fonts/poppins/600SemiBold/Poppins_600SemiBold.ttf'),
+    'Poppins-Bold': require('@expo-google-fonts/poppins/700Bold/Poppins_700Bold.ttf'),
   });
 
   // Handle font loading errors

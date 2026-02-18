@@ -205,6 +205,7 @@ export const QuestionCircle = createIcon(faQuestionCircle);
 export const SignOut = createIcon(faSignOutAlt);
 export const ImageIcon = createIcon(faImage);
 export const MapLocationDot = createIcon(faMapLocationDot);
+export const CommentDots = createIcon(faCommentDots);
 
 // Spinner with animation (Note: animation handled by parent)
 export const Spinner = createIcon(faSpinner);
