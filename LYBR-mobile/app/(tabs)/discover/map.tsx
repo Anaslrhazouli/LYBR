@@ -13,7 +13,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import MapView, { Marker, Region } from 'react-native-maps';
 import { useQuery } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import * as Location from 'expo-location';
 import { apiClient } from '../../../src/services/api/client';
 import { colors } from '../../../src/theme';
@@ -164,12 +164,14 @@ function StudioCard({
 
 export default function MapScreen() {
   const router = useRouter();
+  const { studioId: preSelectedStudioId } = useLocalSearchParams<{ studioId?: string }>();
   const insets = useSafeAreaInsets();
   const mapRef = useRef<MapView>(null);
   const [selectedStudio, setSelectedStudio] = useState<StudioWithLocation | null>(null);
   const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null);
   const cardAnim = useRef(new RNAnimated.Value(0)).current;
   const markerPressedRef = useRef(false);
+  const hasAutoSelected = useRef(false);
 
   // Request user location
   useEffect(() => {
@@ -200,8 +202,9 @@ export default function MapScreen() {
     .map((s) => ({ studio: s, coords: getCoords(s.location) }))
     .filter((x): x is { studio: StudioWithLocation; coords: { latitude: number; longitude: number } } => x.coords !== null);
 
-  // Fit map to markers on first load
+  // Fit map to markers on first load (skip if a studio is pre-selected)
   useEffect(() => {
+    if (preSelectedStudioId) return;
     if (studiosWithCoords.length > 0 && mapRef.current) {
       const coords = studiosWithCoords.map((x) => x.coords);
       // Include user location in the fit if available
@@ -215,7 +218,7 @@ export default function MapScreen() {
         });
       }, 500);
     }
-  }, [studiosWithCoords.length, userLocation]);
+  }, [studiosWithCoords.length, userLocation, preSelectedStudioId]);
 
   const handleMarkerPress = useCallback((studio: StudioWithLocation) => {
     markerPressedRef.current = true;
@@ -244,6 +247,17 @@ export default function MapScreen() {
       );
     }
   }, []);
+
+  // Auto-select studio when navigated from studio detail page
+  useEffect(() => {
+    if (preSelectedStudioId && studiosWithCoords.length > 0 && !hasAutoSelected.current) {
+      const found = studiosWithCoords.find(({ studio }) => studio.id === preSelectedStudioId);
+      if (found) {
+        hasAutoSelected.current = true;
+        setTimeout(() => handleMarkerPress(found.studio), 500);
+      }
+    }
+  }, [preSelectedStudioId, studiosWithCoords.length, handleMarkerPress]);
 
   const handleBook = useCallback(() => {
     if (selectedStudio) {

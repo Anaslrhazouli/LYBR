@@ -197,6 +197,8 @@ export class StudiosService {
             id: true,
             name: true,
             avatarUrl: true,
+            phone: true,
+            email: true,
           },
         },
         equipments: true,

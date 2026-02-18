@@ -337,7 +337,7 @@ export default function ProfileScreen() {
           </Pressable>
 
           {/* Footer */}
-          <View style={{ alignItems: 'center', marginTop: 32, marginBottom: 40 }}>
+          <View style={{ alignItems: 'center', marginTop: 32, marginBottom: 100 }}>
             <LogoMark size={24} color={`${colors.muted}50`} />
             <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 11, color: `${colors.muted}70`, marginTop: 6 }}>LYBR v1.1.0</Text>
           </View>
