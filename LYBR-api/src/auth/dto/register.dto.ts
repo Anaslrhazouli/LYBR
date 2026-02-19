@@ -17,6 +17,11 @@ export class RegisterDto {
   @IsEmail()
   email!: string;
 
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  phone?: string;
+
   @IsString()
   @MinLength(8)
   @MaxLength(72)

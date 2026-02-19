@@ -20,6 +20,7 @@ export type PublicUser = Omit<User, 'passwordHash'>;
 export interface CreateUserPayload {
   name: string;
   email: string;
+  phone?: string;
   passwordHash: string;
   role?: UserRole;
   permissions?: string[];
@@ -35,6 +36,7 @@ export class UsersService {
       data: {
         name: payload.name,
         email: payload.email.toLowerCase(),
+        phone: payload.phone ?? undefined,
         passwordHash: payload.passwordHash,
         role: payload.role ?? UserRole.artist,
         permissions: payload.permissions ?? [],
