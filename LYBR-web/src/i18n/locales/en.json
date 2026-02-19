@@ -41,6 +41,8 @@
     "email": "Email",
     "password": "Password",
     "name": "Name",
+    "phone": "Phone number",
+    "phonePlaceholder": "+33 6 12 34 56 78",
     "signingIn": "Signing in...",
     "signIn": "Sign In",
     "creating": "Creating account...",
