@@ -37,6 +37,7 @@ import {
   faBell,
   faCalendarPlus,
   faCircleXmark,
+  faCalendarMinus,
   faClock,
   faCheck,
   faCheckDouble,
