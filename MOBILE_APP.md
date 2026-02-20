@@ -1,6 +1,12 @@
 # LYBR Artist Mobile App
 
-_Documentation refresh: 2026-02-18_
+_Documentation refresh: 2026-02-20_
+
+## Recent Pushes (2026-02-20)
+- **Complete Host view** — new `(host)` Expo Router group with 5-tab `HostTabBar`. Screens: My Studios (list/detail/create), Add Slots (calendar + modal time picker), Bookings (list + approve/decline + detail), Notifications, Profile/Edit.
+- **Role-based routing post-login**: `login.tsx` now redirects `host` → `/(host)/my-studios`, `artist` → `/(tabs)/discover`. Cold start handled in `app/index.tsx`.
+- **`(host)/_layout.tsx` guard**: redirects non-hosts back to `/(tabs)/discover`, unauthenticated users to login.
+- **Modal time picker**: replaced `position: absolute` dropdown in Add Slots with a proper React Native `Modal` bottom sheet (fixes ScrollView clipping).
 
 ## Recent Pushes (2026-02-18)
 - `bb348f8` — Discover/Map UX enhancement set for mobile (full-screen map behavior, tab bar visibility control, route handoff for studio preselection, spacing/icon polish).
@@ -10,15 +16,15 @@ _Documentation refresh: 2026-02-18_
 
 ## Overview
 
-**LYBR Artist** is a React Native mobile application built with Expo that enables artists to discover recording studios, book sessions, manage their bookings, and handle payments directly from their phones. It mirrors the artist-facing features of the LYBR web platform.
+**LYBR** is a React Native mobile application built with Expo that serves both **artists** and **hosts**. Artists discover recording studios, book sessions, manage bookings and payments. Hosts manage their studios, availability slots, and incoming booking requests — all from their phones.
 
-**Target Users**: Artists (musicians, producers, content creators)  
-**Platform**: iOS 13+ & Android 6.0+ (API level 23)  
-**App Name**: LYBR Artist  
+**Target Users**: Artists (musicians, producers, content creators) + Hosts (studio owners)
+**Platform**: iOS 13+ & Android 6.0+ (API level 23)
+**App Name**: LYBR Artist
 **Bundle ID**: `com.lybr.artist` (iOS & Android)
 
-### 🚀 Current Status (January 2026)
-**Phase 3 Complete - Ready for Testing & Polish**
+### 🚀 Current Status (February 2026)
+**Phase 3 Complete + Host View Shipped**
 
 ✅ **Implemented:**
 - Full authentication flow (login, register, onboarding carousel, secure token storage)
@@ -50,6 +56,13 @@ _Documentation refresh: 2026-02-18_
 - Language selection modal (FR/EN ready)
 - LYBR LogoMark branding across all tab headers
 - Pull-to-refresh, skeleton loading, error states
+- **Host view** — complete separate tab navigation for hosts:
+  - `My Studios`: list with stats, delete, manage; detail with slots/bookings; 4-step create/edit form (info → address → images via Supabase → equipment by category)
+  - `Add Slots`: month calendar, Modal-based 30-min interval time pickers, slot list with delete
+  - `Bookings`: filter tabs (all/pending/confirmed/cancelled), approve/decline inline, detail page with payment breakdown
+  - `Notifications`: identical pattern to artist, adds `payout_processed` type
+  - `Profile`: host stats (studios, earnings, confirmed bookings), same edit flow
+- **Role-based routing**: login dispatches `host` → `/(host)/my-studios`, `artist` → `/(tabs)/discover`
 
 📝 **Pending:**
 - Push notifications setup (Expo Push token registration)
@@ -90,29 +103,50 @@ _Documentation refresh: 2026-02-18_
 LYBR-mobile/
 ├── app/                          # Expo Router screens (file-based routing)
 │   ├── _layout.tsx               # Root layout (providers, fonts, auth gate)
-│   ├── index.tsx                 # Entry redirect → onboarding or tabs
+│   ├── index.tsx                 # Entry redirect → role-based (host/artist) or onboarding
 │   ├── (auth)/                   # Auth screens (unauthenticated)
 │   │   ├── _layout.tsx           # Stack navigator
 │   │   ├── onboarding.tsx        # 3-page carousel onboarding
-│   │   ├── login.tsx             # Login form with validation
+│   │   ├── login.tsx             # Login → role-based redirect (host/artist)
 │   │   └── register.tsx          # Register form (artist role only)
-│   └── (tabs)/                   # Main tab navigation (authenticated)
-│       ├── _layout.tsx           # Tab bar configuration
-│       ├── discover/
-│       │   ├── _layout.tsx       # Stack for discover flow
-│       │   ├── index.tsx         # Studio list with carousel + search + filters
-│       │   └── [studioId].tsx    # Studio detail + BookingModal
+│   ├── (tabs)/                   # Artist tab navigation
+│   │   ├── _layout.tsx           # Tab bar + CustomTabBar
+│   │   ├── discover/
+│   │   │   ├── _layout.tsx       # Stack for discover flow
+│   │   │   ├── index.tsx         # Studio list with carousel + search + filters
+│   │   │   └── [studioId].tsx    # Studio detail + BookingModal
+│   │   ├── bookings/
+│   │   │   ├── _layout.tsx       # Stack for bookings flow
+│   │   │   ├── index.tsx         # Bookings list with featured card + filters
+│   │   │   └── [bookingId].tsx   # Booking detail + Review/Refund modals
+│   │   ├── notifications/
+│   │   │   ├── _layout.tsx
+│   │   │   └── index.tsx         # Notifications list with mark all read
+│   │   └── profile/
+│   │       ├── _layout.tsx
+│   │       ├── index.tsx         # Profile view with stats + settings menu
+│   │       └── edit.tsx          # Edit profile form
+│   └── (host)/                   # Host tab navigation (role-guarded)
+│       ├── _layout.tsx           # Role guard + HostTabBar (5 tabs)
+│       ├── my-studios/
+│       │   ├── _layout.tsx       # Stack: index, create, [studioId]
+│       │   ├── index.tsx         # Studio list with stats, delete, manage
+│       │   ├── create.tsx        # 4-step create/edit form
+│       │   └── [studioId].tsx    # Studio detail + inline slot/booking mgmt
+│       ├── add-slots/
+│       │   ├── _layout.tsx
+│       │   └── index.tsx         # Calendar + Modal time pickers + slot list
 │       ├── bookings/
-│       │   ├── _layout.tsx       # Stack for bookings flow
-│       │   ├── index.tsx         # Bookings list with featured card + filters
-│       │   └── [bookingId].tsx   # Booking detail + Review/Refund modals
+│       │   ├── _layout.tsx       # Stack: index, [bookingId]
+│       │   ├── index.tsx         # Bookings list with filter tabs + approve/decline
+│       │   └── [bookingId].tsx   # Booking detail + payment breakdown + actions
 │       ├── notifications/
 │       │   ├── _layout.tsx
-│       │   └── index.tsx         # Notifications list with mark all read
+│       │   └── index.tsx         # Host notifications (incl. payout_processed)
 │       └── profile/
 │           ├── _layout.tsx
-│           ├── index.tsx         # Profile view with stats + settings menu
-│           └── edit.tsx          # Edit profile form
+│           ├── index.tsx         # Host profile with studio/earnings stats
+│           └── edit.tsx          # Edit profile (name, email, phone, bio, avatar)
 ├── src/
 │   ├── components/               # Shared/reusable components
 │   │   ├── ui/                   # Design system primitives

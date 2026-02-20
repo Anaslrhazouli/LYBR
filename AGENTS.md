@@ -1,6 +1,12 @@
 # AGENTS.md
 
-_Documentation refresh: 2026-02-18_
+_Documentation refresh: 2026-02-20_
+
+## Recent Pushes (2026-02-20)
+- **Host mobile view** — complete `(host)` route group added to the mobile app (My Studios, Add Slots, Bookings, Notifications, Profile with 5-tab `HostTabBar`).
+- **Role-based login redirect** (`login.tsx`) — hosts now land on `/(host)/my-studios`, artists on `/(tabs)/discover`.
+- **Backend: `hostId` filter** added to `GET /studios` (`FilterStudiosDto`) — enables the mobile host view to fetch only the authenticated host's studios without triggering a `400 ForbiddenException`.
+- **Backend: `_count`** (bookings, reviews) now included in the `GET /studios` list response.
 
 ## Recent Pushes (2026-02-18)
 - `bb348f8` — mobile Discover/Map UX and navigation behavior enhancements.
@@ -66,6 +72,7 @@ Build a booking platform where artists discover recording/creation studios, requ
     - ✅ **Slot Splitting** on successful payment (original slot carved, leftover pieces created).
     - ✅ **Refund System** (artist tiered 90%/75%/50%, host full 100%, RefundModal UI). Only available before session date.
     - ✅ **Host Payouts** (IBAN-based manual system, 15% platform fee, 85% host share, €50 minimum, weekly SEPA transfers).
+    - ✅ **Mobile Host View** — complete host experience on mobile: My Studios list/detail/create (4-step form), Add Slots (calendar + time pickers), Bookings (list + detail + approve/decline), Notifications, Profile. Role-based routing post-login (`host` → `/(host)/my-studios`, `artist` → `/(tabs)/discover`).
 - **Immediate Priorities**:
     1. **Testing**: End-to-end testing of full booking + payout flow.
     2. **Polish**: Error handling, loading states, edge cases.
@@ -83,7 +90,7 @@ Build a booking platform where artists discover recording/creation studios, requ
 | POST | `/auth/login` | Login user | Public |
 | GET | `/auth/me` | Get current user | Auth |
 | POST | `/studios` | Create studio | Host |
-| GET | `/studios` | List all studios (with filters) | Public |
+| GET | `/studios` | List all studios (filters: city, price, equipment, search, **hostId**) | Public |
 | GET | `/studios/filters/options` | Get filter options (cities, price range, equipment) | Public |
 | GET | `/studios/:id` | Studio detail (with slots, reviews, equipment) | Public |
 | PUT | `/studios/:id` | Update studio | Host (owner) |

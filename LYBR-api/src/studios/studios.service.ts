@@ -105,6 +105,7 @@ export class StudiosService {
     return this.prisma.studio.findMany({
       where,
       orderBy: { createdAt: 'desc' },
+      ...(filters?.limit ? { take: filters.limit } : {}),
       include: {
         host: {
           select: {

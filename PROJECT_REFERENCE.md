@@ -1,6 +1,21 @@
 # LYBR Project Reference
 
-_Documentation refresh: 2026-02-18_
+_Documentation refresh: 2026-02-20_
+
+## Recent Functional Changes (Feb 18 → Feb 20, 2026)
+
+### Mobile (LYBR-mobile)
+- **Host view — complete implementation** (2026-02-20):
+  - New `(host)` Expo Router group with 5-tab `HostTabBar` (Studios, Créneaux, Réservations, Alertes, Profil).
+  - Screens: `my-studios/index` (list + delete + manage), `my-studios/[studioId]` (detail + slot management + pending bookings), `my-studios/create` (4-step form: info → address → images → equipment), `add-slots/index` (calendar + Modal-based time pickers), `bookings/index` (filter tabs + approve/decline), `bookings/[bookingId]` (full detail + actions), `notifications/index`, `profile/index` + `profile/edit`.
+  - Role-based routing: `login.tsx` now redirects `host` → `/(host)/my-studios`, `artist` → `/(tabs)/discover`.
+  - `(host)/_layout.tsx` guards: unauthenticated → login, non-host → `/(tabs)/discover`.
+  - Tab bar auto-hides on detail screens via `useFocusEffect` + `useUIStore.hideTabBar/showTabBar`.
+  - Time picker redesigned as Modal bottom sheet (fixes ScrollView clipping issue).
+
+### Backend (LYBR-api)
+- **`hostId` filter on `GET /studios`** (2026-02-20): Added `hostId?: string` to `FilterStudiosDto`. Previously sending `hostId` caused a `400 ForbiddenException` due to `forbidNonWhitelisted: true`. Studios `list()` now filters `where.hostId` when provided.
+- **`_count` in studios list response**: `bookings` and `reviews` counts now included in `GET /studios` results.
 
 ## Recent Functional Changes (Jan 31 → Feb 18, 2026)
 
@@ -45,7 +60,7 @@ _Last synchronized with commits on: 2026-02-18_
 - Auth module: JWT-based register/login/me endpoints, bcrypt hashing, role-aware guard layer.
 - Studios module: 
   - Host-only creation with equipment support (nested create).
-  - Public listing with host metadata and future slots count.
+  - Public listing with host metadata and future slots count; supports query filters: `city`, `minPrice`, `maxPrice`, `equipments`, `search`, **`hostId`** (new — returns only that host's studios). Response includes `_count.bookings` and `_count.reviews`.
   - Enriched `/studios/:id` (host + equipment + future slots + latest reviews).
   - Full CRUD: `POST`, `GET`, `PUT /:id`, `DELETE /:id` with ownership guards.
   - Slot CRUD with overlap prevention + booked-slot edit guard.
@@ -103,6 +118,7 @@ _Last synchronized with commits on: 2026-02-18_
 ### Mobile (`LYBR-mobile`)
 - React Native + Expo mobile app is actively implemented and shipped in MVP scope.
 - Core delivered flows: authentication, discover, studio details, bookings, notifications, profile, booking/payment flow, reviews/refunds.
+- **Host view fully implemented** (Feb 2026): complete `(host)` route group with 5-tab navigation, studio CRUD (4-step form with image upload to Supabase), slot management (calendar + modal time picker), bookings management (approve/decline), notifications, and profile edit. Role-based routing dispatches hosts vs artists post-login.
 - Recent delivered polish: map UX, tab bar route-aware behavior, and improved auth/session reliability under network instability.
 
 ## 3. Completed Milestones
@@ -142,6 +158,8 @@ _Last synchronized with commits on: 2026-02-18_
 - ✅ Avatar and studio image upload flows with Supabase-backed storage validation.
 - ✅ Mobile tab bar visibility control and discover/map navigation polish.
 - ✅ Mobile auth bootstrap resilience (prevents unintended logout on transient offline/network failures).
+- ✅ **Mobile Host View**: complete `(host)` route group — My Studios (list/detail/create 4-step), Add Slots (calendar + modal time pickers), Bookings (list + approve/decline + detail), Notifications, Profile/Edit. Role-based post-login routing.
+- ✅ **Backend `hostId` filter**: `GET /studios?hostId=<id>` now supported in `FilterStudiosDto`; `_count` (bookings, reviews) added to list response.
 
 ## 4. Operational Notes & Known Constraints
 - **Environment**: copy `.env.example` → `.env`; default `DATABASE_URL` targets docker compose Postgres.
