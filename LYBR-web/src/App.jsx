@@ -39,8 +39,15 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Landing page — public, full-width with its own navbar/footer */}
-        <Route path="/" element={<HomePage />} />
+        {/* Landing page for guests — redirect logged-in users to their dashboard */}
+        <Route
+          path="/"
+          element={
+            user
+              ? <Navigate to={user.role === 'host' ? '/my-studios' : '/discover'} replace />
+              : <HomePage />
+          }
+        />
 
         {/* All other routes require auth and share the app shell */}
         <Route
