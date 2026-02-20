@@ -175,7 +175,8 @@ export default function HostEditProfileScreen() {
           )}
 
           {/* Form */}
-          <View style={{ gap: 20 }}>
+          <View>
+            {/* First child — no marginTop */}
             <Controller
               control={control}
               name="name"
@@ -183,47 +184,53 @@ export default function HostEditProfileScreen() {
                 <Input label="Nom" placeholder="Entrez votre nom" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.name?.message} autoCapitalize="words" />
               )}
             />
-            <Controller
-              control={control}
-              name="email"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <Input label="Email" placeholder="votre@email.com" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.email?.message} keyboardType="email-address" autoCapitalize="none" />
-              )}
-            />
-            <Controller
-              control={control}
-              name="phone"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <Input label="Téléphone" placeholder="+33 6 12 34 56 78" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.phone?.message} keyboardType="phone-pad" hint="Optionnel - format français" />
-              )}
-            />
-            <Controller
-              control={control}
-              name="bio"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <View>
-                  <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.dark, marginBottom: 8 }}>Bio</Text>
-                  <View style={{ backgroundColor: colors.surface, borderRadius: 12, borderWidth: 1, borderColor: errors.bio ? colors.error : colors.border, paddingHorizontal: 16, paddingVertical: 12, minHeight: 100 }}>
-                    <Input
-                      placeholder="Décrivez votre studio et votre expérience..."
-                      value={value}
-                      onChangeText={onChange}
-                      onBlur={onBlur}
-                      multiline
-                      numberOfLines={4}
-                      textAlignVertical="top"
-                      style={{ backgroundColor: 'transparent', borderWidth: 0, paddingHorizontal: 0, paddingVertical: 0, minHeight: 80 }}
-                    />
+            <View style={{ marginTop: 20 }}>
+              <Controller
+                control={control}
+                name="email"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <Input label="Email" placeholder="votre@email.com" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.email?.message} keyboardType="email-address" autoCapitalize="none" />
+                )}
+              />
+            </View>
+            <View style={{ marginTop: 20 }}>
+              <Controller
+                control={control}
+                name="phone"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <Input label="Téléphone" placeholder="+33 6 12 34 56 78" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.phone?.message} keyboardType="phone-pad" hint="Optionnel - format français" />
+                )}
+              />
+            </View>
+            <View style={{ marginTop: 20 }}>
+              <Controller
+                control={control}
+                name="bio"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <View>
+                    <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.dark, marginBottom: 8 }}>Bio</Text>
+                    <View style={{ backgroundColor: colors.surface, borderRadius: 12, borderWidth: 1, borderColor: errors.bio ? colors.error : colors.border, paddingHorizontal: 16, paddingVertical: 12, minHeight: 100 }}>
+                      <Input
+                        placeholder="Décrivez votre studio et votre expérience..."
+                        value={value}
+                        onChangeText={onChange}
+                        onBlur={onBlur}
+                        multiline
+                        numberOfLines={4}
+                        textAlignVertical="top"
+                        style={{ backgroundColor: 'transparent', borderWidth: 0, paddingHorizontal: 0, paddingVertical: 0, minHeight: 80 }}
+                      />
+                    </View>
+                    {errors.bio && (
+                      <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.error, marginTop: 4 }}>{errors.bio.message}</Text>
+                    )}
+                    <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.muted, marginTop: 4, textAlign: 'right' }}>
+                      {value?.length ?? 0}/500
+                    </Text>
                   </View>
-                  {errors.bio && (
-                    <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.error, marginTop: 4 }}>{errors.bio.message}</Text>
-                  )}
-                  <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.muted, marginTop: 4, textAlign: 'right' }}>
-                    {value?.length ?? 0}/500
-                  </Text>
-                </View>
-              )}
-            />
+                )}
+              />
+            </View>
           </View>
 
           <Button

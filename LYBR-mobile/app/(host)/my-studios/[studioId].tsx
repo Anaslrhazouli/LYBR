@@ -3,14 +3,12 @@ import {
   View,
   Text,
   ScrollView,
-  Pressable,
+  TouchableOpacity,
   Image,
   StyleSheet,
   Alert as RNAlert,
   Dimensions,
   Modal,
-  TextInput,
-  KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
 } from 'react-native';
@@ -34,10 +32,61 @@ import {
   Xmark,
   Plus,
   Building,
+  ChevronLeft,
+  ChevronRight,
+  ChevronDown,
 } from '../../../src/components/icons';
 import type { Studio, Slot, Booking } from '../../../src/types';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
+
+const DAYS_FR = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+const MONTHS_FR = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+
+function getDaysInMonth(year: number, month: number): number {
+  return new Date(year, month + 1, 0).getDate();
+}
+function getFirstDayOfMonth(year: number, month: number): number {
+  return new Date(year, month, 1).getDay();
+}
+function padDate(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+const TIME_OPTIONS = Array.from({ length: 48 }, (_, i) => {
+  const h = Math.floor(i / 2);
+  const m = i % 2 === 0 ? '00' : '30';
+  return `${String(h).padStart(2, '0')}:${m}`;
+});
+
+function TimePicker({ title, selected, onSelect, onClose }: { title: string; selected: string; onSelect: (t: string) => void; onClose: () => void }) {
+  return (
+    <Modal visible transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+      <TouchableOpacity style={styles.tpOverlay} onPress={onClose}>
+        <View style={styles.tpSheet} onStartShouldSetResponder={() => true}>
+          <View style={styles.tpHandle} />
+          <View style={styles.tpHeader}>
+            <Text style={styles.tpTitle}>{title}</Text>
+            <TouchableOpacity onPress={onClose} style={styles.tpCloseBtn}>
+              <Text style={styles.tpCloseBtnText}>Fermer</Text>
+            </TouchableOpacity>
+          </View>
+          <ScrollView showsVerticalScrollIndicator={false}>
+            {TIME_OPTIONS.map((t) => (
+              <TouchableOpacity
+                key={t}
+                onPress={() => { onSelect(t); onClose(); }}
+                style={[styles.tpItem, selected === t && styles.tpItemActive]}
+              >
+                <Text style={[styles.tpItemText, selected === t && styles.tpItemTextActive]}>{t}</Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      </TouchableOpacity>
+    </Modal>
+  );
+}
 
 interface StudioDetail extends Studio {
   slots?: Slot[];
@@ -76,11 +125,18 @@ export default function StudioDetailScreen() {
   const hideTabBar = useUIStore((s) => s.hideTabBar);
   const showTabBar = useUIStore((s) => s.showTabBar);
 
+  const _today = new Date();
+  const _todayStr = `${_today.getFullYear()}-${padDate(_today.getMonth() + 1)}-${padDate(_today.getDate())}`;
+
   const [currentImage, setCurrentImage] = useState(0);
   const [showAddSlotModal, setShowAddSlotModal] = useState(false);
-  const [slotDate, setSlotDate] = useState('');
+  const [slotDate, setSlotDate] = useState(_todayStr);
   const [slotStart, setSlotStart] = useState('09:00');
   const [slotEnd, setSlotEnd] = useState('11:00');
+  const [calYear, setCalYear] = useState(_today.getFullYear());
+  const [calMonth, setCalMonth] = useState(_today.getMonth());
+  const [showStartPicker, setShowStartPicker] = useState(false);
+  const [showEndPicker, setShowEndPicker] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -130,7 +186,6 @@ export default function StudioDetailScreen() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['studio-detail', studioId] });
       setShowAddSlotModal(false);
-      setSlotDate('');
       setSlotStart('09:00');
       setSlotEnd('11:00');
     },
@@ -154,11 +209,11 @@ export default function StudioDetailScreen() {
 
   const handleAddSlot = () => {
     if (!slotDate) {
-      RNAlert.alert('Erreur', 'Veuillez entrer une date (YYYY-MM-DD)');
+      RNAlert.alert('Erreur', 'Veuillez sélectionner une date');
       return;
     }
-    const start = `${slotDate}T${slotStart}:00`;
-    const end = `${slotDate}T${slotEnd}:00`;
+    const start = new Date(`${slotDate}T${slotStart}:00`).toISOString();
+    const end = new Date(`${slotDate}T${slotEnd}:00`).toISOString();
     addSlotMutation.mutate({ start, end });
   };
 
@@ -177,18 +232,18 @@ export default function StudioDetailScreen() {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.navBar}>
-          <Pressable onPress={() => router.back()} style={styles.backBtn}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
             <ArrowLeft size={22} color={colors.dark} />
-          </Pressable>
+          </TouchableOpacity>
           <Skeleton width={140} height={18} borderRadius={4} />
           <View style={{ width: 40 }} />
         </View>
         <ScrollView showsVerticalScrollIndicator={false}>
           <Skeleton width="100%" height={240} borderRadius={0} />
-          <View style={{ padding: 20, gap: 12 }}>
+          <View style={{ padding: 20 }}>
             <Skeleton width="70%" height={22} borderRadius={4} />
-            <Skeleton width="50%" height={14} borderRadius={4} />
-            <Skeleton width="100%" height={60} borderRadius={8} />
+            <Skeleton width="50%" height={14} borderRadius={4} style={{ marginTop: 12 }} />
+            <Skeleton width="100%" height={60} borderRadius={8} style={{ marginTop: 12 }} />
           </View>
         </ScrollView>
       </SafeAreaView>
@@ -199,16 +254,16 @@ export default function StudioDetailScreen() {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.navBar}>
-          <Pressable onPress={() => router.back()} style={styles.backBtn}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
             <ArrowLeft size={22} color={colors.dark} />
-          </Pressable>
+          </TouchableOpacity>
         </View>
         <View style={styles.errorContainer}>
           <Text style={{ fontSize: 48, marginBottom: 16 }}>😕</Text>
           <Text style={styles.errorTitle}>Studio introuvable</Text>
-          <Pressable onPress={() => router.back()} style={styles.errorBtn}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.errorBtn}>
             <Text style={styles.errorBtnText}>Retour</Text>
-          </Pressable>
+          </TouchableOpacity>
         </View>
       </SafeAreaView>
     );
@@ -220,20 +275,35 @@ export default function StudioDetailScreen() {
   const pendingBookings = bookings?.filter(b => b.status === 'pending') ?? [];
   const confirmedBookings = bookings?.filter(b => b.status === 'confirmed') ?? [];
 
+  // Calendar helpers for the add-slot modal
+  const daysInMonth = getDaysInMonth(calYear, calMonth);
+  const firstDay = getFirstDayOfMonth(calYear, calMonth);
+  const calCells: (number | null)[] = [];
+  for (let i = 0; i < firstDay; i++) calCells.push(null);
+  for (let d = 1; d <= daysInMonth; d++) calCells.push(d);
+  const prevCalMonth = () => {
+    if (calMonth === 0) { setCalYear(calYear - 1); setCalMonth(11); }
+    else setCalMonth(calMonth - 1);
+  };
+  const nextCalMonth = () => {
+    if (calMonth === 11) { setCalYear(calYear + 1); setCalMonth(0); }
+    else setCalMonth(calMonth + 1);
+  };
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       {/* Nav */}
       <View style={styles.navBar}>
-        <Pressable onPress={() => router.back()} style={styles.backBtn}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
           <ArrowLeft size={22} color={colors.dark} />
-        </Pressable>
+        </TouchableOpacity>
         <Text style={styles.navTitle} numberOfLines={1}>{studio.name}</Text>
-        <Pressable
+        <TouchableOpacity
           onPress={() => router.push(`/(host)/my-studios/create?studioId=${studioId}`)}
           style={styles.editBtn}
         >
           <Pen size={16} color={colors.dark} />
-        </Pressable>
+        </TouchableOpacity>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
@@ -256,7 +326,7 @@ export default function StudioDetailScreen() {
             {images.length > 1 && (
               <View style={styles.imageDots}>
                 {images.map((_, i) => (
-                  <View key={i} style={[styles.dot, i === currentImage && styles.dotActive]} />
+                  <View key={i} style={[styles.dot, i === currentImage && styles.dotActive, i > 0 && { marginLeft: 6 }]} />
                 ))}
               </View>
             )}
@@ -304,20 +374,22 @@ export default function StudioDetailScreen() {
 
           {/* Quick Actions */}
           <View style={styles.quickActions}>
-            <Pressable
+            <TouchableOpacity
               onPress={() => setShowAddSlotModal(true)}
-              style={({ pressed }) => [styles.quickAction, pressed && { opacity: 0.8 }]}
+              activeOpacity={0.8}
+              style={styles.quickAction}
             >
               <CalendarPlus size={18} color={colors.primary} />
               <Text style={styles.quickActionText}>Ajouter un créneau</Text>
-            </Pressable>
-            <Pressable
+            </TouchableOpacity>
+            <TouchableOpacity
               onPress={() => router.push('/(host)/bookings')}
-              style={({ pressed }) => [styles.quickAction, pressed && { opacity: 0.8 }]}
+              activeOpacity={0.8}
+              style={[styles.quickAction, { marginLeft: 10 }]}
             >
               <Clock size={18} color={colors.dark} />
               <Text style={[styles.quickActionText, { color: colors.dark }]}>Voir réservations</Text>
-            </Pressable>
+            </TouchableOpacity>
           </View>
 
           {/* Pending Bookings */}
@@ -326,7 +398,7 @@ export default function StudioDetailScreen() {
               <View style={styles.sectionHeader}>
                 <View style={styles.sectionTitleRow}>
                   <View style={styles.pendingDot} />
-                  <Text style={styles.sectionTitle}>En attente ({pendingBookings.length})</Text>
+                  <Text style={[styles.sectionTitle, { marginLeft: 6 }]}>En attente ({pendingBookings.length})</Text>
                 </View>
               </View>
               {pendingBookings.map((booking) => (
@@ -341,21 +413,23 @@ export default function StudioDetailScreen() {
                     )}
                   </View>
                   <View style={styles.bookingActions}>
-                    <Pressable
+                    <TouchableOpacity
                       onPress={() => updateBookingStatusMutation.mutate({ bookingId: booking.id, status: 'confirmed' })}
-                      style={({ pressed }) => [styles.approveBtn, pressed && { opacity: 0.8 }]}
+                      activeOpacity={0.8}
+                      style={styles.approveBtn}
                       disabled={updateBookingStatusMutation.isPending}
                     >
                       <CheckCircle size={14} color="#fff" />
                       <Text style={styles.approveBtnText}>Approuver</Text>
-                    </Pressable>
-                    <Pressable
+                    </TouchableOpacity>
+                    <TouchableOpacity
                       onPress={() => updateBookingStatusMutation.mutate({ bookingId: booking.id, status: 'cancelled' })}
-                      style={({ pressed }) => [styles.declineBtn, pressed && { opacity: 0.8 }]}
+                      activeOpacity={0.8}
+                      style={[styles.declineBtn, { marginLeft: 8 }]}
                       disabled={updateBookingStatusMutation.isPending}
                     >
                       <Xmark size={14} color={colors.error} />
-                    </Pressable>
+                    </TouchableOpacity>
                   </View>
                 </View>
               ))}
@@ -367,10 +441,11 @@ export default function StudioDetailScreen() {
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>Réservations confirmées ({confirmedBookings.length})</Text>
               {confirmedBookings.slice(0, 3).map((booking) => (
-                <Pressable
+                <TouchableOpacity
                   key={booking.id}
                   onPress={() => router.push(`/(host)/bookings/${booking.id}`)}
-                  style={({ pressed }) => [styles.bookingCard, pressed && { opacity: 0.8 }]}
+                  activeOpacity={0.8}
+                  style={styles.bookingCard}
                 >
                   <View style={styles.bookingInfo}>
                     <Text style={styles.bookingArtist}>{booking.artist?.name ?? 'Artiste'}</Text>
@@ -381,7 +456,7 @@ export default function StudioDetailScreen() {
                   <View style={[styles.statusBadge, { backgroundColor: colors.success + '15' }]}>
                     <Text style={[styles.statusBadgeText, { color: colors.success }]}>Confirmée</Text>
                   </View>
-                </Pressable>
+                </TouchableOpacity>
               ))}
             </View>
           )}
@@ -390,10 +465,10 @@ export default function StudioDetailScreen() {
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Créneaux disponibles ({slots.length})</Text>
-              <Pressable onPress={() => setShowAddSlotModal(true)} style={styles.addSlotBtn}>
+              <TouchableOpacity onPress={() => setShowAddSlotModal(true)} style={styles.addSlotBtn}>
                 <Plus size={14} color={colors.primary} />
                 <Text style={styles.addSlotBtnText}>Ajouter</Text>
-              </Pressable>
+              </TouchableOpacity>
             </View>
             {slots.length === 0 ? (
               <View style={styles.emptySlots}>
@@ -413,9 +488,9 @@ export default function StudioDetailScreen() {
                       </Text>
                     </View>
                     {!slot.isBooked && (
-                      <Pressable onPress={() => handleDeleteSlot(slot)} style={styles.slotDeleteBtn}>
+                      <TouchableOpacity onPress={() => handleDeleteSlot(slot)} style={[styles.slotDeleteBtn, { marginLeft: 8 }]}>
                         <Trash size={13} color={colors.error} />
-                      </Pressable>
+                      </TouchableOpacity>
                     )}
                   </View>
                 </View>
@@ -442,67 +517,126 @@ export default function StudioDetailScreen() {
 
       {/* Add Slot Modal */}
       <Modal visible={showAddSlotModal} animationType="slide" transparent onRequestClose={() => setShowAddSlotModal(false)}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
           <View style={styles.modalOverlay}>
             <View style={styles.modalSheet}>
               <View style={styles.modalDragger} />
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>Ajouter un créneau</Text>
-                <Pressable onPress={() => setShowAddSlotModal(false)} style={styles.modalCloseBtn}>
+                <TouchableOpacity onPress={() => setShowAddSlotModal(false)} style={styles.modalCloseBtn}>
                   <Xmark size={20} color={colors.muted} />
-                </Pressable>
+                </TouchableOpacity>
               </View>
+              <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
 
-              <View style={{ gap: 16 }}>
+              <View>
+                {/* Mini calendar */}
                 <View>
-                  <Text style={styles.fieldLabel}>Date (YYYY-MM-DD)</Text>
-                  <TextInput
-                    value={slotDate}
-                    onChangeText={setSlotDate}
-                    placeholder="Ex: 2026-03-15"
-                    placeholderTextColor={colors.muted}
-                    style={styles.fieldInput}
-                    keyboardType="numeric"
-                  />
+                  <Text style={styles.fieldLabel}>Date</Text>
+                  <View style={styles.miniCalHeader}>
+                    <TouchableOpacity onPress={prevCalMonth} style={styles.miniCalNavBtn}>
+                      <ChevronLeft size={16} color={colors.dark} />
+                    </TouchableOpacity>
+                    <Text style={styles.miniCalMonthYear}>{MONTHS_FR[calMonth]} {calYear}</Text>
+                    <TouchableOpacity onPress={nextCalMonth} style={styles.miniCalNavBtn}>
+                      <ChevronRight size={16} color={colors.dark} />
+                    </TouchableOpacity>
+                  </View>
+                  <View style={styles.miniCalDayNames}>
+                    {DAYS_FR.map((d) => (
+                      <Text key={d} style={styles.miniCalDayName}>{d}</Text>
+                    ))}
+                  </View>
+                  <View style={styles.miniCalGrid}>
+                    {calCells.map((day, i) => {
+                      if (!day) return <View key={`empty-${i}`} style={styles.miniCalCell} />;
+                      const dateStr = `${calYear}-${padDate(calMonth + 1)}-${padDate(day)}`;
+                      const isSelected = dateStr === slotDate;
+                      const isPast = new Date(dateStr) < new Date(_todayStr);
+                      const isToday = dateStr === _todayStr;
+                      return (
+                        <TouchableOpacity
+                          key={dateStr}
+                          onPress={() => !isPast && setSlotDate(dateStr)}
+                          style={[
+                            styles.miniCalCell,
+                            isToday && styles.miniCalCellToday,
+                            isSelected && styles.miniCalCellSelected,
+                            isPast && styles.miniCalCellPast,
+                          ]}
+                        >
+                          <Text style={[
+                            styles.miniCalCellText,
+                            isToday && styles.miniCalCellTextToday,
+                            isSelected && styles.miniCalCellTextSelected,
+                            isPast && styles.miniCalCellTextPast,
+                          ]}>
+                            {day}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                  {slotDate ? (
+                    <Text style={styles.selectedDateLabel}>
+                      {new Date(slotDate + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
+                    </Text>
+                  ) : null}
                 </View>
-                <View style={{ flexDirection: 'row', gap: 12 }}>
+                <View style={{ flexDirection: 'row', marginTop: 16 }}>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.fieldLabel}>Heure début</Text>
-                    <TextInput
-                      value={slotStart}
-                      onChangeText={setSlotStart}
-                      placeholder="09:00"
-                      placeholderTextColor={colors.muted}
-                      style={styles.fieldInput}
-                    />
+                    <TouchableOpacity
+                      onPress={() => { setShowStartPicker(true); setShowEndPicker(false); }}
+                      style={styles.timeSelector}
+                    >
+                      <Text style={styles.timeSelectorText}>{slotStart}</Text>
+                      <ChevronDown size={14} color={colors.muted} />
+                    </TouchableOpacity>
                   </View>
-                  <View style={{ flex: 1 }}>
+                  <View style={{ flex: 1, marginLeft: 12 }}>
                     <Text style={styles.fieldLabel}>Heure fin</Text>
-                    <TextInput
-                      value={slotEnd}
-                      onChangeText={setSlotEnd}
-                      placeholder="11:00"
-                      placeholderTextColor={colors.muted}
-                      style={styles.fieldInput}
-                    />
+                    <TouchableOpacity
+                      onPress={() => { setShowEndPicker(true); setShowStartPicker(false); }}
+                      style={styles.timeSelector}
+                    >
+                      <Text style={styles.timeSelectorText}>{slotEnd}</Text>
+                      <ChevronDown size={14} color={colors.muted} />
+                    </TouchableOpacity>
                   </View>
                 </View>
+                {showStartPicker && (
+                  <TimePicker
+                    title="Heure de début"
+                    selected={slotStart}
+                    onSelect={setSlotStart}
+                    onClose={() => setShowStartPicker(false)}
+                  />
+                )}
+                {showEndPicker && (
+                  <TimePicker
+                    title="Heure de fin"
+                    selected={slotEnd}
+                    onSelect={setSlotEnd}
+                    onClose={() => setShowEndPicker(false)}
+                  />
+                )}
 
-                <Pressable
+                <TouchableOpacity
                   onPress={handleAddSlot}
                   disabled={addSlotMutation.isPending}
-                  style={({ pressed }) => [styles.confirmBtn, pressed && { opacity: 0.85 }]}
+                  activeOpacity={0.85}
+                  style={[styles.confirmBtn, { marginTop: 16 }]}
                 >
                   {addSlotMutation.isPending ? (
                     <ActivityIndicator color="#fff" size="small" />
                   ) : (
                     <Text style={styles.confirmBtnText}>Ajouter le créneau</Text>
                   )}
-                </Pressable>
+                </TouchableOpacity>
               </View>
+              </ScrollView>
             </View>
           </View>
-        </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>
   );
@@ -551,7 +685,6 @@ const styles = StyleSheet.create({
     right: 0,
     flexDirection: 'row',
     justifyContent: 'center',
-    gap: 6,
   },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.5)' },
   dotActive: { backgroundColor: '#fff', width: 18 },
@@ -560,28 +693,27 @@ const styles = StyleSheet.create({
   priceTag: { backgroundColor: `${colors.primary}15`, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10 },
   priceText: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.primary },
   priceUnit: { fontFamily: 'Satoshi-Regular', fontSize: 13 },
-  locationRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 },
-  locationText: { fontFamily: 'Satoshi-Regular', fontSize: 14, color: colors.muted },
-  ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 12 },
-  ratingText: { fontFamily: 'Satoshi-Bold', fontSize: 14, color: colors.dark },
-  ratingCount: { fontFamily: 'Satoshi-Regular', fontSize: 13, color: colors.muted },
+  locationRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 6 },
+  locationText: { fontFamily: 'Satoshi-Regular', fontSize: 14, color: colors.muted, marginLeft: 6 },
+  ratingRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
+  ratingText: { fontFamily: 'Satoshi-Bold', fontSize: 14, color: colors.dark, marginLeft: 4 },
+  ratingCount: { fontFamily: 'Satoshi-Regular', fontSize: 13, color: colors.muted, marginLeft: 4 },
   description: { fontFamily: 'Satoshi-Regular', fontSize: 14, color: colors.muted, lineHeight: 21, marginBottom: 16 },
-  quickActions: { flexDirection: 'row', gap: 10, marginBottom: 20 },
+  quickActions: { flexDirection: 'row', marginBottom: 20 },
   quickAction: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
     paddingVertical: 12,
     borderRadius: 12,
     borderWidth: 1.5,
     borderColor: colors.primary,
   },
-  quickActionText: { fontFamily: 'Satoshi-Bold', fontSize: 13, color: colors.primary },
+  quickActionText: { fontFamily: 'Satoshi-Bold', fontSize: 13, color: colors.primary, marginLeft: 6 },
   section: { marginBottom: 24 },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  sectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  sectionTitleRow: { flexDirection: 'row', alignItems: 'center' },
   sectionTitle: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.dark, marginBottom: 12 },
   pendingDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.warning },
   bookingCard: {
@@ -598,17 +730,16 @@ const styles = StyleSheet.create({
   bookingArtist: { fontFamily: 'Satoshi-Bold', fontSize: 14, color: colors.dark },
   bookingTime: { fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.muted, marginTop: 2 },
   bookingAmount: { fontFamily: 'Satoshi-Bold', fontSize: 13, color: colors.primary, marginTop: 2 },
-  bookingActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  bookingActions: { flexDirection: 'row', alignItems: 'center' },
   approveBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: colors.success,
+    backgroundColor: '#22C55E',
     paddingHorizontal: 10,
     paddingVertical: 7,
     borderRadius: 8,
   },
-  approveBtnText: { fontFamily: 'Satoshi-Bold', fontSize: 12, color: '#fff' },
+  approveBtnText: { fontFamily: 'Satoshi-Bold', fontSize: 12, color: '#fff', marginLeft: 4 },
   declineBtn: {
     width: 32,
     height: 32,
@@ -619,8 +750,8 @@ const styles = StyleSheet.create({
   },
   statusBadge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 },
   statusBadgeText: { fontFamily: 'Satoshi-Bold', fontSize: 11 },
-  addSlotBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  addSlotBtnText: { fontFamily: 'Satoshi-Medium', fontSize: 13, color: colors.primary },
+  addSlotBtn: { flexDirection: 'row', alignItems: 'center' },
+  addSlotBtnText: { fontFamily: 'Satoshi-Medium', fontSize: 13, color: colors.primary, marginLeft: 4 },
   slotRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -634,7 +765,7 @@ const styles = StyleSheet.create({
   slotInfo: { flex: 1 },
   slotDate: { fontFamily: 'Satoshi-Bold', fontSize: 13, color: colors.dark },
   slotTime: { fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.muted, marginTop: 1 },
-  slotRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  slotRight: { flexDirection: 'row', alignItems: 'center' },
   slotStatus: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
   slotStatusText: { fontFamily: 'Satoshi-Bold', fontSize: 10, textTransform: 'uppercase' },
   slotDeleteBtn: {
@@ -644,21 +775,22 @@ const styles = StyleSheet.create({
   },
   emptySlots: { padding: 16, alignItems: 'center' },
   emptySlotsText: { fontFamily: 'Satoshi-Regular', fontSize: 14, color: colors.muted },
-  equipmentGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  equipmentGrid: { flexDirection: 'row', flexWrap: 'wrap' },
   equipmentItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
     backgroundColor: colors.light,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,
+    marginRight: 8,
+    marginBottom: 8,
   },
   equipmentName: { fontFamily: 'Satoshi-Medium', fontSize: 13, color: colors.dark },
-  equipmentQty: { fontFamily: 'Satoshi-Regular', fontSize: 11, color: colors.muted },
+  equipmentQty: { fontFamily: 'Satoshi-Regular', fontSize: 11, color: colors.muted, marginLeft: 4 },
   errorContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 40 },
   errorTitle: { fontFamily: 'Satoshi-Bold', fontSize: 20, color: colors.dark, textAlign: 'center' },
-  errorBtn: { marginTop: 20, backgroundColor: colors.primary, paddingHorizontal: 28, paddingVertical: 12, borderRadius: 12 },
+  errorBtn: { marginTop: 20, backgroundColor: '#FB350E', paddingHorizontal: 28, paddingVertical: 12, borderRadius: 12 },
   errorBtnText: { fontFamily: 'Satoshi-Bold', fontSize: 15, color: '#fff' },
   // Modal
   modalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)' },
@@ -668,6 +800,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 24,
     padding: 24,
     paddingBottom: Platform.OS === 'ios' ? 40 : 24,
+    maxHeight: '90%',
   },
   modalDragger: { width: 40, height: 4, backgroundColor: colors.border, borderRadius: 2, alignSelf: 'center', marginBottom: 20 },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
@@ -686,11 +819,87 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   confirmBtn: {
-    backgroundColor: colors.primary,
+    backgroundColor: '#FB350E',
     paddingVertical: 16,
     borderRadius: 14,
     alignItems: 'center',
     marginTop: 4,
   },
   confirmBtnText: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: '#fff' },
+  // Mini calendar inside modal
+  miniCalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
+  miniCalNavBtn: { padding: 6, borderRadius: 8, backgroundColor: colors.light },
+  miniCalMonthYear: { fontFamily: 'Satoshi-Bold', fontSize: 14, color: colors.dark },
+  miniCalDayNames: { flexDirection: 'row', marginBottom: 2 },
+  miniCalDayName: {
+    flex: 1,
+    textAlign: 'center',
+    fontFamily: 'Satoshi-Medium',
+    fontSize: 10,
+    color: colors.muted,
+    paddingVertical: 3,
+  },
+  miniCalGrid: { flexDirection: 'row', flexWrap: 'wrap' },
+  miniCalCell: {
+    width: `${100 / 7}%` as any,
+    aspectRatio: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 100,
+    marginBottom: 2,
+  },
+  miniCalCellToday: { backgroundColor: '#29235C' },
+  miniCalCellSelected: { backgroundColor: '#FB350E' },
+  miniCalCellPast: { opacity: 0.3 },
+  miniCalCellText: { fontFamily: 'Satoshi-Medium', fontSize: 13, color: colors.dark },
+  miniCalCellTextToday: { color: '#fff', fontFamily: 'Satoshi-Bold' },
+  miniCalCellTextSelected: { color: '#fff', fontFamily: 'Satoshi-Bold' },
+  miniCalCellTextPast: { color: colors.muted },
+  selectedDateLabel: {
+    fontFamily: 'Satoshi-Medium',
+    fontSize: 13,
+    color: '#FB350E',
+    textAlign: 'center',
+    marginTop: 8,
+    textTransform: 'capitalize',
+  },
+  // Time selector (dropdown trigger)
+  timeSelector: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: colors.light,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  timeSelectorText: { fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.dark },
+  // Time picker modal
+  tpOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
+  tpSheet: {
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    maxHeight: '60%',
+    paddingBottom: 32,
+  },
+  tpHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border, alignSelf: 'center', marginTop: 12, marginBottom: 4 },
+  tpHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  tpTitle: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.dark },
+  tpCloseBtn: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 8, backgroundColor: `${colors.primary}12` },
+  tpCloseBtnText: { fontFamily: 'Satoshi-Medium', fontSize: 13, color: colors.primary },
+  tpItem: { paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: `${colors.border}60` },
+  tpItemActive: { backgroundColor: `${colors.primary}08` },
+  tpItemText: { fontFamily: 'Satoshi-Regular', fontSize: 16, color: colors.dark },
+  tpItemTextActive: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.primary },
 });

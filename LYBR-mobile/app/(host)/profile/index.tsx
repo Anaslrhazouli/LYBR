@@ -185,7 +185,8 @@ export default function HostProfileScreen() {
         </LinearGradient>
 
         {/* Stats Cards */}
-        <View style={{ flexDirection: 'row', paddingHorizontal: 20, marginTop: -45, gap: 10 }}>
+        {/* gap: 10 replaced with marginLeft: 10 on 2nd and 3rd children */}
+        <View style={{ flexDirection: 'row', paddingHorizontal: 20, marginTop: -45 }}>
           <View style={styles.statCard}>
             <View style={[styles.statIcon, { backgroundColor: `${colors.primary}12` }]}>
               <Building size={16} color={colors.primary} />
@@ -194,7 +195,7 @@ export default function HostProfileScreen() {
             <Text style={styles.statLabel}>Studios</Text>
           </View>
 
-          <View style={styles.statCard}>
+          <View style={[styles.statCard, { marginLeft: 10 }]}>
             <View style={[styles.statIcon, { backgroundColor: `${colors.success}12` }]}>
               <TrendUp size={16} color={colors.success} />
             </View>
@@ -206,7 +207,7 @@ export default function HostProfileScreen() {
             <Text style={styles.statLabel}>Gains</Text>
           </View>
 
-          <View style={styles.statCard}>
+          <View style={[styles.statCard, { marginLeft: 10 }]}>
             <View style={[styles.statIcon, { backgroundColor: `${colors.info}12` }]}>
               <Star size={16} color={colors.info} />
             </View>
@@ -305,9 +306,10 @@ export default function HostProfileScreen() {
                   <Xmark size={22} color={colors.muted} />
                 </Pressable>
               </View>
-              <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 16, paddingBottom: 12 }}>
+              {/* gap: 16 replaced with marginTop: 16 on 2nd and subsequent children (index > 0) */}
+              <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 12 }}>
                 {['Mot de passe actuel', 'Nouveau mot de passe', 'Confirmer le mot de passe'].map((label, i) => (
-                  <View key={i}>
+                  <View key={i} style={i > 0 ? { marginTop: 16 } : undefined}>
                     <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.dark, marginBottom: 8 }}>{label}</Text>
                     <TextInput
                       value={i === 0 ? currentPassword : i === 1 ? newPassword : confirmPassword}
@@ -326,7 +328,7 @@ export default function HostProfileScreen() {
                   loading={changePasswordMutation.isPending}
                   disabled={changePasswordMutation.isPending}
                   onPress={handleChangePassword}
-                  style={{ marginTop: 8, marginBottom: 20, borderRadius: 14 }}
+                  style={{ marginTop: 24, marginBottom: 20, borderRadius: 14 }}
                 >
                   Modifier
                 </Button>

@@ -82,7 +82,7 @@ function InfoRow({ icon, label, value }: { icon: React.ReactNode; label: string;
   return (
     <View style={styles.infoRow}>
       <View style={styles.infoIconWrap}>{icon}</View>
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 1, marginLeft: 14 }}>
         <Text style={styles.infoLabel}>{label}</Text>
         <Text style={styles.infoValue}>{value}</Text>
       </View>
@@ -156,11 +156,11 @@ export default function HostBookingDetailScreen() {
           <Skeleton width={130} height={17} borderRadius={4} />
           <View style={{ width: 36 }} />
         </View>
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, gap: 16 }}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20 }}>
           <Skeleton width="100%" height={180} borderRadius={20} />
-          <Skeleton width="100%" height={100} borderRadius={16} />
-          <Skeleton width="100%" height={120} borderRadius={16} />
-          <Skeleton width="100%" height={140} borderRadius={16} />
+          <Skeleton width="100%" height={100} borderRadius={16} style={{ marginTop: 16 }} />
+          <Skeleton width="100%" height={120} borderRadius={16} style={{ marginTop: 16 }} />
+          <Skeleton width="100%" height={140} borderRadius={16} style={{ marginTop: 16 }} />
         </ScrollView>
       </SafeAreaView>
     );
@@ -221,7 +221,7 @@ export default function HostBookingDetailScreen() {
           {/* Status overlay */}
           <View style={[styles.statusOverlay, { backgroundColor: statusCfg.bg }]}>
             <Text style={styles.statusIcon}>{statusCfg.icon}</Text>
-            <View>
+            <View style={{ marginLeft: 12 }}>
               <Text style={[styles.statusLabel, { color: statusCfg.color }]}>{statusCfg.label}</Text>
               <Text style={styles.statusSub}>Demandée {formatRelative(booking.createdAt)}</Text>
             </View>
@@ -233,7 +233,7 @@ export default function HostBookingDetailScreen() {
               {booking.studio.address?.city && (
                 <View style={styles.heroCity}>
                   <LocationDot size={12} color={colors.muted} />
-                  <Text style={styles.heroCityText}>{booking.studio.address.city}</Text>
+                  <Text style={[styles.heroCityText, { marginLeft: 4 }]}>{booking.studio.address.city}</Text>
                 </View>
               )}
             </View>
@@ -241,7 +241,7 @@ export default function HostBookingDetailScreen() {
         </View>
 
         {/* Session details */}
-        <View style={styles.section}>
+        <View style={[styles.section, { marginTop: 16 }]}>
           <SectionTitle title="Détails de la session" />
           <InfoRow
             icon={<CalendarDays size={18} color={colors.primary} />}
@@ -258,7 +258,7 @@ export default function HostBookingDetailScreen() {
 
         {/* Artist */}
         {booking.artist && (
-          <View style={styles.section}>
+          <View style={[styles.section, { marginTop: 16 }]}>
             <SectionTitle title="Artiste" />
             <View style={styles.artistHeader}>
               {booking.artist.avatarUrl ? (
@@ -270,7 +270,7 @@ export default function HostBookingDetailScreen() {
                   </Text>
                 </View>
               )}
-              <View>
+              <View style={{ marginLeft: 14 }}>
                 <Text style={styles.artistName}>{booking.artist.name}</Text>
                 {booking.artist.email && (
                   <Text style={styles.artistSub}>{booking.artist.email}</Text>
@@ -301,7 +301,7 @@ export default function HostBookingDetailScreen() {
         )}
 
         {/* Payment breakdown */}
-        <View style={styles.section}>
+        <View style={[styles.section, { marginTop: 16 }]}>
           <SectionTitle title="Détail du paiement" />
           <View style={styles.payRow}>
             <Text style={styles.payLabel}>Montant payé par l'artiste</Text>
@@ -323,12 +323,12 @@ export default function HostBookingDetailScreen() {
 
         {/* Pending actions */}
         {isPending && (
-          <View style={styles.actionsCard}>
+          <View style={[styles.actionsCard, { marginTop: 16 }]}>
             <View style={styles.actionsHeader}>
               <View style={styles.actionsIconWrap}>
                 <Text style={{ fontSize: 20 }}>🔔</Text>
               </View>
-              <View style={{ flex: 1 }}>
+              <View style={{ flex: 1, marginLeft: 12 }}>
                 <Text style={styles.actionsTitle}>Action requise</Text>
                 <Text style={styles.actionsSub}>
                   Cet artiste attend votre confirmation pour finaliser sa réservation
@@ -342,7 +342,7 @@ export default function HostBookingDetailScreen() {
                 style={({ pressed }) => [styles.declineBtn, pressed && { opacity: 0.8 }]}
               >
                 <Xmark size={18} color="#DC2626" />
-                <Text style={styles.declineBtnText}>Refuser</Text>
+                <Text style={[styles.declineBtnText, { marginLeft: 8 }]}>Refuser</Text>
               </Pressable>
               <Pressable
                 onPress={handleApprove}
@@ -354,7 +354,7 @@ export default function HostBookingDetailScreen() {
                 ) : (
                   <>
                     <CheckCircle size={18} color="#fff" />
-                    <Text style={styles.approveBtnText}>Approuver</Text>
+                    <Text style={[styles.approveBtnText, { marginLeft: 8 }]}>Approuver</Text>
                   </>
                 )}
               </Pressable>
@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   navTitle: { flex: 1, fontFamily: 'Satoshi-Bold', fontSize: 17, color: colors.dark, textAlign: 'center' },
-  scrollContent: { padding: 16, paddingBottom: 120, gap: 16 },
+  scrollContent: { padding: 16, paddingBottom: 120 },
 
   // Hero studio card
   heroCard: {
@@ -407,7 +407,6 @@ const styles = StyleSheet.create({
   statusOverlay: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
@@ -418,7 +417,7 @@ const styles = StyleSheet.create({
   statusSub: { fontFamily: 'Satoshi-Regular', fontSize: 12, color: '#9CA3AF', marginTop: 1 },
   heroBody: { paddingHorizontal: 16, paddingVertical: 14 },
   heroStudioName: { fontFamily: 'Satoshi-Bold', fontSize: 18, color: colors.dark },
-  heroCity: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
+  heroCity: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
   heroCityText: { fontFamily: 'Satoshi-Regular', fontSize: 13, color: '#9CA3AF' },
 
   // Section card
@@ -446,7 +445,6 @@ const styles = StyleSheet.create({
   infoRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
     paddingHorizontal: 16,
     paddingVertical: 14,
   },
@@ -465,7 +463,6 @@ const styles = StyleSheet.create({
   artistHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
     paddingHorizontal: 16,
     paddingVertical: 14,
   },
@@ -524,7 +521,6 @@ const styles = StyleSheet.create({
   actionsHeader: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 12,
     marginBottom: 20,
   },
   actionsIconWrap: {
@@ -537,13 +533,12 @@ const styles = StyleSheet.create({
   },
   actionsTitle: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.dark },
   actionsSub: { fontFamily: 'Satoshi-Regular', fontSize: 13, color: '#6B7280', marginTop: 3, lineHeight: 18 },
-  actionsBtns: { flexDirection: 'row', gap: 12 },
+  actionsBtns: { flexDirection: 'row' },
   declineBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
     paddingVertical: 15,
     borderRadius: 14,
     backgroundColor: '#FEF2F2',
@@ -556,7 +551,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    marginLeft: 12,
     paddingVertical: 15,
     borderRadius: 14,
     backgroundColor: '#059669',

@@ -29,6 +29,6 @@ In your components, use the font family names:
 - `fontFamily: 'Satoshi-Regular'`
 - `fontFamily: 'Satoshi-Medium'`
 - `fontFamily: 'Satoshi-Bold'`
-- `fontFamily: 'KaushanScript-Regular'`
+- `fontFamily: 'Poppins-SemiBold'`
 
 Or use the theme typography tokens from `src/theme/typography.ts`.

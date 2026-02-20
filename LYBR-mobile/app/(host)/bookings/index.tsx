@@ -4,7 +4,7 @@ import {
   Text,
   FlatList,
   RefreshControl,
-  Pressable,
+  TouchableOpacity,
   Image,
   StyleSheet,
   Alert as RNAlert,
@@ -69,10 +69,11 @@ function BookingCardSkeleton() {
   return (
     <View style={styles.card}>
       <Skeleton width="100%" height={110} borderRadius={0} />
-      <View style={{ padding: 14, gap: 8 }}>
+      {/* gap: 8 replaced with marginTop on 2nd and 3rd children */}
+      <View style={{ padding: 14 }}>
         <Skeleton width="55%" height={15} borderRadius={4} />
-        <Skeleton width="40%" height={12} borderRadius={4} />
-        <Skeleton width="65%" height={12} borderRadius={4} />
+        <Skeleton width="40%" height={12} borderRadius={4} style={{ marginTop: 8 }} />
+        <Skeleton width="65%" height={12} borderRadius={4} style={{ marginTop: 8 }} />
       </View>
     </View>
   );
@@ -96,9 +97,10 @@ function HostBookingCard({
   const isPending = booking.status === 'pending';
 
   return (
-    <Pressable
+    <TouchableOpacity
       onPress={onPress}
-      style={({ pressed }) => [styles.card, pressed && { opacity: 0.95, transform: [{ scale: 0.99 }] }]}
+      activeOpacity={0.95}
+      style={styles.card}
     >
       {/* Studio image banner */}
       <View style={styles.cardBanner}>
@@ -110,64 +112,76 @@ function HostBookingCard({
           </View>
         )}
         {/* Status badge overlay */}
+        {/* gap: 5 on statusPill (row) replaced with marginLeft: 5 on statusPillText */}
         <View style={[styles.statusPill, { backgroundColor: statusCfg.bg }]}>
           <View style={[styles.statusDot, { backgroundColor: statusCfg.dot }]} />
-          <Text style={[styles.statusPillText, { color: statusCfg.color }]}>{statusCfg.label}</Text>
+          <Text style={[styles.statusPillText, { color: statusCfg.color, marginLeft: 5 }]}>{statusCfg.label}</Text>
         </View>
         {/* Time ago */}
         <Text style={styles.timeAgoOverlay}>{timeAgo(booking.createdAt)}</Text>
       </View>
 
       {/* Card body */}
+      {/* gap: 4 on cardBody (vertical) replaced with marginTop: 4 on artistName (2nd child);
+          metaRow and cardFooter already have their own marginTop */}
       <View style={styles.cardBody}>
         <Text style={styles.studioName} numberOfLines={1}>
           {booking.studio?.name ?? 'Studio'}
         </Text>
-        <Text style={styles.artistName} numberOfLines={1}>
+        <Text style={[styles.artistName, { marginTop: 4 }]} numberOfLines={1}>
           {booking.artist?.name ?? 'Artiste'}
         </Text>
 
         {/* Date + time row */}
+        {/* metaRow already has its own marginTop: 4 */}
+        {/* gap: 6 on metaRow (row) replaced with marginLeft: 6 on metaDot and 2nd metaItem */}
         <View style={styles.metaRow}>
+          {/* gap: 4 on metaItem (row) replaced with marginLeft: 4 on metaText */}
           <View style={styles.metaItem}>
             <CalendarDays size={12} color={colors.muted} />
-            <Text style={styles.metaText}>{formatDate(booking.slotStart)}</Text>
+            <Text style={[styles.metaText, { marginLeft: 4 }]}>{formatDate(booking.slotStart)}</Text>
           </View>
-          <View style={styles.metaDot} />
-          <View style={styles.metaItem}>
+          <View style={[styles.metaDot, { marginLeft: 6 }]} />
+          <View style={[styles.metaItem, { marginLeft: 6 }]}>
             <Clock size={12} color={colors.muted} />
-            <Text style={styles.metaText}>{formatTime(booking.slotStart)} → {formatTime(booking.slotEnd)}</Text>
+            <Text style={[styles.metaText, { marginLeft: 4 }]}>{formatTime(booking.slotStart)} → {formatTime(booking.slotEnd)}</Text>
           </View>
         </View>
 
         {/* Footer: price + actions */}
+        {/* cardFooter already has its own marginTop: 10 */}
         <View style={styles.cardFooter}>
           <Text style={styles.priceText}>€{Number(booking.amount ?? 0).toFixed(2)}</Text>
 
           {isPending ? (
+            // gap: 8 on actionBtns (row) replaced with marginLeft: 8 on approveBtn
+            // gap: 5 on declineBtn (row) replaced with marginLeft: 5 on declineBtnText
             <View style={styles.actionBtns}>
-              <Pressable
+              <TouchableOpacity
                 onPress={onDecline}
                 disabled={approving}
-                style={({ pressed }) => [styles.declineBtn, pressed && { opacity: 0.75 }]}
+                activeOpacity={0.75}
+                style={styles.declineBtn}
               >
                 <Xmark size={14} color={colors.error} />
-                <Text style={styles.declineBtnText}>Refuser</Text>
-              </Pressable>
-              <Pressable
+                <Text style={[styles.declineBtnText, { marginLeft: 5 }]}>Refuser</Text>
+              </TouchableOpacity>
+              {/* gap: 5 on approveBtn (row) replaced with marginLeft: 5 on approveBtnText */}
+              <TouchableOpacity
                 onPress={onApprove}
                 disabled={approving}
-                style={({ pressed }) => [styles.approveBtn, pressed && { opacity: 0.85 }]}
+                activeOpacity={0.85}
+                style={[styles.approveBtn, { marginLeft: 8 }]}
               >
                 {approving ? (
                   <ActivityIndicator size="small" color="#fff" />
                 ) : (
                   <>
                     <CheckCircle size={14} color="#fff" />
-                    <Text style={styles.approveBtnText}>Approuver</Text>
+                    <Text style={[styles.approveBtnText, { marginLeft: 5 }]}>Approuver</Text>
                   </>
                 )}
-              </Pressable>
+              </TouchableOpacity>
             </View>
           ) : (
             <View style={[styles.arrowCircle]}>
@@ -176,7 +190,7 @@ function HostBookingCard({
           )}
         </View>
       </View>
-    </Pressable>
+    </TouchableOpacity>
   );
 }
 
@@ -268,38 +282,45 @@ export default function HostBookingsScreen() {
       </View>
 
       {/* Filter tabs */}
+      {/* gap: 8 on filtersRow (row) replaced with marginLeft: 8 on all children except the first (index > 0) */}
+      {/* gap: 5 on filterTab (row) replaced with marginLeft: 5 on pendingBadge (2nd child) */}
       <View style={styles.filtersRow}>
-        {FILTERS.map((f) => (
-          <Pressable
+        {FILTERS.map((f, index) => (
+          <TouchableOpacity
             key={f.key}
             onPress={() => setFilter(f.key)}
-            style={[styles.filterTab, filter === f.key && styles.filterTabActive]}
+            style={[styles.filterTab, filter === f.key && styles.filterTabActive, index > 0 && { marginLeft: 8 }]}
           >
             <Text style={[styles.filterTabText, filter === f.key && styles.filterTabTextActive]}>
               {f.label}
             </Text>
             {f.key === 'pending' && pendingCount > 0 && (
-              <View style={styles.pendingBadge}>
+              <View style={[styles.pendingBadge, { marginLeft: 5 }]}>
                 <Text style={styles.pendingBadgeText}>{pendingCount}</Text>
               </View>
             )}
-          </Pressable>
+          </TouchableOpacity>
         ))}
       </View>
 
       {isLoading ? (
+        // gap: 16 on loadingList (vertical) replaced with marginTop: 16 on 2nd and 3rd children
         <View style={styles.loadingList}>
           <BookingCardSkeleton />
-          <BookingCardSkeleton />
-          <BookingCardSkeleton />
+          <View style={{ marginTop: 16 }}>
+            <BookingCardSkeleton />
+          </View>
+          <View style={{ marginTop: 16 }}>
+            <BookingCardSkeleton />
+          </View>
         </View>
       ) : isError ? (
         <View style={styles.emptyContainer}>
           <Text style={{ fontSize: 52, marginBottom: 16 }}>😕</Text>
           <Text style={styles.emptyTitle}>Erreur de chargement</Text>
-          <Pressable onPress={() => refetch()} style={styles.retryBtn}>
+          <TouchableOpacity onPress={() => refetch()} style={styles.retryBtn}>
             <Text style={styles.retryBtnText}>Réessayer</Text>
-          </Pressable>
+          </TouchableOpacity>
         </View>
       ) : bookings.length === 0 ? (
         <View style={styles.emptyContainer}>
@@ -316,6 +337,7 @@ export default function HostBookingsScreen() {
           </Text>
         </View>
       ) : (
+        // gap: 16 on listContent (FlatList contentContainerStyle) replaced with ItemSeparatorComponent
         <FlatList
           data={bookings}
           keyExtractor={(item) => item.id}
@@ -329,6 +351,7 @@ export default function HostBookingsScreen() {
             />
           )}
           contentContainerStyle={styles.listContent}
+          ItemSeparatorComponent={() => <View style={{ height: 16 }} />}
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
@@ -370,12 +393,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingHorizontal: 20,
     marginBottom: 16,
-    gap: 8,
+    // gap: 8 removed — marginLeft: 8 applied to children (index > 0) inline
   },
   filterTab: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    // gap: 5 removed — marginLeft: 5 applied to pendingBadge (2nd child) inline
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 20,
@@ -396,8 +419,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   pendingBadgeText: { fontFamily: 'Satoshi-Bold', fontSize: 10, color: '#fff' },
-  loadingList: { paddingHorizontal: 20, gap: 16 },
-  listContent: { paddingHorizontal: 20, paddingBottom: 120, gap: 16 },
+  loadingList: { paddingHorizontal: 20 },
+  // gap: 16 removed from loadingList — marginTop: 16 applied via wrapper Views on 2nd and 3rd BookingCardSkeleton
+  listContent: { paddingHorizontal: 20, paddingBottom: 120 },
+  // gap: 16 removed from listContent — ItemSeparatorComponent used on FlatList instead
 
   // Card
   card: {
@@ -429,7 +454,7 @@ const styles = StyleSheet.create({
     left: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    // gap: 5 removed — marginLeft: 5 applied to statusPillText inline
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 20,
@@ -459,7 +484,8 @@ const styles = StyleSheet.create({
   },
   cardBody: {
     padding: 14,
-    gap: 4,
+    // gap: 4 removed — marginTop: 4 applied to artistName (2nd child) inline;
+    // metaRow and cardFooter already have their own marginTop
   },
   studioName: {
     fontFamily: 'Satoshi-Bold',
@@ -474,13 +500,13 @@ const styles = StyleSheet.create({
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    // gap: 6 removed — marginLeft: 6 applied to metaDot and 2nd metaItem inline
     marginTop: 4,
   },
   metaItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    // gap: 4 removed — marginLeft: 4 applied to metaText inline
   },
   metaDot: {
     width: 3,
@@ -510,12 +536,12 @@ const styles = StyleSheet.create({
   actionBtns: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    // gap: 8 removed — marginLeft: 8 applied to approveBtn inline
   },
   declineBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    // gap: 5 removed — marginLeft: 5 applied to declineBtnText inline
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 10,
@@ -531,7 +557,7 @@ const styles = StyleSheet.create({
   approveBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    // gap: 5 removed — marginLeft: 5 applied to approveBtnText inline
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 10,

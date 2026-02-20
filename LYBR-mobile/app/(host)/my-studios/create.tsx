@@ -1,9 +1,9 @@
-import { useState, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
   ScrollView,
-  Pressable,
+  TouchableOpacity,
   TextInput,
   StyleSheet,
   Alert as RNAlert,
@@ -70,19 +70,35 @@ const STEP_LABELS = ['Infos', 'Adresse', 'Photos', 'Équipement'];
 function StepIndicator({ current, total }: { current: number; total: number }) {
   return (
     <View style={styles.stepIndicator}>
-      {STEP_LABELS.map((label, i) => (
-        <View key={i} style={styles.stepItem}>
-          <View style={[styles.stepCircle, i < current && styles.stepCircleDone, i === current && styles.stepCircleActive]}>
-            {i < current ? (
-              <Check size={12} color="#fff" />
-            ) : (
-              <Text style={[styles.stepNumber, i === current && styles.stepNumberActive]}>{i + 1}</Text>
+      <View style={styles.stepsTrack}>
+        {STEP_LABELS.map((label, i) => (
+          <React.Fragment key={i}>
+            {/* Each step: circle + label in a column */}
+            <View style={styles.stepColumn}>
+              <View style={[
+                styles.stepCircle,
+                i < current && styles.stepCircleDone,
+                i === current && styles.stepCircleActive,
+              ]}>
+                {i < current ? (
+                  <Check size={12} color="#fff" />
+                ) : (
+                  <Text style={[styles.stepNumber, i === current && styles.stepNumberActive]}>{i + 1}</Text>
+                )}
+              </View>
+              <Text style={[styles.stepLabel, i === current && styles.stepLabelActive]}>
+                {label}
+              </Text>
+            </View>
+            {/* Connector between steps */}
+            {i < total - 1 && (
+              <View style={styles.stepConnectorWrap}>
+                <View style={[styles.stepConnector, i < current && styles.stepConnectorDone]} />
+              </View>
             )}
-          </View>
-          <Text style={[styles.stepLabel, i === current && styles.stepLabelActive]}>{label}</Text>
-          {i < total - 1 && <View style={[styles.stepLine, i < current && styles.stepLineDone]} />}
-        </View>
-      ))}
+          </React.Fragment>
+        ))}
+      </View>
     </View>
   );
 }
@@ -126,11 +142,21 @@ export default function CreateStudioScreen() {
   );
 
   // Load existing studio if editing
-  useQuery({
+  const { data: existingStudio } = useQuery({
     queryKey: ['studio-edit', studioId],
     queryFn: async () => {
       const response = await apiClient.get(`/studios/${studioId}`);
-      const s = response.data;
+      return response.data;
+    },
+    enabled: !!studioId,
+    staleTime: 0,
+  });
+
+  // Populate form when studio data loads
+  const [formPopulated, setFormPopulated] = useState(false);
+  React.useEffect(() => {
+    if (existingStudio && !formPopulated) {
+      const s = existingStudio;
       setName(s.name ?? '');
       setDescription(s.description ?? '');
       setPriceHour(s.priceHour != null ? String(s.priceHour) : '');
@@ -142,10 +168,9 @@ export default function CreateStudioScreen() {
       setCountry(addr.country ?? 'France');
       setImages((s.images ?? []).map((url: string) => ({ uri: url, uploaded: true, remoteUrl: url })));
       setEquipments((s.equipments ?? []).map((e: any) => ({ name: e.name, category: e.category ?? '', quantity: e.quantity ?? 1 })));
-      return s;
-    },
-    enabled: !!studioId,
-  });
+      setFormPopulated(true);
+    }
+  }, [existingStudio, formPopulated]);
 
   const uploadImage = async (localUri: string): Promise<string> => {
     const optimized = await ImageManipulator.manipulateAsync(
@@ -281,9 +306,9 @@ export default function CreateStudioScreen() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         {/* Header */}
         <View style={styles.header}>
-          <Pressable onPress={() => step > 0 ? setStep(step - 1) : router.back()} style={styles.backBtn}>
+          <TouchableOpacity onPress={() => step > 0 ? setStep(step - 1) : router.back()} style={styles.backBtn}>
             <ArrowLeft size={22} color={colors.dark} />
-          </Pressable>
+          </TouchableOpacity>
           <Text style={styles.headerTitle}>{isEdit ? 'Modifier le studio' : 'Créer un studio'}</Text>
           <View style={{ width: 36 }} />
         </View>
@@ -355,12 +380,12 @@ export default function CreateStudioScreen() {
                 <Text style={styles.fieldLabel}>Ville</Text>
                 <TextInput value={city} onChangeText={setCity} placeholder="Ex: Paris" placeholderTextColor={colors.muted} style={styles.fieldInput} />
               </View>
-              <View style={{ flexDirection: 'row', gap: 12 }}>
+              <View style={{ flexDirection: 'row' }}>
                 <View style={[styles.field, { flex: 1 }]}>
                   <Text style={styles.fieldLabel}>Région</Text>
                   <TextInput value={state} onChangeText={setState} placeholder="Ex: Île-de-France" placeholderTextColor={colors.muted} style={styles.fieldInput} />
                 </View>
-                <View style={[styles.field, { flex: 1 }]}>
+                <View style={[styles.field, { flex: 1, marginLeft: 12 }]}>
                   <Text style={styles.fieldLabel}>Code postal</Text>
                   <TextInput value={zipCode} onChangeText={setZipCode} placeholder="75001" placeholderTextColor={colors.muted} style={styles.fieldInput} keyboardType="numeric" />
                 </View>
@@ -378,10 +403,10 @@ export default function CreateStudioScreen() {
               <Text style={styles.stepTitle}>Photos du studio</Text>
               <Text style={styles.stepSubtitle}>Ajoutez jusqu'à 15 photos (la 1ère sera la photo principale)</Text>
 
-              <Pressable onPress={handlePickImages} style={({ pressed }) => [styles.addImageBtn, pressed && { opacity: 0.8 }]}>
+              <TouchableOpacity onPress={handlePickImages} activeOpacity={0.8} style={styles.addImageBtn}>
                 <Camera size={22} color={colors.primary} />
                 <Text style={styles.addImageBtnText}>Ajouter des photos ({images.length}/15)</Text>
-              </Pressable>
+              </TouchableOpacity>
 
               {images.length > 0 && (
                 <View style={styles.imageGrid}>
@@ -393,9 +418,9 @@ export default function CreateStudioScreen() {
                           <Text style={styles.mainPhotoLabelText}>Principale</Text>
                         </View>
                       )}
-                      <Pressable onPress={() => handleRemoveImage(i)} style={styles.removeImageBtn}>
+                      <TouchableOpacity onPress={() => handleRemoveImage(i)} style={styles.removeImageBtn}>
                         <Xmark size={12} color="#fff" />
-                      </Pressable>
+                      </TouchableOpacity>
                     </View>
                   ))}
                 </View>
@@ -422,10 +447,10 @@ export default function CreateStudioScreen() {
                   <Text style={styles.selectedEquipmentsLabel}>{equipments.length} sélectionné{equipments.length !== 1 ? 's' : ''}</Text>
                   <View style={styles.selectedEquipmentsList}>
                     {equipments.map((eq) => (
-                      <Pressable key={eq.name} onPress={() => toggleEquipment(eq.name, eq.category)} style={styles.selectedEquipmentChip}>
+                      <TouchableOpacity key={eq.name} onPress={() => toggleEquipment(eq.name, eq.category)} style={styles.selectedEquipmentChip}>
                         <Text style={styles.selectedEquipmentChipText}>{eq.name}</Text>
-                        <Xmark size={10} color={colors.primary} />
-                      </Pressable>
+                        <Xmark size={10} color={colors.primary} style={styles.selectedEquipmentChipIcon} />
+                      </TouchableOpacity>
                     ))}
                   </View>
                 </View>
@@ -434,7 +459,7 @@ export default function CreateStudioScreen() {
               {/* Category tabs */}
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoryTabs}>
                 {EQUIPMENT_CATEGORIES.map((cat, i) => (
-                  <Pressable
+                  <TouchableOpacity
                     key={cat.id}
                     onPress={() => setSelectedCategory(i)}
                     style={[styles.categoryTab, selectedCategory === i && styles.categoryTabActive]}
@@ -442,29 +467,30 @@ export default function CreateStudioScreen() {
                     <Text style={[styles.categoryTabText, selectedCategory === i && styles.categoryTabTextActive]}>
                       {cat.label}
                     </Text>
-                  </Pressable>
+                  </TouchableOpacity>
                 ))}
               </ScrollView>
 
               {/* Items */}
               <View style={styles.equipmentItems}>
-                {currentCategory.items.map((item) => {
+                {currentCategory.items.map((item, index) => {
                   const isSelected = equipments.some((e) => e.name === item);
                   return (
-                    <Pressable
+                    <TouchableOpacity
                       key={item}
                       onPress={() => toggleEquipment(item, currentCategory.label)}
-                      style={({ pressed }) => [
+                      activeOpacity={0.8}
+                      style={[
                         styles.equipmentItem,
+                        index > 0 && styles.equipmentItemMargin,
                         isSelected && styles.equipmentItemSelected,
-                        pressed && { opacity: 0.8 },
                       ]}
                     >
                       <Text style={[styles.equipmentItemText, isSelected && styles.equipmentItemTextSelected]}>
                         {item}
                       </Text>
                       {isSelected && <Check size={14} color={colors.primary} />}
-                    </Pressable>
+                    </TouchableOpacity>
                   );
                 })}
               </View>
@@ -475,26 +501,27 @@ export default function CreateStudioScreen() {
         {/* Footer Navigation */}
         <View style={styles.footer}>
           {step > 0 && (
-            <Pressable onPress={() => setStep(step - 1)} style={styles.prevBtn}>
+            <TouchableOpacity onPress={() => setStep(step - 1)} style={styles.prevBtn}>
               <ArrowLeft size={18} color={colors.dark} />
               <Text style={styles.prevBtnText}>Précédent</Text>
-            </Pressable>
+            </TouchableOpacity>
           )}
 
-          <Pressable
+          <TouchableOpacity
             onPress={handleNext}
             disabled={saveMutation.isPending || uploading}
-            style={({ pressed }) => [styles.nextBtn, step === 0 && { marginLeft: 'auto' }, pressed && { opacity: 0.85 }]}
+            activeOpacity={0.85}
+            style={[styles.nextBtn, step === 0 && { marginLeft: 'auto' }]}
           >
             {saveMutation.isPending || uploading ? (
               <ActivityIndicator color="#fff" size="small" />
             ) : (
               <>
                 <Text style={styles.nextBtnText}>{step === 3 ? (isEdit ? 'Mettre à jour' : 'Créer le studio') : 'Suivant'}</Text>
-                {step < 3 && <ArrowRight size={18} color="#fff" />}
+                {step < 3 && <ArrowRight size={18} color="#fff" style={styles.nextBtnIcon} />}
               </>
             )}
-          </Pressable>
+          </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -518,15 +545,31 @@ const styles = StyleSheet.create({
   headerTitle: { flex: 1, fontFamily: 'Satoshi-Bold', fontSize: 17, color: colors.dark, textAlign: 'center' },
   // Step indicator
   stepIndicator: {
-    flexDirection: 'row',
     paddingHorizontal: 20,
-    paddingVertical: 14,
+    paddingTop: 14,
+    paddingBottom: 10,
     backgroundColor: colors.surface,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
-    justifyContent: 'space-between',
   },
-  stepItem: { alignItems: 'center', flex: 1, position: 'relative' },
+  stepsTrack: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+  },
+  stepColumn: {
+    alignItems: 'center',
+  },
+  stepConnectorWrap: {
+    flex: 1,
+    height: 28,
+    justifyContent: 'center',
+  },
+  stepConnector: {
+    height: 2,
+    backgroundColor: colors.border,
+    marginHorizontal: 4,
+  },
+  stepConnectorDone: { backgroundColor: colors.primary },
   stepCircle: {
     width: 28, height: 28, borderRadius: 14,
     backgroundColor: colors.light,
@@ -539,17 +582,8 @@ const styles = StyleSheet.create({
   stepCircleDone: { backgroundColor: colors.primary, borderColor: colors.primary },
   stepNumber: { fontFamily: 'Satoshi-Bold', fontSize: 12, color: colors.muted },
   stepNumberActive: { color: colors.primary },
-  stepLabel: { fontFamily: 'Satoshi-Regular', fontSize: 10, color: colors.muted, marginTop: 4, textAlign: 'center' },
+  stepLabel: { fontFamily: 'Satoshi-Regular', fontSize: 10, color: colors.muted, textAlign: 'center', marginTop: 6 },
   stepLabelActive: { fontFamily: 'Satoshi-Bold', color: colors.primary },
-  stepLine: {
-    position: 'absolute',
-    top: 14,
-    right: -SCREEN_WIDTH / 8,
-    width: SCREEN_WIDTH / 4,
-    height: 1.5,
-    backgroundColor: colors.border,
-  },
-  stepLineDone: { backgroundColor: colors.primary },
   // Scroll
   scrollContent: { paddingBottom: 20 },
   stepContent: { padding: 20 },
@@ -575,7 +609,6 @@ const styles = StyleSheet.create({
   addImageBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
     backgroundColor: `${colors.primary}10`,
     borderWidth: 1.5,
     borderColor: colors.primary,
@@ -586,9 +619,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 16,
   },
-  addImageBtnText: { fontFamily: 'Satoshi-Bold', fontSize: 14, color: colors.primary },
-  imageGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  imageThumb: { width: THUMB_SIZE, height: THUMB_SIZE, borderRadius: 10, overflow: 'hidden', position: 'relative' },
+  addImageBtnText: { fontFamily: 'Satoshi-Bold', fontSize: 14, color: colors.primary, marginLeft: 10 },
+  imageGrid: { flexDirection: 'row', flexWrap: 'wrap' },
+  imageThumb: { width: THUMB_SIZE, height: THUMB_SIZE, borderRadius: 10, overflow: 'hidden', position: 'relative', marginRight: 8, marginBottom: 8 },
   imageThumbImg: { width: '100%', height: '100%' },
   mainPhotoLabel: {
     position: 'absolute',
@@ -614,10 +647,9 @@ const styles = StyleSheet.create({
   emptyImages: {
     alignItems: 'center',
     paddingVertical: 40,
-    gap: 8,
   },
-  emptyImagesText: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.muted },
-  emptyImagesHint: { fontFamily: 'Satoshi-Regular', fontSize: 13, color: colors.subtle, textAlign: 'center' },
+  emptyImagesText: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.muted, marginTop: 8 },
+  emptyImagesHint: { fontFamily: 'Satoshi-Regular', fontSize: 13, color: colors.subtle, textAlign: 'center', marginTop: 8 },
   // Equipment
   selectedEquipments: {
     backgroundColor: `${colors.primary}08`,
@@ -628,19 +660,21 @@ const styles = StyleSheet.create({
     borderColor: `${colors.primary}20`,
   },
   selectedEquipmentsLabel: { fontFamily: 'Satoshi-Bold', fontSize: 12, color: colors.primary, marginBottom: 8 },
-  selectedEquipmentsList: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  selectedEquipmentsList: { flexDirection: 'row', flexWrap: 'wrap' },
   selectedEquipmentChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: `${colors.primary}30`,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 20,
+    marginRight: 6,
+    marginBottom: 6,
   },
   selectedEquipmentChipText: { fontFamily: 'Satoshi-Medium', fontSize: 12, color: colors.primary },
+  selectedEquipmentChipIcon: { marginLeft: 4 },
   categoryTabs: { marginBottom: 16 },
   categoryTab: {
     paddingHorizontal: 16,
@@ -651,10 +685,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  categoryTabActive: { backgroundColor: colors.dark, borderColor: colors.dark },
+  categoryTabActive: { backgroundColor: '#29235C', borderColor: '#29235C' },
   categoryTabText: { fontFamily: 'Satoshi-Medium', fontSize: 13, color: colors.muted },
   categoryTabTextActive: { color: '#fff' },
-  equipmentItems: { gap: 8 },
+  equipmentItems: {},
   equipmentItem: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -665,13 +699,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
+  equipmentItemMargin: { marginTop: 8 },
   equipmentItemSelected: { borderColor: colors.primary, backgroundColor: `${colors.primary}08` },
   equipmentItemText: { fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.dark },
   equipmentItemTextSelected: { color: colors.primary },
   // Footer
   footer: {
     flexDirection: 'row',
-    gap: 12,
     padding: 16,
     paddingBottom: Platform.OS === 'ios' ? 24 : 16,
     borderTopWidth: 1,
@@ -681,7 +715,6 @@ const styles = StyleSheet.create({
   prevBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
     paddingHorizontal: 18,
     paddingVertical: 14,
     borderRadius: 14,
@@ -689,16 +722,16 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  prevBtnText: { fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.dark },
+  prevBtnText: { fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.dark, marginLeft: 6 },
   nextBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
     paddingVertical: 14,
     borderRadius: 14,
-    backgroundColor: colors.primary,
+    backgroundColor: '#FB350E',
   },
   nextBtnText: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: '#fff' },
+  nextBtnIcon: { marginLeft: 8 },
 });

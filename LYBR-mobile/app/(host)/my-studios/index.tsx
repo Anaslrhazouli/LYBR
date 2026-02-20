@@ -4,7 +4,7 @@ import {
   Text,
   FlatList,
   RefreshControl,
-  Pressable,
+  TouchableOpacity,
   Image,
   StyleSheet,
   Alert as RNAlert,
@@ -20,7 +20,6 @@ import {
   Plus,
   Building,
   LocationDot,
-  MoneyBill,
   Pen,
   Trash,
   CalendarDays,
@@ -38,21 +37,26 @@ interface StudioWithBookings extends Studio {
   pendingBookingsCount?: number;
 }
 
+/* ── Skeleton ─────────────────────────────────────────────── */
+
 function StudioCardSkeleton() {
   return (
     <View style={styles.card}>
-      <Skeleton width="100%" height={160} borderRadius={16} />
-      <View style={{ padding: 16, gap: 8 }}>
-        <Skeleton width="65%" height={18} borderRadius={4} />
-        <Skeleton width="45%" height={13} borderRadius={4} />
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
-          <Skeleton width={80} height={30} borderRadius={8} />
-          <Skeleton width={80} height={30} borderRadius={8} />
+      <View style={{ height: 180, backgroundColor: colors.light }} />
+      <View style={styles.cardBody}>
+        <Skeleton width="65%" height={20} borderRadius={4} />
+        <Skeleton width="45%" height={14} borderRadius={4} style={{ marginTop: 10 }} />
+        <View style={{ flexDirection: 'row', marginTop: 14 }}>
+          <Skeleton width={100} height={36} borderRadius={10} />
+          <Skeleton width={44} height={36} borderRadius={10} style={{ marginLeft: 8 }} />
+          <Skeleton width={90} height={36} borderRadius={10} style={{ marginLeft: 8 }} />
         </View>
       </View>
     </View>
   );
 }
+
+/* ── Studio Card ──────────────────────────────────────────── */
 
 function StudioCard({
   studio,
@@ -70,14 +74,14 @@ function StudioCard({
   const pendingCount = studio.pendingBookingsCount ?? 0;
 
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.card, pressed && { opacity: 0.95, transform: [{ scale: 0.99 }] }]}>
-      {/* Image */}
-      <View style={styles.cardImageContainer}>
+    <TouchableOpacity onPress={onPress} activeOpacity={0.95} style={styles.card}>
+      {/* ── Image ── */}
+      <View style={styles.imageWrapper}>
         {imageUrl ? (
           <Image source={{ uri: imageUrl }} style={styles.cardImage} resizeMode="cover" />
         ) : (
-          <View style={styles.cardImagePlaceholder}>
-            <Building size={40} color={`${colors.muted}50`} />
+          <View style={styles.imagePlaceholder}>
+            <Building size={44} color={colors.border} />
           </View>
         )}
 
@@ -88,82 +92,90 @@ function StudioCard({
           </View>
         )}
 
-        {/* Price badge */}
+        {/* Price pill */}
         {studio.priceHour != null && (
-          <View style={styles.priceBadge}>
-            <Text style={styles.priceBadgeText}>€{Number(studio.priceHour).toFixed(0)}/h</Text>
+          <View style={styles.pricePill}>
+            <Text style={styles.pricePillText}>€{Number(studio.priceHour).toFixed(0)}/h</Text>
           </View>
         )}
       </View>
 
-      {/* Info */}
+      {/* ── Body ── */}
       <View style={styles.cardBody}>
-        <View style={styles.cardTitleRow}>
-          <Text style={styles.cardTitle} numberOfLines={1}>{studio.name}</Text>
+        {/* Title + Rating */}
+        <View style={styles.titleRow}>
+          <Text style={styles.cardTitle} numberOfLines={1}>
+            {studio.name}
+          </Text>
           {studio.rating != null && (
-            <View style={styles.ratingRow}>
-              <Star size={12} color={colors.warning} />
+            <View style={styles.ratingPill}>
+              <Star size={11} color={colors.warning} />
               <Text style={styles.ratingText}>{studio.rating.toFixed(1)}</Text>
             </View>
           )}
         </View>
 
+        {/* City */}
         {city && (
           <View style={styles.cityRow}>
-            <LocationDot size={12} color={colors.muted} />
+            <LocationDot size={11} color={colors.muted} />
             <Text style={styles.cityText}>{city}</Text>
           </View>
         )}
 
+        {/* Description */}
         {studio.description ? (
-          <Text style={styles.description} numberOfLines={2}>{studio.description}</Text>
+          <Text style={styles.descText} numberOfLines={2}>
+            {studio.description}
+          </Text>
         ) : null}
 
-        {/* Stats row */}
+        {/* Stats */}
         <View style={styles.statsRow}>
           {studio._count?.slots != null && (
-            <View style={styles.statItem}>
-              <CalendarDays size={12} color={colors.muted} />
-              <Text style={styles.statText}>{studio._count.slots} créneaux</Text>
+            <View style={styles.statChip}>
+              <CalendarDays size={11} color={colors.muted} />
+              <Text style={styles.statChipText}>{studio._count.slots} créneaux</Text>
             </View>
           )}
           {studio._count?.reviews != null && (
-            <View style={styles.statItem}>
-              <Star size={12} color={colors.muted} />
-              <Text style={styles.statText}>{studio._count.reviews} avis</Text>
+            <View style={styles.statChip}>
+              <Star size={11} color={colors.muted} />
+              <Text style={styles.statChipText}>{studio._count.reviews} avis</Text>
             </View>
           )}
         </View>
 
-        {/* Actions */}
-        <View style={styles.actionRow}>
-          <Pressable
-            onPress={onEdit}
-            style={({ pressed }) => [styles.actionBtn, styles.actionBtnPrimary, pressed && { opacity: 0.8 }]}
-          >
-            <Pen size={14} color="#fff" />
-            <Text style={styles.actionBtnPrimaryText}>Modifier</Text>
-          </Pressable>
+        {/* Actions — use View for visuals, TouchableOpacity for touch */}
+        <View style={styles.actionsRow}>
+          <TouchableOpacity onPress={onEdit} activeOpacity={0.8}>
+            <View style={styles.btnEdit}>
+              <Pen size={13} color="#fff" />
+              <Text style={styles.btnEditText}>Modifier</Text>
+            </View>
+          </TouchableOpacity>
 
-          <Pressable
-            onPress={onDelete}
-            style={({ pressed }) => [styles.actionBtn, styles.actionBtnDanger, pressed && { opacity: 0.8 }]}
-          >
-            <Trash size={14} color={colors.error} />
-          </Pressable>
+          <TouchableOpacity onPress={onDelete} activeOpacity={0.8}>
+            <View style={styles.btnDelete}>
+              <Trash size={13} color={colors.error} />
+            </View>
+          </TouchableOpacity>
 
-          <Pressable
-            onPress={onPress}
-            style={({ pressed }) => [styles.actionBtn, styles.actionBtnGhost, pressed && { opacity: 0.8 }, { flex: 1 }]}
-          >
-            <Text style={styles.actionBtnGhostText}>Gérer</Text>
-            <ChevronRight size={14} color={colors.dark} />
-          </Pressable>
+          <View style={{ flex: 1 }} />
+
+          <TouchableOpacity onPress={onPress} activeOpacity={0.8}>
+            <View style={styles.btnManage}>
+              <Text style={styles.btnManageText}>Gérer</Text>
+              <ChevronRight size={13} color={colors.dark} />
+            </View>
+          </TouchableOpacity>
         </View>
       </View>
-    </Pressable>
+    </TouchableOpacity>
   );
 }
+
+/* ── Screen ───────────────────────────────────────────────── */
 
 export default function MyStudiosScreen() {
   const router = useRouter();
@@ -212,59 +224,69 @@ export default function MyStudiosScreen() {
           style: 'destructive',
           onPress: () => deleteMutation.mutate(studio.id),
         },
-      ]
+      ],
     );
   };
 
+  /* ── Render ── */
+
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={styles.screen} edges={['top']}>
       {/* Header */}
       <View style={styles.header}>
-        <View>
+        <View style={styles.headerLeft}>
           <Text style={styles.headerTitle}>Mes Studios</Text>
-          <Text style={styles.headerSubtitle}>
+          <Text style={styles.headerSub}>
             {studios ? `${studios.length} studio${studios.length !== 1 ? 's' : ''}` : 'Chargement...'}
           </Text>
         </View>
-        <Pressable
+        <TouchableOpacity
           onPress={() => router.push('/(host)/my-studios/create')}
-          style={({ pressed }) => [styles.createBtn, pressed && { opacity: 0.85 }]}
+          activeOpacity={0.85}
         >
-          <Plus size={18} color="#fff" />
-          <Text style={styles.createBtnText}>Créer</Text>
-        </Pressable>
+          <View style={styles.createBtn}>
+            <Plus size={16} color="#fff" />
+            <Text style={styles.createBtnText}>Créer</Text>
+          </View>
+        </TouchableOpacity>
       </View>
 
+      {/* Content */}
       {isLoading ? (
-        <View style={styles.listContent}>
+        <View style={styles.listPad}>
           <StudioCardSkeleton />
+          <View style={{ height: 16 }} />
           <StudioCardSkeleton />
         </View>
       ) : isError ? (
-        <View style={styles.emptyContainer}>
+        <View style={styles.emptyWrap}>
           <Text style={styles.emptyEmoji}>😕</Text>
           <Text style={styles.emptyTitle}>Erreur de chargement</Text>
-          <Text style={styles.emptyMessage}>Impossible de charger vos studios</Text>
-          <Pressable onPress={() => refetch()} style={styles.retryBtn}>
-            <Text style={styles.retryBtnText}>Réessayer</Text>
-          </Pressable>
+          <Text style={styles.emptyMsg}>Impossible de charger vos studios</Text>
+          <TouchableOpacity onPress={() => refetch()} activeOpacity={0.8}>
+            <View style={styles.retryBtn}>
+              <Text style={styles.retryBtnText}>Réessayer</Text>
+            </View>
+          </TouchableOpacity>
         </View>
       ) : !studios || studios.length === 0 ? (
-        <View style={styles.emptyContainer}>
-          <View style={styles.emptyIconContainer}>
+        <View style={styles.emptyWrap}>
+          <View style={styles.emptyIcon}>
             <Building size={36} color={colors.primary} />
           </View>
           <Text style={styles.emptyTitle}>Aucun studio</Text>
-          <Text style={styles.emptyMessage}>
+          <Text style={styles.emptyMsg}>
             Créez votre premier studio pour commencer à recevoir des réservations
           </Text>
-          <Pressable
+          <TouchableOpacity
             onPress={() => router.push('/(host)/my-studios/create')}
-            style={styles.createFirstBtn}
+            activeOpacity={0.85}
           >
-            <Plus size={16} color="#fff" />
-            <Text style={styles.createFirstBtnText}>Créer un studio</Text>
-          </Pressable>
+            <View style={styles.createFirstBtn}>
+              <Plus size={15} color="#fff" />
+              <Text style={styles.createFirstBtnText}>Créer un studio</Text>
+            </View>
+          </TouchableOpacity>
         </View>
       ) : (
         <FlatList
@@ -274,11 +296,12 @@ export default function MyStudiosScreen() {
             <StudioCard
               studio={item}
               onPress={() => router.push(`/(host)/my-studios/${item.id}`)}
-              onEdit={() => router.push(`/(host)/my-studios/${item.id}?edit=true`)}
+              onEdit={() => router.push(`/(host)/my-studios/create?studioId=${item.id}`)}
               onDelete={() => handleDelete(item)}
             />
           )}
-          contentContainerStyle={styles.listContent}
+          ItemSeparatorComponent={() => <View style={{ height: 16 }} />}
+          contentContainerStyle={styles.listPad}
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
@@ -294,25 +317,35 @@ export default function MyStudiosScreen() {
   );
 }
 
+/* ── Styles ───────────────────────────────────────────────── */
+
 const styles = StyleSheet.create({
-  container: {
+  /* Screen */
+  screen: {
     flex: 1,
     backgroundColor: colors.background,
   },
+
+  /* Header */
   header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: 16,
   },
+  headerLeft: {
+    flex: 1,
+    marginRight: 12,
+  },
   headerTitle: {
     fontFamily: 'Poppins-SemiBold',
-    fontSize: 24,
+    fontSize: 26,
     color: colors.dark,
+    letterSpacing: -0.3,
   },
-  headerSubtitle: {
+  headerSub: {
     fontFamily: 'Satoshi-Medium',
     fontSize: 13,
     color: colors.muted,
@@ -321,55 +354,56 @@ const styles = StyleSheet.create({
   createBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
     backgroundColor: colors.primary,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 12,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 14,
   },
   createBtnText: {
     fontFamily: 'Satoshi-Bold',
     fontSize: 14,
     color: '#fff',
+    marginLeft: 6,
   },
-  listContent: {
+
+  /* List */
+  listPad: {
     paddingHorizontal: 20,
-    paddingBottom: 110,
-    gap: 16,
+    paddingTop: 8,
+    paddingBottom: 120,
   },
-  // Card
+
+  /* Card */
   card: {
     backgroundColor: colors.surface,
-    borderRadius: 16,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: colors.border,
     overflow: 'hidden',
-    shadowColor: colors.dark,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 4,
   },
-  cardImageContainer: {
-    height: 160,
-    position: 'relative',
+
+  /* Image */
+  imageWrapper: {
+    height: 180,
+    backgroundColor: colors.light,
   },
   cardImage: {
     width: '100%',
     height: '100%',
   },
-  cardImagePlaceholder: {
-    width: '100%',
-    height: '100%',
-    backgroundColor: colors.light,
+  imagePlaceholder: {
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: colors.light,
   },
   pendingBadge: {
     position: 'absolute',
-    top: 10,
-    left: 10,
+    top: 12,
+    left: 12,
     backgroundColor: colors.error,
     paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingVertical: 4,
     borderRadius: 20,
   },
   pendingBadgeText: {
@@ -377,124 +411,151 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: '#fff',
   },
-  priceBadge: {
+  pricePill: {
     position: 'absolute',
-    bottom: 10,
-    right: 10,
-    backgroundColor: 'rgba(0,0,0,0.7)',
-    paddingHorizontal: 10,
+    bottom: 12,
+    right: 12,
+    backgroundColor: 'rgba(0,0,0,0.65)',
+    paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 10,
   },
-  priceBadgeText: {
+  pricePillText: {
     fontFamily: 'Satoshi-Bold',
-    fontSize: 13,
+    fontSize: 14,
     color: '#fff',
   },
+
+  /* Card body */
   cardBody: {
     padding: 16,
-    gap: 6,
   },
-  cardTitleRow: {
+  titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
   cardTitle: {
     fontFamily: 'Satoshi-Bold',
-    fontSize: 17,
+    fontSize: 18,
     color: colors.dark,
     flex: 1,
     marginRight: 8,
   },
-  ratingRow: {
+  ratingPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
+    backgroundColor: '#FEF3C7',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
   },
   ratingText: {
     fontFamily: 'Satoshi-Bold',
     fontSize: 13,
     color: colors.dark,
+    marginLeft: 4,
   },
+
+  /* City */
   cityRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    marginTop: 6,
   },
   cityText: {
     fontFamily: 'Satoshi-Regular',
     fontSize: 13,
     color: colors.muted,
+    marginLeft: 4,
   },
-  description: {
+
+  /* Description */
+  descText: {
     fontFamily: 'Satoshi-Regular',
     fontSize: 13,
     color: colors.muted,
     lineHeight: 19,
-    marginTop: 2,
+    marginTop: 6,
   },
+
+  /* Stats */
   statsRow: {
     flexDirection: 'row',
-    gap: 12,
-    marginTop: 4,
+    marginTop: 10,
   },
-  statItem: {
+  statChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    marginRight: 12,
   },
-  statText: {
+  statChipText: {
     fontFamily: 'Satoshi-Regular',
     fontSize: 12,
     color: colors.muted,
+    marginLeft: 4,
   },
-  actionRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginTop: 10,
-  },
-  actionBtn: {
+
+  /* Actions */
+  actionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 10,
+    marginTop: 14,
   },
-  actionBtnPrimary: {
-    backgroundColor: colors.dark,
+  btnEdit: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.primary,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 12,
   },
-  actionBtnPrimaryText: {
+  btnEditText: {
     fontFamily: 'Satoshi-Bold',
     fontSize: 13,
     color: '#fff',
+    marginLeft: 6,
   },
-  actionBtnDanger: {
-    backgroundColor: `${colors.error}12`,
-    paddingHorizontal: 12,
+  btnDelete: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: '#FEE2E2',
+    borderWidth: 1,
+    borderColor: '#FECACA',
+    marginLeft: 8,
   },
-  actionBtnGhost: {
+  btnManage: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: colors.light,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
-  actionBtnGhostText: {
-    fontFamily: 'Satoshi-Medium',
+  btnManageText: {
+    fontFamily: 'Satoshi-Bold',
     fontSize: 13,
     color: colors.dark,
+    marginRight: 4,
   },
-  // Empty
-  emptyContainer: {
+
+  /* Empty state */
+  emptyWrap: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 40,
   },
-  emptyIconContainer: {
+  emptyIcon: {
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: `${colors.primary}12`,
+    backgroundColor: '#FEE2E2',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 20,
@@ -509,7 +570,7 @@ const styles = StyleSheet.create({
     color: colors.dark,
     textAlign: 'center',
   },
-  emptyMessage: {
+  emptyMsg: {
     fontFamily: 'Satoshi-Regular',
     fontSize: 14,
     color: colors.muted,
@@ -521,8 +582,8 @@ const styles = StyleSheet.create({
     marginTop: 24,
     backgroundColor: colors.primary,
     paddingHorizontal: 28,
-    paddingVertical: 12,
-    borderRadius: 12,
+    paddingVertical: 13,
+    borderRadius: 14,
   },
   retryBtnText: {
     fontFamily: 'Satoshi-Bold',
@@ -532,10 +593,9 @@ const styles = StyleSheet.create({
   createFirstBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
     marginTop: 24,
     backgroundColor: colors.primary,
-    paddingHorizontal: 28,
+    paddingHorizontal: 24,
     paddingVertical: 14,
     borderRadius: 14,
   },
@@ -543,5 +603,6 @@ const styles = StyleSheet.create({
     fontFamily: 'Satoshi-Bold',
     fontSize: 16,
     color: '#fff',
+    marginLeft: 8,
   },
 });

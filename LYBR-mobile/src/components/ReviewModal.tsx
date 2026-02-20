@@ -483,7 +483,7 @@ const styles = StyleSheet.create({
     borderColor: colors.success,
   },
   successTitle: {
-    fontFamily: 'KaushanScript-Regular',
+    fontFamily: 'Poppins-SemiBold',
     fontSize: 28,
     color: colors.dark,
     marginBottom: 8,

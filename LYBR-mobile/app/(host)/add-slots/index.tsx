@@ -102,7 +102,10 @@ export default function AddSlotsScreen() {
   const today = new Date();
   const [calYear, setCalYear] = useState(today.getFullYear());
   const [calMonth, setCalMonth] = useState(today.getMonth());
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  // Default to today so the slot creation form is visible immediately
+  const [selectedDate, setSelectedDate] = useState<string>(
+    `${today.getFullYear()}-${padDate(today.getMonth() + 1)}-${padDate(today.getDate())}`
+  );
   const [selectedStudioId, setSelectedStudioId] = useState<string | null>(null);
   const [startTime, setStartTime] = useState('09:00');
   const [endTime, setEndTime] = useState('11:00');
@@ -129,7 +132,7 @@ export default function AddSlotsScreen() {
   }, [studios]);
 
   // Fetch slots for selected studio
-  const { data: slots, isLoading: slotsLoading, refetch: refetchSlots } = useQuery({
+  const { data: slots, isLoading: slotsLoading } = useQuery({
     queryKey: ['studio-slots', selectedStudioId],
     queryFn: async () => {
       const response = await apiClient.get<Slot[]>(`/studios/${selectedStudioId}/slots`);
@@ -172,7 +175,7 @@ export default function AddSlotsScreen() {
       RNAlert.alert('Erreur', 'Veuillez sélectionner un studio');
       return;
     }
-    if (!selectedDate) {
+    if (!selectedDate || !selectedDate.trim()) {
       RNAlert.alert('Erreur', 'Veuillez sélectionner une date');
       return;
     }
@@ -182,8 +185,10 @@ export default function AddSlotsScreen() {
       RNAlert.alert('Erreur', 'L\'heure de fin doit être après l\'heure de début');
       return;
     }
-    const start = `${selectedDate}T${startTime}:00`;
-    const end = `${selectedDate}T${endTime}:00`;
+    // Build as local time, then convert to UTC ISO string so the server
+    // stores the correct UTC value and displays it back in local time.
+    const start = new Date(`${selectedDate}T${startTime}:00`).toISOString();
+    const end = new Date(`${selectedDate}T${endTime}:00`).toISOString();
     addSlotMutation.mutate({ studioId: selectedStudioId, start, end });
   };
 
@@ -205,7 +210,13 @@ export default function AddSlotsScreen() {
   for (let i = 0; i < firstDay; i++) calCells.push(null);
   for (let d = 1; d <= daysInMonth; d++) calCells.push(d);
 
-  const slotsForDate = (dateStr: string) => slots?.filter((s) => s.start.startsWith(dateStr)) ?? [];
+  // Compare by local date (not raw UTC string) so the UTC-stored slots match correctly
+  const slotsForDate = (dateStr: string) =>
+    slots?.filter((s) => {
+      const d = new Date(s.start);
+      const localDate = `${d.getFullYear()}-${padDate(d.getMonth() + 1)}-${padDate(d.getDate())}`;
+      return localDate === dateStr;
+    }) ?? [];
 
   const prevMonth = () => {
     if (calMonth === 0) { setCalYear(calYear - 1); setCalMonth(11); }
@@ -243,7 +254,7 @@ export default function AddSlotsScreen() {
               <Text style={styles.studioPickerText} numberOfLines={1}>
                 {selectedStudio?.name ?? 'Sélectionner un studio'}
               </Text>
-              <ChevronDown size={16} color={colors.muted} />
+              <ChevronDown size={16} color={colors.muted} style={{ marginLeft: 10 }} />
             </Pressable>
           )}
 
@@ -348,7 +359,7 @@ export default function AddSlotsScreen() {
                 )}
               </View>
 
-              <View style={{ flex: 1 }}>
+              <View style={{ flex: 1, marginLeft: 12 }}>
                 <Text style={styles.timeLabel}>Fin</Text>
                 <Pressable
                   onPress={() => { setShowEndPicker(!showEndPicker); setShowStartPicker(false); }}
@@ -415,13 +426,13 @@ export default function AddSlotsScreen() {
                     return (
                       <View key={slot.id} style={styles.slotRow}>
                         <Text style={styles.slotTime}>{s} → {e}</Text>
-                        <View style={[styles.slotBadge, { backgroundColor: slot.isBooked ? `${colors.success}15` : `${colors.info}15` }]}>
+                        <View style={[styles.slotBadge, { backgroundColor: slot.isBooked ? `${colors.success}15` : `${colors.info}15`, marginLeft: 8 }]}>
                           <Text style={[styles.slotBadgeText, { color: slot.isBooked ? colors.success : colors.info }]}>
                             {slot.isBooked ? 'Réservé' : 'Libre'}
                           </Text>
                         </View>
                         {!slot.isBooked && (
-                          <Pressable onPress={() => handleDeleteSlot(slot)} style={styles.deleteSlotBtn}>
+                          <Pressable onPress={() => handleDeleteSlot(slot)} style={[styles.deleteSlotBtn, { marginLeft: 8 }]}>
                             <Trash size={13} color={colors.error} />
                           </Pressable>
                         )}
@@ -441,10 +452,14 @@ export default function AddSlotsScreen() {
               Tous les créneaux {slots ? `(${slots.length})` : ''}
             </Text>
             {slotsLoading ? (
-              <View style={{ gap: 8 }}>
+              <View>
                 <Skeleton width="100%" height={48} borderRadius={10} />
-                <Skeleton width="100%" height={48} borderRadius={10} />
-                <Skeleton width="100%" height={48} borderRadius={10} />
+                <View style={{ marginTop: 8 }}>
+                  <Skeleton width="100%" height={48} borderRadius={10} />
+                </View>
+                <View style={{ marginTop: 8 }}>
+                  <Skeleton width="100%" height={48} borderRadius={10} />
+                </View>
               </View>
             ) : !slots || slots.length === 0 ? (
               <View style={styles.emptySlots}>
@@ -474,7 +489,7 @@ export default function AddSlotsScreen() {
                           </Text>
                         </View>
                         {!slot.isBooked && (
-                          <Pressable onPress={() => handleDeleteSlot(slot)} style={styles.deleteSlotBtn}>
+                          <Pressable onPress={() => handleDeleteSlot(slot)} style={[styles.deleteSlotBtn, { marginLeft: 8 }]}>
                             <Trash size={13} color={colors.error} />
                           </Pressable>
                         )}
@@ -517,14 +532,13 @@ const styles = StyleSheet.create({
   studioPicker: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 12,
     padding: 12,
     backgroundColor: colors.light,
   },
-  studioPickerText: { flex: 1, fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.dark },
+  studioPickerText: { flex: 1, fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.dark, marginLeft: 10 },
   studioDropdown: {
     marginTop: 8,
     borderRadius: 12,
@@ -550,7 +564,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
     paddingVertical: 4,
   },
-  calGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 0 },
+  calGrid: { flexDirection: 'row', flexWrap: 'wrap' },
   calCell: {
     width: CELL_SIZE,
     height: CELL_SIZE,
@@ -568,7 +582,7 @@ const styles = StyleSheet.create({
   calCellTextPast: { color: colors.muted },
   slotDot: { width: 4, height: 4, borderRadius: 2, position: 'absolute', bottom: 4 },
   // Time selector
-  timeRow: { flexDirection: 'row', gap: 12, marginBottom: 12 },
+  timeRow: { flexDirection: 'row', marginBottom: 12 },
   timeLabel: { fontFamily: 'Satoshi-Medium', fontSize: 13, color: colors.dark, marginBottom: 6 },
   timeSelector: {
     flexDirection: 'row',
@@ -640,17 +654,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
     backgroundColor: colors.primary,
     borderRadius: 12,
     paddingVertical: 14,
   },
-  addBtnText: { fontFamily: 'Satoshi-Bold', fontSize: 15, color: '#fff' },
+  addBtnText: { fontFamily: 'Satoshi-Bold', fontSize: 15, color: '#fff', marginLeft: 8 },
   slotsForDayTitle: { fontFamily: 'Satoshi-Bold', fontSize: 13, color: colors.dark, marginBottom: 8 },
   slotRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
     paddingVertical: 8,
     borderTopWidth: 1,
     borderTopColor: colors.border,
@@ -663,9 +675,9 @@ const styles = StyleSheet.create({
     backgroundColor: `${colors.error}10`,
     justifyContent: 'center', alignItems: 'center',
   },
-  emptySlots: { alignItems: 'center', paddingVertical: 24, gap: 8 },
-  emptySlotsText: { fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.muted },
-  emptySlotsHint: { fontFamily: 'Satoshi-Regular', fontSize: 13, color: colors.subtle, textAlign: 'center' },
+  emptySlots: { alignItems: 'center', paddingVertical: 24 },
+  emptySlotsText: { fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.muted, marginTop: 8 },
+  emptySlotsHint: { fontFamily: 'Satoshi-Regular', fontSize: 13, color: colors.subtle, textAlign: 'center', marginTop: 8 },
   allSlotRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -677,5 +689,5 @@ const styles = StyleSheet.create({
   allSlotInfo: {},
   allSlotDate: { fontFamily: 'Satoshi-Bold', fontSize: 13, color: colors.dark, textTransform: 'capitalize' },
   allSlotTime: { fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.muted, marginTop: 1 },
-  allSlotRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  allSlotRight: { flexDirection: 'row', alignItems: 'center' },
 });
