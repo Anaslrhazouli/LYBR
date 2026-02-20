@@ -216,7 +216,6 @@ export default function ReviewModal({ visible, booking, onClose, onSuccess }: Re
             <>
               {/* Intro */}
               <View style={styles.introSection}>
-                <Text style={styles.introLabel}>Partagez votre expérience</Text>
                 <Text style={styles.introTitle}>
                   Comment était votre session à{'\n'}
                   <Text style={styles.studioNameText}>{studioName}</Text> ?
@@ -352,20 +351,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 32,
   },
-  introLabel: {
-    fontFamily: 'Satoshi-Bold',
-    fontSize: 10,
-    color: colors.primary,
-    textTransform: 'uppercase',
-    letterSpacing: 1.5,
-    marginBottom: 8,
-  },
   introTitle: {
-    fontFamily: 'KaushanScript-Regular',
-    fontSize: 24,
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 20,
     color: colors.dark,
     textAlign: 'center',
-    lineHeight: 34,
+    lineHeight: 30,
   },
   studioNameText: {
     color: colors.primary,

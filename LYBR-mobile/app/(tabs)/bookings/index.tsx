@@ -12,9 +12,10 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useQuery } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { apiClient } from '../../../src/services/api/client';
 import { colors } from '../../../src/theme';
+import { useUIStore } from '../../../src/stores/uiStore';
 import type { Booking, PaginatedResponse } from '../../../src/types';
 import { Skeleton } from '../../../src/components/ui/Skeleton';
 import { Calendar, Clock, LocationDot, Star, ArrowRight, ChevronRight, ChevronDown } from '../../../src/components/icons';
@@ -334,7 +335,18 @@ export default function BookingsScreen() {
     setRefreshing(false);
   }, [refetch]);
 
+  const hideTabBar = useUIStore((s) => s.hideTabBar);
+  const showTabBar = useUIStore((s) => s.showTabBar);
+
+  // Show tab bar when this screen is focused (returning from booking detail)
+  useFocusEffect(
+    useCallback(() => {
+      showTabBar();
+    }, [showTabBar])
+  );
+
   const handleBookingPress = (bookingId: string) => {
+    hideTabBar();
     router.push(`/(tabs)/bookings/${bookingId}`);
   };
 

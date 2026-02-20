@@ -622,9 +622,9 @@ function SlotManager({ studioId }) {
     event.preventDefault();
     setError(null);
     
-    // Combine date + time into ISO strings
-    const startDateTime = `${form.date}T${form.startTime}:00`;
-    const endDateTime = `${form.date}T${form.endTime}:00`;
+    // Combine date + time into proper ISO strings (respecting user's local timezone)
+    const startDateTime = new Date(`${form.date}T${form.startTime}:00`).toISOString();
+    const endDateTime = new Date(`${form.date}T${form.endTime}:00`).toISOString();
     
     createSlot.mutate({ start: startDateTime, end: endDateTime });
   };

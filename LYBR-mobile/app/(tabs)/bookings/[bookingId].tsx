@@ -24,7 +24,7 @@ import {
   Easing,
   StatusBar,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -186,6 +186,7 @@ export default function BookingDetailPage() {
   const queryClient = useQueryClient();
   const { user } = useAuthStore();
   const { showToast } = useUIStore();
+  const insets = useSafeAreaInsets();
 
   // Modal states
   const [showReviewModal, setShowReviewModal] = useState(false);
@@ -570,7 +571,7 @@ export default function BookingDetailPage() {
       </ScrollView>
 
       {/* Compact Floating Action Bar */}
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
         <View style={styles.actionBar}>
           {/* Location Button */}
           <Pressable 
@@ -732,7 +733,7 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   heroHeaderTitle: {
-    fontFamily: 'Satoshi-Bold',
+    fontFamily: 'Poppins-SemiBold',
     fontSize: 18,
     color: '#fff',
     flex: 1,
@@ -789,8 +790,8 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   heroStudioName: {
-    fontFamily: 'KaushanScript-Regular',
-    fontSize: 32,
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 24,
     color: '#fff',
     marginBottom: 4,
   },
@@ -1043,7 +1044,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
     paddingHorizontal: 16,
     paddingTop: 12,
-    paddingBottom: Platform.OS === 'ios' ? 24 : 12,
+    paddingBottom: 12,
   },
   actionBar: {
     flexDirection: 'row',

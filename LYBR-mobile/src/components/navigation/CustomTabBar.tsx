@@ -94,6 +94,16 @@ export function CustomTabBar({ state, descriptors, navigation }: BottomTabBarPro
         }
       }
     }
+    // Hide tab bar on booking detail pages
+    if (focusedRoute?.name === 'bookings') {
+      const nestedState = focusedRoute.state;
+      if (nestedState) {
+        const nestedRoute = nestedState.routes?.[nestedState.index ?? 0];
+        if (nestedRoute?.name === '[bookingId]') {
+          return true;
+        }
+      }
+    }
     return false;
   })();
 
