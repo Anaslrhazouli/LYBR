@@ -206,7 +206,7 @@ export function BookingModal({ slot, studio, onClose, onConfirm, isLoading }) {
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs text-dark/40">{booking.hours}h × ${pricePerHour}</p>
+                  <p className="text-xs text-dark/40">{booking.hours}h × {pricePerHour}€</p>
                 </div>
               </div>
               
@@ -215,7 +215,7 @@ export function BookingModal({ slot, studio, onClose, onConfirm, isLoading }) {
               <div className="flex items-end justify-between">
                 <span className="text-sm text-dark/50">{t('booking.total')}</span>
                 <div className="text-right">
-                  <span className="text-3xl font-bold text-dark">${Math.floor(booking.price)}</span>
+                  <span className="text-3xl font-bold text-dark">{Math.floor(booking.price)}€</span>
                   {booking.price % 1 !== 0 && (
                     <span className="text-lg font-bold text-dark/60">.{((booking.price % 1) * 100).toFixed(0).padStart(2, '0')}</span>
                   )}

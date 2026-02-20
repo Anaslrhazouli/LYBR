@@ -5,9 +5,9 @@
  * - For hosts: Full refund to artist, simple confirmation
  * - For artists: Tiered refund percentage based on hours until booking
  *   - >48h: 90% refund
- *   - 24-48h: 75% refund
- *   - <24h: 50% refund
- *   - Past: Cannot cancel
+ *   - 24-48h: 50% refund
+ *   - <24h: 30% refund
+ *   - Past/No-show: 0%
  */
 
 import { useState, useMemo, useEffect } from 'react';
@@ -89,10 +89,10 @@ export default function RefundModal({
       percentage = 90;
       tier = 'moreThan48h';
     } else if (hoursUntilBooking > 24) {
-      percentage = 75;
+      percentage = 50;
       tier = '24to48h';
     } else if (hoursUntilBooking > 0) {
-      percentage = 50;
+      percentage = 30;
       tier = 'lessThan24h';
     } else {
       percentage = 0;
@@ -280,7 +280,7 @@ export default function RefundModal({
                     refundInfo.tier === '24to48h' && styles.policyTierTextActive,
                     refundInfo.tier === '24to48h' && styles.policyTierTextWarning,
                   ]}>
-                    24-48h avant: 75% remboursé
+                    24-48h avant: 50% remboursé
                   </Text>
                   {refundInfo.tier === '24to48h' && (
                     <CheckCircle size={22} color={colors.warning} />
@@ -298,11 +298,18 @@ export default function RefundModal({
                     refundInfo.tier === 'lessThan24h' && styles.policyTierTextActive,
                     refundInfo.tier === 'lessThan24h' && styles.policyTierTextDanger,
                   ]}>
-                    Moins de 24h: 50% remboursé
+                    Moins de 24h: 30% remboursé
                   </Text>
                   {refundInfo.tier === 'lessThan24h' && (
                     <AlertTriangle size={22} color={colors.error} />
                   )}
+                </View>
+
+                {/* No-show */}
+                <View style={styles.policyTier}>
+                  <Text style={styles.policyTierText}>
+                    No-show : 0% remboursé
+                  </Text>
                 </View>
               </View>
 

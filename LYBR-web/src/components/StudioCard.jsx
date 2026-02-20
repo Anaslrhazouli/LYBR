@@ -28,7 +28,7 @@ function StudioCard({ studio, className = '' }) {
               )}
               {studio.priceHour && (
                 <span className="rounded-full bg-dark/80 text-surface px-3 py-1 text-xs font-semibold">
-                  ${studio.priceHour}{t('discover.perHour')}
+                  {studio.priceHour}€{t('discover.perHour')}
                 </span>
               )}
             </div>

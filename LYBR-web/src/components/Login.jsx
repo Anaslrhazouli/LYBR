@@ -26,9 +26,6 @@ function Login({ onSwitchToRegister }) {
       if (!data?.accessToken) {
         throw new Error('Missing access token in response');
       }
-      if (typeof window !== 'undefined') {
-        window.sessionStorage.setItem('postAuthRedirect', '/bookings');
-      }
       login(data.accessToken);
     } catch (err) {
       const message =

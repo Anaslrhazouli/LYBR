@@ -35,9 +35,6 @@ function Register({ onRegistered, onSwitchToLogin }) {
       const payload = { ...formData };
       if (!payload.phone) delete payload.phone;
       await apiClient.post('/auth/register', payload);
-      if (typeof window !== 'undefined') {
-        window.sessionStorage.setItem('postAuthRedirect', '/bookings');
-      }
       onRegistered?.();
     } catch (err) {
       const message =

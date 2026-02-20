@@ -24,7 +24,7 @@ i18n
       en: { translation: en },
       fr: { translation: frTranslation },
     },
-    fallbackLng: 'en',
+    fallbackLng: 'fr',
     interpolation: {
       escapeValue: false, // React already escapes
     },

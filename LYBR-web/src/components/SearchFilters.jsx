@@ -237,7 +237,7 @@ function SearchFilters({ filters, onFiltersChange }) {
           )}
           {(filters.minPrice || filters.maxPrice) && (
             <FilterPill
-              label={`$${filters.minPrice || priceMin} - $${filters.maxPrice || priceMax}`}
+              label={`${filters.minPrice || priceMin}€ - ${filters.maxPrice || priceMax}€`}
               onRemove={() => onFiltersChange({ ...filters, minPrice: '', maxPrice: '' })}
             />
           )}

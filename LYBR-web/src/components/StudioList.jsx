@@ -45,7 +45,7 @@ function StudioList({ studios, loading }) {
               <div className="flex justify-between items-center pt-4 border-t border-gray-200">
                 {studio.priceHour && (
                   <span className="text-lg font-semibold text-bleu">
-                    ${studio.priceHour}/hour
+                    {studio.priceHour}€/h
                   </span>
                 )}
                 <span className="text-xs text-grey">

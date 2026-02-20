@@ -167,7 +167,7 @@ function AuthPages() {
   const [view, setView] = useState('login');
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-pattern">
+    <>
       {view === 'login' ? (
         <Login onSwitchToRegister={() => setView('register')} />
       ) : (
@@ -176,7 +176,7 @@ function AuthPages() {
           onRegistered={() => setView('login')}
         />
       )}
-    </div>
+    </>
   );
 }
 

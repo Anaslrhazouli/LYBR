@@ -1044,9 +1044,9 @@ export class PaymentsService {
       if (hoursUntilBooking > 48) {
         refundPercentage = 90; // More than 48h = 90% refund
       } else if (hoursUntilBooking > 24) {
-        refundPercentage = 75; // 24-48h = 75% refund
+        refundPercentage = 50; // 24-48h = 50% refund
       } else if (hoursUntilBooking > 0) {
-        refundPercentage = 50; // Less than 24h = 50% refund
+        refundPercentage = 30; // Less than 24h = 30% refund
       } else {
         throw new BadRequestException(
           'Cannot cancel a booking that has already started',

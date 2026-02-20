@@ -40,10 +40,10 @@ function RefundModal({ isOpen, onClose, booking, userRole, onConfirm, isProcessi
       percentage = 90;
       tier = 'moreThan48h';
     } else if (hoursUntilBooking > 24) {
-      percentage = 75;
+      percentage = 50;
       tier = '24to48h';
     } else if (hoursUntilBooking > 0) {
-      percentage = 50;
+      percentage = 30;
       tier = 'lessThan24h';
     } else {
       percentage = 0;
@@ -200,6 +200,11 @@ function RefundModal({ isOpen, onClose, booking, userRole, onConfirm, isProcessi
                     {refundInfo.tier === 'lessThan24h' && (
                       <AlertTriangle className="w-6 h-6 text-coral shrink-0" />
                     )}
+                  </div>
+                  <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-surface">
+                    <span className="text-muted">
+                      {t('payment.refund.noShow')}
+                    </span>
                   </div>
                 </div>
               </div>

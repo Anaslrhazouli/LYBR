@@ -261,7 +261,7 @@ function StudioDetailPage() {
           <Card className="sticky top-6 border-2 border-primary/20">
             <Card.Body className="p-6 space-y-4">
               <div className="flex items-baseline">
-                <span className="text-2xl font-bold text-primary">${studio.priceHour}</span>
+                <span className="text-2xl font-bold text-primary">{studio.priceHour}€</span>
                 <span className="text-sm text-muted">{t('studio.perHour')}</span>
               </div>
               <p className="text-sm text-muted">
@@ -467,7 +467,7 @@ function BookingWidget({ studio, studioId, onFeedback }) {
           {/* Price Header */}
           <div className="px-6 py-5 border-b border-dark/5">
             <div className="flex items-baseline">
-              <span className="text-3xl font-bold text-primary">${studio.priceHour}</span>
+              <span className="text-3xl font-bold text-primary">{studio.priceHour}€</span>
               <span className="text-sm text-muted">{t('studio.perHour')}</span>
             </div>
             <p className="text-xs text-muted mt-1">{t('booking.chooseHoursFreely')}</p>
@@ -521,7 +521,7 @@ function BookingWidget({ studio, studioId, onFeedback }) {
                             {format(start, 'h:mm a', { locale: getDateLocale() })} → {format(end, 'h:mm a', { locale: getDateLocale() })}
                           </p>
                           <p className="text-xs text-muted">
-                            {durationHours}h {t('booking.available')} • {t('booking.from')} ${Number(studio.priceHour || 0).toFixed(0)}{t('studio.perHour')}
+                            {durationHours}h {t('booking.available')} • {t('booking.from')} {Number(studio.priceHour || 0).toFixed(0)}€{t('studio.perHour')}
                           </p>
                         </div>
                         <div className="flex items-center gap-2">

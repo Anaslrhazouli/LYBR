@@ -140,11 +140,13 @@ function StudioForm({ studio = null, isEdit = false }) {
     }
 
     try {
+      let createdStudioId = null
+
       if (isEdit) {
         await updateMutation.mutateAsync(studioData)
       } else {
         const created = await createMutation.mutateAsync(studioData)
-        const createdStudioId = created?.data?.id ?? created?.id
+        createdStudioId = created?.data?.id ?? created?.id
 
         if (!createdStudioId) {
           throw new Error('Studio created but id was not returned')
@@ -180,18 +182,10 @@ function StudioForm({ studio = null, isEdit = false }) {
           navigate(`/studios/${studio.id}`)
         }, 1500)
       } else {
-        setFormData({
-          name: '',
-          description: '',
-          priceHour: '',
-          street: '',
-          city: '',
-          state: '',
-          zipCode: '',
-          country: '',
-        })
-        setImageUrls([])
-        setEquipment([])
+        // Redirect to the newly created studio page
+        setTimeout(() => {
+          navigate(`/studios/${createdStudioId}`)
+        }, 1500)
       }
     } catch (err) {
       setError(err.response?.data?.message || err.message || t('studioForm.failedTo', { action: isEdit ? t('common.update').toLowerCase() : t('common.create').toLowerCase() }))
@@ -270,7 +264,7 @@ function StudioForm({ studio = null, isEdit = false }) {
                   required
                   placeholder="60"
                 />
-                <p className="text-xs text-muted mt-1.5 ml-1">{t('studioForm.usdPerHour')}</p>
+                <p className="text-xs text-muted mt-1.5 ml-1">{t('studioForm.eurPerHour')}</p>
               </div>
             </section>
 

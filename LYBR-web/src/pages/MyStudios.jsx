@@ -145,7 +145,7 @@ function MyStudios() {
                       </div>
                       {studio.priceHour && (
                         <span className="text-sm font-bold text-primary whitespace-nowrap">
-                          ${studio.priceHour}/hr
+                          {studio.priceHour}€/h
                         </span>
                       )}
                     </div>
