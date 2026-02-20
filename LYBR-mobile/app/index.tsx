@@ -2,10 +2,12 @@ import { Redirect } from 'expo-router';
 import { useAuthStore } from '../src/stores/authStore';
 
 export default function Index() {
-  const { status } = useAuthStore();
+  const { status, user } = useAuthStore();
 
-  // Redirect based on auth status
   if (status === 'authenticated') {
+    if (user?.role === 'host') {
+      return <Redirect href="/(host)/my-studios" />;
+    }
     return <Redirect href="/(tabs)/discover" />;
   }
 

@@ -45,6 +45,16 @@ export class StudiosController {
     return this.studiosService.getFilterOptions();
   }
 
+  @Get('landing/top-rated')
+  getTopRated() {
+    return this.studiosService.getTopRated();
+  }
+
+  @Get('landing/recently-booked')
+  getRecentlyBooked() {
+    return this.studiosService.getRecentlyBooked();
+  }
+
   @Get(':id')
   getById(@Param('id') id: string) {
     return this.studiosService.getById(id);

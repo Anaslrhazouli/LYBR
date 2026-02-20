@@ -1,0 +1,696 @@
+import { useState, useCallback } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  Pressable,
+  Image,
+  StyleSheet,
+  Alert as RNAlert,
+  Dimensions,
+  Modal,
+  TextInput,
+  KeyboardAvoidingView,
+  Platform,
+  ActivityIndicator,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiClient } from '../../../src/services/api/client';
+import { colors } from '../../../src/theme';
+import { useUIStore } from '../../../src/stores/uiStore';
+import { Skeleton } from '../../../src/components/ui/Skeleton';
+import {
+  ArrowLeft,
+  Pen,
+  Trash,
+  CalendarPlus,
+  Clock,
+  LocationDot,
+  MoneyBill,
+  Star,
+  CheckCircle,
+  Xmark,
+  Plus,
+  Building,
+} from '../../../src/components/icons';
+import type { Studio, Slot, Booking } from '../../../src/types';
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+
+interface StudioDetail extends Studio {
+  slots?: Slot[];
+  equipments?: Array<{ id: string; name: string; category?: string; quantity: number }>;
+  _count?: { reviews?: number; bookings?: number };
+}
+
+interface BookingSummary {
+  id: string;
+  status: string;
+  slotStart: string;
+  slotEnd: string;
+  amount?: number;
+  artist?: { name: string; avatarUrl?: string };
+}
+
+const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
+  pending: { label: 'En attente', color: colors.warning, bg: `${colors.warning}15` },
+  confirmed: { label: 'Confirmée', color: colors.success, bg: `${colors.success}15` },
+  cancelled: { label: 'Annulée', color: colors.error, bg: `${colors.error}15` },
+  refunded: { label: 'Remboursée', color: colors.muted, bg: `${colors.muted}15` },
+};
+
+function formatTime(dateStr: string) {
+  return new Date(dateStr).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', hour12: false });
+}
+
+function formatDate(dateStr: string) {
+  return new Date(dateStr).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+}
+
+export default function StudioDetailScreen() {
+  const { studioId, edit } = useLocalSearchParams<{ studioId: string; edit?: string }>();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const hideTabBar = useUIStore((s) => s.hideTabBar);
+  const showTabBar = useUIStore((s) => s.showTabBar);
+
+  const [currentImage, setCurrentImage] = useState(0);
+  const [showAddSlotModal, setShowAddSlotModal] = useState(false);
+  const [slotDate, setSlotDate] = useState('');
+  const [slotStart, setSlotStart] = useState('09:00');
+  const [slotEnd, setSlotEnd] = useState('11:00');
+
+  useFocusEffect(
+    useCallback(() => {
+      hideTabBar();
+      return () => showTabBar();
+    }, [hideTabBar, showTabBar])
+  );
+
+  const { data: studio, isLoading, isError } = useQuery({
+    queryKey: ['studio-detail', studioId],
+    queryFn: async () => {
+      const response = await apiClient.get<StudioDetail>(`/studios/${studioId}`);
+      return response.data;
+    },
+    staleTime: 1000 * 60 * 2,
+    enabled: !!studioId,
+  });
+
+  const { data: bookings } = useQuery({
+    queryKey: ['studio-bookings', studioId],
+    queryFn: async () => {
+      const response = await apiClient.get<{ data: BookingSummary[] }>('/bookings', {
+        params: { studioId, limit: 20 },
+      });
+      return response.data?.data ?? [];
+    },
+    staleTime: 1000 * 60,
+    enabled: !!studioId,
+  });
+
+  const deleteSlotMutation = useMutation({
+    mutationFn: async (slotId: string) => {
+      await apiClient.delete(`/studios/slots/${slotId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['studio-detail', studioId] });
+    },
+    onError: (error: any) => {
+      RNAlert.alert('Erreur', error.response?.data?.message ?? 'Impossible de supprimer le créneau');
+    },
+  });
+
+  const addSlotMutation = useMutation({
+    mutationFn: async ({ start, end }: { start: string; end: string }) => {
+      await apiClient.post(`/studios/${studioId}/slots`, { start, end });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['studio-detail', studioId] });
+      setShowAddSlotModal(false);
+      setSlotDate('');
+      setSlotStart('09:00');
+      setSlotEnd('11:00');
+    },
+    onError: (error: any) => {
+      RNAlert.alert('Erreur', error.response?.data?.message ?? 'Impossible d\'ajouter le créneau');
+    },
+  });
+
+  const updateBookingStatusMutation = useMutation({
+    mutationFn: async ({ bookingId, status }: { bookingId: string; status: string }) => {
+      await apiClient.patch(`/bookings/${bookingId}/status`, { status });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['studio-bookings', studioId] });
+      queryClient.invalidateQueries({ queryKey: ['host-bookings'] });
+    },
+    onError: (error: any) => {
+      RNAlert.alert('Erreur', error.response?.data?.message ?? 'Impossible de mettre à jour la réservation');
+    },
+  });
+
+  const handleAddSlot = () => {
+    if (!slotDate) {
+      RNAlert.alert('Erreur', 'Veuillez entrer une date (YYYY-MM-DD)');
+      return;
+    }
+    const start = `${slotDate}T${slotStart}:00`;
+    const end = `${slotDate}T${slotEnd}:00`;
+    addSlotMutation.mutate({ start, end });
+  };
+
+  const handleDeleteSlot = (slot: Slot) => {
+    if (slot.isBooked) {
+      RNAlert.alert('Impossible', 'Ce créneau est déjà réservé');
+      return;
+    }
+    RNAlert.alert('Supprimer le créneau', 'Êtes-vous sûr ?', [
+      { text: 'Annuler', style: 'cancel' },
+      { text: 'Supprimer', style: 'destructive', onPress: () => deleteSlotMutation.mutate(slot.id) },
+    ]);
+  };
+
+  if (isLoading) {
+    return (
+      <SafeAreaView style={styles.container} edges={['top']}>
+        <View style={styles.navBar}>
+          <Pressable onPress={() => router.back()} style={styles.backBtn}>
+            <ArrowLeft size={22} color={colors.dark} />
+          </Pressable>
+          <Skeleton width={140} height={18} borderRadius={4} />
+          <View style={{ width: 40 }} />
+        </View>
+        <ScrollView showsVerticalScrollIndicator={false}>
+          <Skeleton width="100%" height={240} borderRadius={0} />
+          <View style={{ padding: 20, gap: 12 }}>
+            <Skeleton width="70%" height={22} borderRadius={4} />
+            <Skeleton width="50%" height={14} borderRadius={4} />
+            <Skeleton width="100%" height={60} borderRadius={8} />
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  if (isError || !studio) {
+    return (
+      <SafeAreaView style={styles.container} edges={['top']}>
+        <View style={styles.navBar}>
+          <Pressable onPress={() => router.back()} style={styles.backBtn}>
+            <ArrowLeft size={22} color={colors.dark} />
+          </Pressable>
+        </View>
+        <View style={styles.errorContainer}>
+          <Text style={{ fontSize: 48, marginBottom: 16 }}>😕</Text>
+          <Text style={styles.errorTitle}>Studio introuvable</Text>
+          <Pressable onPress={() => router.back()} style={styles.errorBtn}>
+            <Text style={styles.errorBtnText}>Retour</Text>
+          </Pressable>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const images = studio.images ?? [];
+  const slots = studio.slots ?? [];
+  const equipments = studio.equipments ?? [];
+  const pendingBookings = bookings?.filter(b => b.status === 'pending') ?? [];
+  const confirmedBookings = bookings?.filter(b => b.status === 'confirmed') ?? [];
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top']}>
+      {/* Nav */}
+      <View style={styles.navBar}>
+        <Pressable onPress={() => router.back()} style={styles.backBtn}>
+          <ArrowLeft size={22} color={colors.dark} />
+        </Pressable>
+        <Text style={styles.navTitle} numberOfLines={1}>{studio.name}</Text>
+        <Pressable
+          onPress={() => router.push(`/(host)/my-studios/create?studioId=${studioId}`)}
+          style={styles.editBtn}
+        >
+          <Pen size={16} color={colors.dark} />
+        </Pressable>
+      </View>
+
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
+        {/* Image Carousel */}
+        {images.length > 0 ? (
+          <View style={styles.imageCarousel}>
+            <ScrollView
+              horizontal
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              onMomentumScrollEnd={(e) => {
+                const idx = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
+                setCurrentImage(idx);
+              }}
+            >
+              {images.map((uri, i) => (
+                <Image key={i} source={{ uri }} style={styles.carouselImage} resizeMode="cover" />
+              ))}
+            </ScrollView>
+            {images.length > 1 && (
+              <View style={styles.imageDots}>
+                {images.map((_, i) => (
+                  <View key={i} style={[styles.dot, i === currentImage && styles.dotActive]} />
+                ))}
+              </View>
+            )}
+          </View>
+        ) : (
+          <View style={styles.imagePlaceholder}>
+            <Building size={48} color={`${colors.muted}50`} />
+          </View>
+        )}
+
+        <View style={{ padding: 20 }}>
+          {/* Title + Price */}
+          <View style={styles.titleRow}>
+            <Text style={styles.studioName}>{studio.name}</Text>
+            {studio.priceHour != null && (
+              <View style={styles.priceTag}>
+                <Text style={styles.priceText}>€{Number(studio.priceHour).toFixed(0)}<Text style={styles.priceUnit}>/h</Text></Text>
+              </View>
+            )}
+          </View>
+
+          {/* Location */}
+          {(studio.address as any)?.city && (
+            <View style={styles.locationRow}>
+              <LocationDot size={14} color={colors.muted} />
+              <Text style={styles.locationText}>{(studio.address as any).city}</Text>
+            </View>
+          )}
+
+          {/* Rating */}
+          {studio.rating != null && (
+            <View style={styles.ratingRow}>
+              <Star size={14} color={colors.warning} />
+              <Text style={styles.ratingText}>{studio.rating.toFixed(1)}</Text>
+              {studio._count?.reviews != null && (
+                <Text style={styles.ratingCount}>({studio._count.reviews} avis)</Text>
+              )}
+            </View>
+          )}
+
+          {/* Description */}
+          {studio.description && (
+            <Text style={styles.description}>{studio.description}</Text>
+          )}
+
+          {/* Quick Actions */}
+          <View style={styles.quickActions}>
+            <Pressable
+              onPress={() => setShowAddSlotModal(true)}
+              style={({ pressed }) => [styles.quickAction, pressed && { opacity: 0.8 }]}
+            >
+              <CalendarPlus size={18} color={colors.primary} />
+              <Text style={styles.quickActionText}>Ajouter un créneau</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => router.push('/(host)/bookings')}
+              style={({ pressed }) => [styles.quickAction, pressed && { opacity: 0.8 }]}
+            >
+              <Clock size={18} color={colors.dark} />
+              <Text style={[styles.quickActionText, { color: colors.dark }]}>Voir réservations</Text>
+            </Pressable>
+          </View>
+
+          {/* Pending Bookings */}
+          {pendingBookings.length > 0 && (
+            <View style={styles.section}>
+              <View style={styles.sectionHeader}>
+                <View style={styles.sectionTitleRow}>
+                  <View style={styles.pendingDot} />
+                  <Text style={styles.sectionTitle}>En attente ({pendingBookings.length})</Text>
+                </View>
+              </View>
+              {pendingBookings.map((booking) => (
+                <View key={booking.id} style={styles.bookingCard}>
+                  <View style={styles.bookingInfo}>
+                    <Text style={styles.bookingArtist}>{booking.artist?.name ?? 'Artiste'}</Text>
+                    <Text style={styles.bookingTime}>
+                      {formatDate(booking.slotStart)} · {formatTime(booking.slotStart)} → {formatTime(booking.slotEnd)}
+                    </Text>
+                    {booking.amount != null && (
+                      <Text style={styles.bookingAmount}>€{Number(booking.amount).toFixed(2)}</Text>
+                    )}
+                  </View>
+                  <View style={styles.bookingActions}>
+                    <Pressable
+                      onPress={() => updateBookingStatusMutation.mutate({ bookingId: booking.id, status: 'confirmed' })}
+                      style={({ pressed }) => [styles.approveBtn, pressed && { opacity: 0.8 }]}
+                      disabled={updateBookingStatusMutation.isPending}
+                    >
+                      <CheckCircle size={14} color="#fff" />
+                      <Text style={styles.approveBtnText}>Approuver</Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => updateBookingStatusMutation.mutate({ bookingId: booking.id, status: 'cancelled' })}
+                      style={({ pressed }) => [styles.declineBtn, pressed && { opacity: 0.8 }]}
+                      disabled={updateBookingStatusMutation.isPending}
+                    >
+                      <Xmark size={14} color={colors.error} />
+                    </Pressable>
+                  </View>
+                </View>
+              ))}
+            </View>
+          )}
+
+          {/* Confirmed Bookings */}
+          {confirmedBookings.length > 0 && (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Réservations confirmées ({confirmedBookings.length})</Text>
+              {confirmedBookings.slice(0, 3).map((booking) => (
+                <Pressable
+                  key={booking.id}
+                  onPress={() => router.push(`/(host)/bookings/${booking.id}`)}
+                  style={({ pressed }) => [styles.bookingCard, pressed && { opacity: 0.8 }]}
+                >
+                  <View style={styles.bookingInfo}>
+                    <Text style={styles.bookingArtist}>{booking.artist?.name ?? 'Artiste'}</Text>
+                    <Text style={styles.bookingTime}>
+                      {formatDate(booking.slotStart)} · {formatTime(booking.slotStart)} → {formatTime(booking.slotEnd)}
+                    </Text>
+                  </View>
+                  <View style={[styles.statusBadge, { backgroundColor: colors.success + '15' }]}>
+                    <Text style={[styles.statusBadgeText, { color: colors.success }]}>Confirmée</Text>
+                  </View>
+                </Pressable>
+              ))}
+            </View>
+          )}
+
+          {/* Slots */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Créneaux disponibles ({slots.length})</Text>
+              <Pressable onPress={() => setShowAddSlotModal(true)} style={styles.addSlotBtn}>
+                <Plus size={14} color={colors.primary} />
+                <Text style={styles.addSlotBtnText}>Ajouter</Text>
+              </Pressable>
+            </View>
+            {slots.length === 0 ? (
+              <View style={styles.emptySlots}>
+                <Text style={styles.emptySlotsText}>Aucun créneau disponible</Text>
+              </View>
+            ) : (
+              slots.slice(0, 10).map((slot) => (
+                <View key={slot.id} style={styles.slotRow}>
+                  <View style={styles.slotInfo}>
+                    <Text style={styles.slotDate}>{formatDate(slot.start)}</Text>
+                    <Text style={styles.slotTime}>{formatTime(slot.start)} → {formatTime(slot.end)}</Text>
+                  </View>
+                  <View style={styles.slotRight}>
+                    <View style={[styles.slotStatus, { backgroundColor: slot.isBooked ? `${colors.success}15` : `${colors.info}15` }]}>
+                      <Text style={[styles.slotStatusText, { color: slot.isBooked ? colors.success : colors.info }]}>
+                        {slot.isBooked ? 'Réservé' : 'Libre'}
+                      </Text>
+                    </View>
+                    {!slot.isBooked && (
+                      <Pressable onPress={() => handleDeleteSlot(slot)} style={styles.slotDeleteBtn}>
+                        <Trash size={13} color={colors.error} />
+                      </Pressable>
+                    )}
+                  </View>
+                </View>
+              ))
+            )}
+          </View>
+
+          {/* Equipment */}
+          {equipments.length > 0 && (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Équipements ({equipments.length})</Text>
+              <View style={styles.equipmentGrid}>
+                {equipments.map((eq) => (
+                  <View key={eq.id} style={styles.equipmentItem}>
+                    <Text style={styles.equipmentName} numberOfLines={1}>{eq.name}</Text>
+                    {eq.quantity > 1 && <Text style={styles.equipmentQty}>×{eq.quantity}</Text>}
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
+        </View>
+      </ScrollView>
+
+      {/* Add Slot Modal */}
+      <Modal visible={showAddSlotModal} animationType="slide" transparent onRequestClose={() => setShowAddSlotModal(false)}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalSheet}>
+              <View style={styles.modalDragger} />
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Ajouter un créneau</Text>
+                <Pressable onPress={() => setShowAddSlotModal(false)} style={styles.modalCloseBtn}>
+                  <Xmark size={20} color={colors.muted} />
+                </Pressable>
+              </View>
+
+              <View style={{ gap: 16 }}>
+                <View>
+                  <Text style={styles.fieldLabel}>Date (YYYY-MM-DD)</Text>
+                  <TextInput
+                    value={slotDate}
+                    onChangeText={setSlotDate}
+                    placeholder="Ex: 2026-03-15"
+                    placeholderTextColor={colors.muted}
+                    style={styles.fieldInput}
+                    keyboardType="numeric"
+                  />
+                </View>
+                <View style={{ flexDirection: 'row', gap: 12 }}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.fieldLabel}>Heure début</Text>
+                    <TextInput
+                      value={slotStart}
+                      onChangeText={setSlotStart}
+                      placeholder="09:00"
+                      placeholderTextColor={colors.muted}
+                      style={styles.fieldInput}
+                    />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.fieldLabel}>Heure fin</Text>
+                    <TextInput
+                      value={slotEnd}
+                      onChangeText={setSlotEnd}
+                      placeholder="11:00"
+                      placeholderTextColor={colors.muted}
+                      style={styles.fieldInput}
+                    />
+                  </View>
+                </View>
+
+                <Pressable
+                  onPress={handleAddSlot}
+                  disabled={addSlotMutation.isPending}
+                  style={({ pressed }) => [styles.confirmBtn, pressed && { opacity: 0.85 }]}
+                >
+                  {addSlotMutation.isPending ? (
+                    <ActivityIndicator color="#fff" size="small" />
+                  ) : (
+                    <Text style={styles.confirmBtnText}>Ajouter le créneau</Text>
+                  )}
+                </Pressable>
+              </View>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
+  navBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  backBtn: { padding: 6, marginLeft: -6 },
+  navTitle: {
+    flex: 1,
+    fontFamily: 'Satoshi-Bold',
+    fontSize: 17,
+    color: colors.dark,
+    textAlign: 'center',
+    marginHorizontal: 8,
+  },
+  editBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: colors.light,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  imageCarousel: { height: 240, position: 'relative' },
+  carouselImage: { width: SCREEN_WIDTH, height: 240 },
+  imagePlaceholder: {
+    height: 240,
+    backgroundColor: colors.light,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  imageDots: {
+    position: 'absolute',
+    bottom: 12,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.5)' },
+  dotActive: { backgroundColor: '#fff', width: 18 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
+  studioName: { fontFamily: 'Satoshi-Bold', fontSize: 22, color: colors.dark, flex: 1, marginRight: 12 },
+  priceTag: { backgroundColor: `${colors.primary}15`, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10 },
+  priceText: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.primary },
+  priceUnit: { fontFamily: 'Satoshi-Regular', fontSize: 13 },
+  locationRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 },
+  locationText: { fontFamily: 'Satoshi-Regular', fontSize: 14, color: colors.muted },
+  ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 12 },
+  ratingText: { fontFamily: 'Satoshi-Bold', fontSize: 14, color: colors.dark },
+  ratingCount: { fontFamily: 'Satoshi-Regular', fontSize: 13, color: colors.muted },
+  description: { fontFamily: 'Satoshi-Regular', fontSize: 14, color: colors.muted, lineHeight: 21, marginBottom: 16 },
+  quickActions: { flexDirection: 'row', gap: 10, marginBottom: 20 },
+  quickAction: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 12,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: colors.primary,
+  },
+  quickActionText: { fontFamily: 'Satoshi-Bold', fontSize: 13, color: colors.primary },
+  section: { marginBottom: 24 },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  sectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  sectionTitle: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.dark, marginBottom: 12 },
+  pendingDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.warning },
+  bookingCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  bookingInfo: { flex: 1 },
+  bookingArtist: { fontFamily: 'Satoshi-Bold', fontSize: 14, color: colors.dark },
+  bookingTime: { fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.muted, marginTop: 2 },
+  bookingAmount: { fontFamily: 'Satoshi-Bold', fontSize: 13, color: colors.primary, marginTop: 2 },
+  bookingActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  approveBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.success,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 8,
+  },
+  approveBtnText: { fontFamily: 'Satoshi-Bold', fontSize: 12, color: '#fff' },
+  declineBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    backgroundColor: `${colors.error}12`,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  statusBadge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 },
+  statusBadgeText: { fontFamily: 'Satoshi-Bold', fontSize: 11 },
+  addSlotBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  addSlotBtnText: { fontFamily: 'Satoshi-Medium', fontSize: 13, color: colors.primary },
+  slotRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 6,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  slotInfo: { flex: 1 },
+  slotDate: { fontFamily: 'Satoshi-Bold', fontSize: 13, color: colors.dark },
+  slotTime: { fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.muted, marginTop: 1 },
+  slotRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  slotStatus: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
+  slotStatusText: { fontFamily: 'Satoshi-Bold', fontSize: 10, textTransform: 'uppercase' },
+  slotDeleteBtn: {
+    width: 28, height: 28, borderRadius: 6,
+    backgroundColor: `${colors.error}10`,
+    justifyContent: 'center', alignItems: 'center',
+  },
+  emptySlots: { padding: 16, alignItems: 'center' },
+  emptySlotsText: { fontFamily: 'Satoshi-Regular', fontSize: 14, color: colors.muted },
+  equipmentGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  equipmentItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.light,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+  },
+  equipmentName: { fontFamily: 'Satoshi-Medium', fontSize: 13, color: colors.dark },
+  equipmentQty: { fontFamily: 'Satoshi-Regular', fontSize: 11, color: colors.muted },
+  errorContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 40 },
+  errorTitle: { fontFamily: 'Satoshi-Bold', fontSize: 20, color: colors.dark, textAlign: 'center' },
+  errorBtn: { marginTop: 20, backgroundColor: colors.primary, paddingHorizontal: 28, paddingVertical: 12, borderRadius: 12 },
+  errorBtnText: { fontFamily: 'Satoshi-Bold', fontSize: 15, color: '#fff' },
+  // Modal
+  modalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)' },
+  modalSheet: {
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: 24,
+    paddingBottom: Platform.OS === 'ios' ? 40 : 24,
+  },
+  modalDragger: { width: 40, height: 4, backgroundColor: colors.border, borderRadius: 2, alignSelf: 'center', marginBottom: 20 },
+  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
+  modalTitle: { fontFamily: 'Satoshi-Bold', fontSize: 20, color: colors.dark },
+  modalCloseBtn: { padding: 6 },
+  fieldLabel: { fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.dark, marginBottom: 6 },
+  fieldInput: {
+    backgroundColor: colors.light,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontFamily: 'Satoshi-Regular',
+    fontSize: 15,
+    color: colors.dark,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  confirmBtn: {
+    backgroundColor: colors.primary,
+    paddingVertical: 16,
+    borderRadius: 14,
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  confirmBtnText: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: '#fff' },
+});

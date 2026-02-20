@@ -11,14 +11,12 @@ import { useAuthStore } from '../src/stores/authStore';
 import { colors } from '../src/theme';
 import { Logo } from '../src/components/ui/Logo';
 
-// Prevent splash screen from auto-hiding
 SplashScreen.preventAutoHideAsync();
 
-// Create a client
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 1000 * 60 * 5, // 5 minutes
+      staleTime: 1000 * 60 * 5,
       retry: 2,
     },
   },
@@ -28,7 +26,6 @@ export default function RootLayout() {
   const { initialize, status } = useAuthStore();
   const [fontError, setFontError] = useState(false);
 
-  // Load fonts with error handling
   const [fontsLoaded, fontLoadError] = useFonts({
     'Satoshi-Regular': require('../assets/fonts/Satoshi-Regular.otf'),
     'Satoshi-Medium': require('../assets/fonts/Satoshi-Medium.otf'),
@@ -38,7 +35,6 @@ export default function RootLayout() {
     'Poppins-Bold': require('@expo-google-fonts/poppins/700Bold/Poppins_700Bold.ttf'),
   });
 
-  // Handle font loading errors
   useEffect(() => {
     if (fontLoadError) {
       console.warn('Font loading error:', fontLoadError);
@@ -46,12 +42,10 @@ export default function RootLayout() {
     }
   }, [fontLoadError]);
 
-  // Initialize auth
   useEffect(() => {
     initialize();
   }, []);
 
-  // Hide splash screen when ready
   useEffect(() => {
     const ready = (fontsLoaded || fontError) && status !== 'loading';
     if (ready) {
@@ -59,23 +53,11 @@ export default function RootLayout() {
     }
   }, [fontsLoaded, fontError, status]);
 
-  // Show loading while fonts load or auth initializes
   if ((!fontsLoaded && !fontError) || status === 'loading') {
     return (
-      <View
-        style={{
-          flex: 1,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: colors.dark,
-        }}
-      >
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.dark }}>
         <Logo size={72} color={colors.primary} style={{ marginBottom: 8 }} />
-        <ActivityIndicator
-          size="small"
-          color={colors.primary}
-          style={{ marginTop: 16 }}
-        />
+        <ActivityIndicator size="small" color={colors.primary} style={{ marginTop: 16 }} />
       </View>
     );
   }
@@ -84,15 +66,11 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <StatusBar style="dark" />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.background },
-          }}
-        >
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
           <Stack.Screen name="index" options={{ headerShown: false }} />
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="(host)" options={{ headerShown: false }} />
         </Stack>
       </QueryClientProvider>
     </SafeAreaProvider>

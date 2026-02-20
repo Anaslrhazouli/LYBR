@@ -54,7 +54,11 @@ export default function LoginScreen() {
     },
     onSuccess: async (data) => {
       await login(data.accessToken, data.user);
-      router.replace('/(tabs)/discover');
+      if (data.user.role === 'host') {
+        router.replace('/(host)/my-studios');
+      } else {
+        router.replace('/(tabs)/discover');
+      }
     },
     onError: (err: any) => {
       const message =

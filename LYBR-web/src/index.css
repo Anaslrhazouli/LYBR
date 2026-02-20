@@ -127,6 +127,15 @@ body {
   }
 }
 
+/* ─── Hide scrollbar for sliders ─── */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* ─── Focus ring ─── */
 :focus-visible {
   outline: 2px solid var(--color-primary);

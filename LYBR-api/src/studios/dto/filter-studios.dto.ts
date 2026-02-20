@@ -41,4 +41,8 @@ export class FilterStudiosDto {
   @IsOptional()
   @IsString()
   search?: string;
+
+  @IsOptional()
+  @IsString()
+  hostId?: string;
 }

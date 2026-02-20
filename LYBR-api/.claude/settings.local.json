@@ -6,7 +6,11 @@
       "Bash(python3:*)",
       "Bash(node -e:*)",
       "Bash(npx tsc:*)",
-      "Bash(npx expo install:*)"
+      "Bash(npx expo install:*)",
+      "Bash(\"c:/Users/anasl/Desktop/LYBR/LYBR-mobile/app/index.tsx\":*)",
+      "Bash(\"c:/Users/anasl/Desktop/LYBR/LYBR-mobile/app/_layout.tsx\":*)",
+      "Bash(npx vite build)",
+      "Bash(find:*)"
     ]
   }
 }

@@ -97,6 +97,11 @@ export class StudiosService {
       ];
     }
 
+    // Host filter
+    if (filters?.hostId) {
+      where.hostId = filters.hostId;
+    }
+
     return this.prisma.studio.findMany({
       where,
       orderBy: { createdAt: 'desc' },
@@ -123,6 +128,12 @@ export class StudiosService {
             id: true,
             name: true,
             category: true,
+          },
+        },
+        _count: {
+          select: {
+            bookings: true,
+            reviews: true,
           },
         },
       },
@@ -367,6 +378,66 @@ export class StudiosService {
         equipments: true,
       },
     });
+  }
+
+  async getTopRated() {
+    return this.prisma.studio.findMany({
+      orderBy: { rating: 'desc' },
+      take: 8,
+      include: {
+        host: {
+          select: { id: true, name: true, avatarUrl: true },
+        },
+        slots: {
+          where: { start: { gte: new Date() }, isBooked: false },
+          select: { id: true },
+        },
+      },
+    });
+  }
+
+  async getRecentlyBooked() {
+    const recentBookings = await this.prisma.booking.findMany({
+      orderBy: { createdAt: 'desc' },
+      distinct: ['studioId'],
+      take: 8,
+      select: { studioId: true },
+    });
+
+    const studioIds = recentBookings.map((b) => b.studioId);
+    if (!studioIds.length) {
+      return this.prisma.studio.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 8,
+        include: {
+          host: {
+            select: { id: true, name: true, avatarUrl: true },
+          },
+          slots: {
+            where: { start: { gte: new Date() }, isBooked: false },
+            select: { id: true },
+          },
+        },
+      });
+    }
+
+    const studios = await this.prisma.studio.findMany({
+      where: { id: { in: studioIds } },
+      include: {
+        host: {
+          select: { id: true, name: true, avatarUrl: true },
+        },
+        slots: {
+          where: { start: { gte: new Date() }, isBooked: false },
+          select: { id: true },
+        },
+      },
+    });
+
+    // Preserve the booking order
+    return studioIds
+      .map((id) => studios.find((s) => s.id === id))
+      .filter(Boolean);
   }
 
   // Slot Management Methods

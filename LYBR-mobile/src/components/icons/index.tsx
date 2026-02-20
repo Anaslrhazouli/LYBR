@@ -263,6 +263,15 @@ export const TabNotificationsOutline = createIcon(faCommentDotsRegular);
 export const TabProfileOutline = createIcon(faUserRegular);
 
 // ============================================
+// Host Tab Bar Icons
+// ============================================
+export const Building = createIcon(faBuildingRegular);
+export const TabHostStudios = createIcon(faBuildingRegular);
+export const TabHostStudiosOutline = createIcon(faBuildingRegular);
+export const TabHostSlots = createIcon(faCalendarPlus);
+export const TabHostSlotsOutline = createIcon(faCalendarPlus);
+
+// ============================================
 // Export raw icons for custom usage
 // ============================================
 export const icons = {
