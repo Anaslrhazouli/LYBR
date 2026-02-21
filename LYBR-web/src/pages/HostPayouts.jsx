@@ -120,7 +120,7 @@ function HostPayouts() {
           </div>
 
           <Button
-            variant="accent"
+            variant="primary"
             size="lg"
             onClick={() => navigate('/host/payouts/setup')}
             className="!rounded-lg !normal-case !tracking-normal"
@@ -183,7 +183,7 @@ function HostPayouts() {
           </div>
           {(earnings?.pendingPayout || 0) >= 50 && (
             <Button
-              variant="accent"
+              variant="primary"
               size="sm"
               onClick={() => {
                 setPayoutAmount(earnings.pendingPayout.toFixed(2));
@@ -361,7 +361,7 @@ function HostPayouts() {
               {t('common.cancel', 'Cancel')}
             </Button>
             <Button
-              variant="accent"
+              variant="primary"
               onClick={handleRequestPayout}
               disabled={requestPayoutMutation.isPending}
               className="flex-1 !rounded-lg !normal-case !tracking-normal"

@@ -11,6 +11,7 @@ import { Button, Card, Alert, Input, Select } from '../components/ui';
 import { MusicNote, Star, StarRating, Pen, Share, Heart, LocationDot, User, Xmark, ChevronLeft, ChevronRight, CalendarDays, Clock } from '../components/icons';
 import BookingWithPaymentModal from '../components/BookingWithPaymentModal';
 import EquipmentDisplay from '../components/EquipmentDisplay';
+import MiniStudioMap from '../components/map/MiniStudioMap';
 
 const fetchStudio = async (studioId) => {
   const { data } = await apiClient.get(`/studios/${studioId}`);
@@ -109,29 +110,61 @@ function StudioDetailPage() {
       <div className="grid gap-8 lg:grid-cols-[1.5fr_1fr] items-start">
         {/* Left: Studio Info */}
         <div className="space-y-8">
-          {/* Quick Stats Chips */}
-          <div className="flex flex-wrap items-center gap-3">
-            {/* Rating Chip */}
-            {studio.reviews?.length > 0 && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/30 text-sm font-medium text-dark">
-                <Star className="w-4 h-4 text-primary" />
-                {(studio.reviews.reduce((sum, r) => sum + r.rating, 0) / studio.reviews.length).toFixed(1)}
-              </span>
-            )}
-            
-            {/* Location Chip */}
-            {studio.address?.city && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/30 text-sm text-dark">
-                <LocationDot className="w-4 h-4 text-primary" />
-                {studio.address.street ? `${studio.address.street}, ${studio.address.city}` : studio.address.city}
-              </span>
-            )}
-            
-            {/* Host Chip */}
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/30 text-sm text-dark">
-              <User className="w-4 h-4 text-primary" />
-              {studio.host?.name ?? 'Unknown'}
-            </span>
+          {/* Studio info bar: Host + Location + Rating */}
+          <div className="grid grid-cols-1 sm:grid-cols-[auto_1fr_auto] gap-3">
+            {/* Host card */}
+            <div className="flex items-center gap-3 px-4 py-3.5 rounded-xl bg-white border border-dark/8 shadow-sm">
+              <div className="w-10 h-10 rounded-full overflow-hidden shrink-0 ring-2 ring-primary/15">
+                {studio.host?.avatarUrl ? (
+                  <img
+                    src={studio.host.avatarUrl}
+                    alt={studio.host.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-linear-to-br from-accent to-primary flex items-center justify-center">
+                    <span className="text-sm font-bold text-white uppercase">
+                      {(studio.host?.name ?? 'H').charAt(0)}
+                    </span>
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] text-muted uppercase tracking-wider leading-tight">{t('studio.hostedBy')}</p>
+                <p className="text-sm font-semibold text-dark truncate">{studio.host?.name ?? 'Unknown'}</p>
+              </div>
+            </div>
+
+            {/* Location */}
+            {studio.address?.city ? (
+              <div className="flex items-center gap-3 px-4 py-3.5 rounded-xl bg-white border border-dark/8 shadow-sm">
+                <div className="w-10 h-10 rounded-full bg-primary/8 flex items-center justify-center shrink-0">
+                  <LocationDot className="w-4 h-4 text-primary" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] text-muted uppercase tracking-wider leading-tight">{t('studio.location')}</p>
+                  <p className="text-sm font-semibold text-dark truncate">
+                    {studio.address.street ? `${studio.address.street}, ${studio.address.city}` : studio.address.city}
+                  </p>
+                </div>
+              </div>
+            ) : <div />}
+
+            {/* Rating */}
+            {studio.reviews?.length > 0 ? (
+              <div className="flex items-center gap-3 px-4 py-3.5 rounded-xl bg-white border border-dark/8 shadow-sm">
+                <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center shrink-0">
+                  <Star className="w-4 h-4 text-accent" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] text-muted uppercase tracking-wider leading-tight">{t('studio.rating', 'Rating')}</p>
+                  <p className="text-sm font-semibold text-dark">
+                    {(studio.reviews.reduce((sum, r) => sum + r.rating, 0) / studio.reviews.length).toFixed(1)}
+                    <span className="text-xs text-muted font-normal ml-1">({studio.reviews.length})</span>
+                  </p>
+                </div>
+              </div>
+            ) : <div />}
           </div>
 
           {/* Description */}
@@ -169,6 +202,26 @@ function StudioDetailPage() {
             </Card>
           )}
 
+          {/* Location Map */}
+          {studio.location && (
+            <div className="space-y-3">
+              <div>
+                <p className="text-xs uppercase tracking-widest text-primary">{t('studio.location')}</p>
+                <h2 className="font-display text-2xl text-dark">{t('studio.whereToFind')}</h2>
+              </div>
+              <MiniStudioMap
+                studio={studio}
+                onClick={() => navigate(`/map?studio=${studio.id}`)}
+              />
+              {studio.address?.city && (
+                <p className="text-xs text-muted flex items-center gap-1.5">
+                  <LocationDot className="w-3 h-3" />
+                  {studio.address.street ? `${studio.address.street}, ${studio.address.city}` : studio.address.city}
+                </p>
+              )}
+            </div>
+          )}
+
           {/* Equipment & Amenities */}
           {studio.equipments?.length > 0 && (
             <EquipmentDisplay equipments={studio.equipments} />
@@ -182,8 +235,8 @@ function StudioDetailPage() {
                 <h2 className="font-display text-2xl text-dark">{t('studio.reviews')}</h2>
               </div>
               {studio.reviews?.length > 0 && (
-                <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary/10">
-                  <Star className="w-5 h-5 text-primary" />
+                <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-accent/10">
+                  <Star className="w-5 h-5 text-accent" />
                   <span className="text-xl font-bold text-dark">
                     {(studio.reviews.reduce((sum, r) => sum + r.rating, 0) / studio.reviews.length).toFixed(1)}
                   </span>
@@ -203,7 +256,7 @@ function StudioDetailPage() {
                   >
                     <div className="flex items-start gap-3">
                       {/* Reviewer Avatar */}
-                      <div className="w-10 h-10 rounded-full bg-linear-to-br from-primary to-dark flex items-center justify-center shrink-0 overflow-hidden">
+                      <div className="w-10 h-10 rounded-full bg-linear-to-br from-accent to-primary flex items-center justify-center shrink-0 overflow-hidden">
                         {review.reviewer?.avatarUrl ? (
                           <img 
                             src={review.reviewer.avatarUrl} 
@@ -227,7 +280,7 @@ function StudioDetailPage() {
                             {[1, 2, 3, 4, 5].map((star) => (
                               <Star 
                                 key={star}
-                                className={`w-4 h-4 ${star <= review.rating ? 'text-primary' : 'text-dark/20'}`}
+                                className={`w-4 h-4 ${star <= review.rating ? 'text-accent' : 'text-dark/20'}`}
                               />
                             ))}
                           </div>
@@ -261,7 +314,7 @@ function StudioDetailPage() {
           <Card className="sticky top-6 border-2 border-primary/20">
             <Card.Body className="p-6 space-y-4">
               <div className="flex items-baseline">
-                <span className="text-2xl font-bold text-primary">{studio.priceHour}€</span>
+                <span className="text-2xl font-bold text-accent">{studio.priceHour}€</span>
                 <span className="text-sm text-muted">{t('studio.perHour')}</span>
               </div>
               <p className="text-sm text-muted">
@@ -467,7 +520,7 @@ function BookingWidget({ studio, studioId, onFeedback }) {
           {/* Price Header */}
           <div className="px-6 py-5 border-b border-dark/5">
             <div className="flex items-baseline">
-              <span className="text-3xl font-bold text-primary">{studio.priceHour}€</span>
+              <span className="text-3xl font-bold text-accent">{studio.priceHour}€</span>
               <span className="text-sm text-muted">{t('studio.perHour')}</span>
             </div>
             <p className="text-xs text-muted mt-1">{t('booking.chooseHoursFreely')}</p>
@@ -716,7 +769,7 @@ function SlotManager({ studioId }) {
             </span>
           </div>
 
-          <Button type="submit" variant="accent" disabled={createSlot.isPending} className="w-full">
+          <Button type="submit" variant="primary" disabled={createSlot.isPending} className="w-full">
             {createSlot.isPending ? t('studio.publishing') : t('studio.addAvailabilitySlot')}
           </Button>
         </form>

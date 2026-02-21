@@ -373,7 +373,7 @@ function StudioForm({ studio = null, isEdit = false }) {
               )}
               <Button 
                 type="submit" 
-                variant="accent"
+                variant="primary"
                 className={`${isEdit ? 'flex-1' : 'w-full'} text-base py-4`}
                 disabled={isSubmitting}
               >

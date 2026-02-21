@@ -28,7 +28,7 @@ function getLngLat(location) {
  * MapContainer — initializes a MapTiler (MapLibre) map and renders
  * studio markers with interactive popups.
  */
-function MapContainer({ studios = [], onNavigate }) {
+function MapContainer({ studios = [], onNavigate, initialSelectedId }) {
   const mapContainer = useRef(null);
   const map = useRef(null);
   const markersRef = useRef([]);
@@ -188,6 +188,26 @@ function MapContainer({ studios = [], onNavigate }) {
       });
     }
   }, [studios, mapReady, handleMarkerClick, selectedId]);
+
+  // Auto-select a studio when initialSelectedId is provided (e.g. from mini map click)
+  useEffect(() => {
+    if (!initialSelectedId || !mapReady || !map.current || studios.length === 0) return;
+
+    const target = studios.find((s) => String(s.id) === String(initialSelectedId));
+    if (!target) return;
+
+    const lngLat = getLngLat(target.location);
+    if (!lngLat) return;
+
+    // Small delay to let markers render first
+    const timer = setTimeout(() => {
+      handleMarkerClick(target, lngLat);
+    }, 300);
+
+    return () => clearTimeout(timer);
+    // Only run once when data is ready
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialSelectedId, mapReady, studios.length]);
 
   return (
     <>

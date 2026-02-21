@@ -131,6 +131,11 @@ export class StudiosService {
             category: true,
           },
         },
+        reviews: {
+          select: {
+            rating: true,
+          },
+        },
         _count: {
           select: {
             bookings: true,

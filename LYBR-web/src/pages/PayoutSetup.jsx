@@ -173,7 +173,7 @@ function PayoutSetup() {
 
             <Button
               type="submit"
-              variant="accent"
+              variant="primary"
               className="w-full !rounded-lg !normal-case !tracking-normal"
               disabled={saveIbanMutation.isPending}
             >
@@ -270,7 +270,7 @@ function PayoutSetup() {
 
           <Button
             type="submit"
-            variant="accent"
+            variant="primary"
             className="w-full !rounded-lg !normal-case !tracking-normal"
             disabled={saveIbanMutation.isPending}
           >

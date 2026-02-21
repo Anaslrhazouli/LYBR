@@ -66,8 +66,8 @@ function CheckoutForm({ amount, onSuccess, onError, onCancel }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       {/* Amount Display */}
-      <div className="text-center py-4 bg-gradient-to-br from-primary/5 to-primary/10 rounded-2xl border border-primary/20">
-        <p className="text-xs font-semibold tracking-wider text-primary/70 uppercase mb-1">
+      <div className="text-center py-4 bg-gradient-to-br from-accent/5 to-accent/10 rounded-2xl border border-accent/20">
+        <p className="text-xs font-semibold tracking-wider text-accent/70 uppercase mb-1">
           {t('payment.totalAmount')}
         </p>
         <p className="text-4xl font-bold text-dark">
@@ -201,7 +201,7 @@ export function PaymentForm({
     appearance: {
       theme: 'stripe',
       variables: {
-        colorPrimary: '#FB350E',
+        colorPrimary: '#29235C',
         colorBackground: '#ffffff',
         colorText: '#29235C',
         colorDanger: '#df1b41',
@@ -215,8 +215,8 @@ export function PaymentForm({
           boxShadow: 'none',
         },
         '.Input:focus': {
-          border: '1px solid #FB350E',
-          boxShadow: '0 0 0 2px rgba(251, 53, 14, 0.1)',
+          border: '1px solid #29235C',
+          boxShadow: '0 0 0 2px rgba(41, 35, 92, 0.1)',
         },
         '.Label': {
           fontWeight: '600',
@@ -227,11 +227,11 @@ export function PaymentForm({
           border: '1px solid #e5e7eb',
         },
         '.Tab:hover': {
-          border: '1px solid #FB350E',
+          border: '1px solid #29235C',
         },
         '.Tab--selected': {
-          border: '1px solid #FB350E',
-          backgroundColor: 'rgba(251, 53, 14, 0.05)',
+          border: '1px solid #29235C',
+          backgroundColor: 'rgba(41, 35, 92, 0.05)',
         },
       },
     },

@@ -120,7 +120,7 @@ function StudioSlider({ studios, loading }) {
         onClick={() => scroll(-1)}
         className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-10 w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center opacity-0 group-hover/slider:opacity-100 transition-opacity hover:bg-[#F2F4F5]"
       >
-        <ChevronLeft className="w-5 h-5 text-[#29235C]" />
+        <ChevronLeft className="w-5 h-5 text-primary" />
       </button>
 
       <div
@@ -157,13 +157,13 @@ function StudioSlider({ studios, loading }) {
                   {(studio.address?.city) || 'Lyon'}
                 </span>
               </div>
-              <span className="text-sm text-[#FB350E]" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              <span className="text-sm text-accent" style={{ fontFamily: 'Poppins, sans-serif' }}>
                 {studio.priceHour ? `${studio.priceHour}€/heure` : ''}
               </span>
               <span className="text-sm text-black mt-1" style={{ fontFamily: 'Poppins, sans-serif' }}>
                 {studio.slots?.length || 0} créneaux disponibles cette semaine
               </span>
-              <button className="mt-auto w-full py-3 bg-[#29235C] text-white rounded-lg text-base font-normal hover:bg-[#1e1947] transition-colors" style={{ fontFamily: 'Poppins, sans-serif' }}>
+              <button className="mt-auto w-full py-3 bg-primary text-white rounded-lg text-base font-normal hover:bg-primary/90 transition-colors" style={{ fontFamily: 'Poppins, sans-serif' }}>
                 Réserver
               </button>
             </div>
@@ -175,7 +175,7 @@ function StudioSlider({ studios, loading }) {
         onClick={() => scroll(1)}
         className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-10 w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center opacity-0 group-hover/slider:opacity-100 transition-opacity hover:bg-[#F2F4F5]"
       >
-        <ChevronRight className="w-5 h-5 text-[#29235C]" />
+        <ChevronRight className="w-5 h-5 text-primary" />
       </button>
     </div>
   );
@@ -227,7 +227,7 @@ function TestimonialSlider() {
             {/* Name + genre */}
             <div className="mb-4">
               <h4
-                className="text-xl font-semibold text-[#FB350E] mb-1"
+                className="text-xl font-semibold text-accent mb-1"
                 style={{ fontSize: 20, letterSpacing: '0.5px' }}
               >
                 {artist.name}
@@ -252,7 +252,7 @@ function TestimonialSlider() {
       <div className="flex items-center justify-center gap-4 mt-8">
         <button
           onClick={() => go(-1)}
-          className="w-[46px] h-[46px] rounded-full border-2 border-[#29235C] flex items-center justify-center hover:bg-[#29235C] hover:text-white transition-colors text-[#29235C]"
+          className="w-[46px] h-[46px] rounded-full border-2 border-primary flex items-center justify-center hover:bg-primary hover:text-white transition-colors text-primary"
         >
           <ChevronLeft className="w-5 h-5" />
         </button>
@@ -264,7 +264,7 @@ function TestimonialSlider() {
               key={i}
               onClick={() => setActive(i)}
               className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
-                i === active ? 'bg-[#FB350E] w-7' : 'bg-[#29235C]/30 hover:bg-[#29235C]/50'
+                i === active ? 'bg-accent w-7' : 'bg-primary/30 hover:bg-primary/50'
               }`}
             />
           ))}
@@ -272,7 +272,7 @@ function TestimonialSlider() {
 
         <button
           onClick={() => go(1)}
-          className="w-[46px] h-[46px] rounded-full border-2 border-[#29235C] flex items-center justify-center hover:bg-[#29235C] hover:text-white transition-colors text-[#29235C]"
+          className="w-[46px] h-[46px] rounded-full border-2 border-primary flex items-center justify-center hover:bg-primary hover:text-white transition-colors text-primary"
         >
           <ChevronRight className="w-5 h-5" />
         </button>
@@ -307,13 +307,13 @@ export default function HomePage() {
         </Link>
 
         <div className="flex items-center gap-12 ml-auto">
-          <Link to="/" className="text-xl font-semibold text-white hover:text-[#FB350E] transition-colors">
+          <Link to="/" className="text-xl font-semibold text-white hover:text-accent transition-colors">
             Accueil
           </Link>
-          <Link to="/discover" className="text-xl font-semibold text-white hover:text-[#FB350E] transition-colors">
+          <Link to="/discover" className="text-xl font-semibold text-white hover:text-accent transition-colors">
             Découvrir
           </Link>
-          <Link to="/discover" className="text-xl font-semibold text-[#FB350E] transition-colors">
+          <Link to="/discover" className="text-xl font-semibold text-accent transition-colors">
             Rechercher un studio
           </Link>
         </div>
@@ -346,7 +346,7 @@ export default function HomePage() {
           </p>
           <Link
             to="/discover"
-            className="inline-flex items-center justify-center px-12 py-4 bg-[#FB350E] text-white text-xl font-medium rounded-lg hover:bg-[#e02e0a] transition-colors"
+            className="inline-flex items-center justify-center px-12 py-4 bg-accent text-white text-xl font-medium rounded-lg hover:bg-accent/90 transition-colors"
             style={{ fontSize: 20, height: 56, minWidth: 325 }}
           >
             Rechercher un studio
@@ -406,7 +406,7 @@ export default function HomePage() {
             <div className="flex-1 space-y-4">
               {/* Step 1 */}
               <div className="flex items-start gap-6">
-                <span className="text-[#FB350E] font-bold shrink-0" style={{ fontSize: 125, lineHeight: '188px' }}>
+                <span className="text-accent font-bold shrink-0" style={{ fontSize: 125, lineHeight: '188px' }}>
                   1.
                 </span>
                 <div className="pt-14">
@@ -421,7 +421,7 @@ export default function HomePage() {
 
               {/* Step 2 */}
               <div className="flex items-start gap-6">
-                <span className="text-[#FB350E] font-bold shrink-0" style={{ fontSize: 125, lineHeight: '188px' }}>
+                <span className="text-accent font-bold shrink-0" style={{ fontSize: 125, lineHeight: '188px' }}>
                   2.
                 </span>
                 <div className="pt-14">
@@ -436,7 +436,7 @@ export default function HomePage() {
 
               {/* Step 3 */}
               <div className="flex items-start gap-6">
-                <span className="text-[#FB350E] font-bold shrink-0" style={{ fontSize: 125, lineHeight: '188px' }}>
+                <span className="text-accent font-bold shrink-0" style={{ fontSize: 125, lineHeight: '188px' }}>
                   3.
                 </span>
                 <div className="pt-14">

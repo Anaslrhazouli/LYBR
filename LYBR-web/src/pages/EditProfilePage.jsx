@@ -168,7 +168,7 @@ function EditProfilePage() {
               />
             ) : null}
             <div 
-              className={`w-24 h-24 rounded-full bg-linear-to-br from-primary to-dark flex items-center justify-center ring-4 ring-primary/10 ${formData.avatarUrl ? 'hidden' : ''}`}
+              className={`w-24 h-24 rounded-full bg-linear-to-br from-accent to-primary flex items-center justify-center ring-4 ring-primary/10 ${formData.avatarUrl ? 'hidden' : ''}`}
             >
               <span className="text-3xl font-bold text-white uppercase">
                 {formData.name?.charAt(0) || '?'}

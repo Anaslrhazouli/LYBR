@@ -64,7 +64,7 @@ function ProfilePage() {
               className="w-28 h-28 rounded-full object-cover ring-4 ring-primary/20"
             />
           ) : (
-            <div className="w-28 h-28 rounded-full bg-linear-to-br from-primary to-dark flex items-center justify-center ring-4 ring-primary/20">
+            <div className="w-28 h-28 rounded-full bg-linear-to-br from-accent to-primary flex items-center justify-center ring-4 ring-primary/20">
               <span className="text-4xl font-bold text-white uppercase">
                 {profile.name?.charAt(0) || '?'}
               </span>

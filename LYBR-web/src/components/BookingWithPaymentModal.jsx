@@ -802,7 +802,7 @@ export function BookingWithPaymentModal({ slot, studio, onClose, onSuccess }) {
                   appearance: {
                     theme: 'stripe',
                     variables: {
-                      colorPrimary: '#FB350E',
+                      colorPrimary: '#29235C',
                       fontFamily: 'Satoshi, system-ui, sans-serif',
                     },
                   },

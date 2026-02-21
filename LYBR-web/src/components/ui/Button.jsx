@@ -10,15 +10,15 @@ export function Button({
 
   const variants = {
     primary:
-      'bg-dark text-surface hover:bg-dark/90 active:scale-[0.97]',
+      'bg-primary text-white hover:bg-primary/90 active:scale-[0.97]',
     secondary:
-      'bg-transparent text-dark border-2 border-dark hover:bg-dark hover:text-surface active:scale-[0.97]',
+      'bg-transparent text-primary border-2 border-primary hover:bg-primary hover:text-white active:scale-[0.97]',
     accent:
-      'bg-primary text-white hover:bg-primary/90 active:scale-[0.97]',
+      'bg-accent text-white hover:bg-accent/90 active:scale-[0.97]',
     danger:
-      'bg-primary text-white hover:bg-primary/90 active:scale-[0.97]',
+      'bg-accent text-white hover:bg-accent/90 active:scale-[0.97]',
     ghost:
-      'bg-transparent text-muted hover:text-dark',
+      'bg-transparent text-muted hover:text-primary',
   };
 
   const sizes = {

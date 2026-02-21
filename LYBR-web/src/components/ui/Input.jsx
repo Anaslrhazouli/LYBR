@@ -12,7 +12,7 @@ export function Input({
         </label>
       )}
       <input
-        className={`w-full px-4 py-3 rounded-xl border-2 border-ink/10 bg-surface text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none transition-colors ${
+        className={`w-full px-4 py-3 rounded-xl border-2 border-ink/10 bg-surface text-ink placeholder:text-muted/60 focus:border-primary focus:outline-none transition-colors ${
           error ? 'border-coral' : ''
         } ${className}`}
         {...props}

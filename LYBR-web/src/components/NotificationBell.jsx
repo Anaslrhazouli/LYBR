@@ -177,7 +177,7 @@ export function NotificationBell() {
         
         {/* Badge */}
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold text-white bg-primary rounded-full">
+          <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold text-white bg-accent rounded-full">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}
@@ -220,7 +220,7 @@ export function NotificationBell() {
                     key={notification.id}
                     onClick={() => handleNotificationClick(notification)}
                     className={`px-4 py-3 border-b border-dark/5 cursor-pointer transition-colors hover:bg-dark/5 ${
-                      !notification.read ? 'bg-primary/5' : ''
+                      !notification.read ? 'bg-accent/5' : ''
                     }`}
                   >
                     <div className="flex gap-3">
@@ -236,7 +236,7 @@ export function NotificationBell() {
                             {title}
                           </p>
                           {!notification.read && (
-                            <span className="flex-shrink-0 w-2 h-2 mt-1.5 bg-primary rounded-full" />
+                            <span className="flex-shrink-0 w-2 h-2 mt-1.5 bg-accent rounded-full" />
                           )}
                         </div>
                         <p className="text-sm text-dark/60 truncate">{message}</p>

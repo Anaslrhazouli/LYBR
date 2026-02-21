@@ -87,7 +87,7 @@ function MyStudios() {
         <p className="text-muted max-w-md mx-auto">
           {t('myStudios.createFirstDesc')}
         </p>
-        <Button variant="accent" onClick={() => navigate('/create-studio')}>
+        <Button variant="primary" onClick={() => navigate('/create-studio')}>
           {t('myStudios.createStudio')}
         </Button>
       </section>
@@ -101,7 +101,7 @@ function MyStudios() {
           <p className="text-xs uppercase tracking-widest text-primary">{t('myStudios.hostDashboard')}</p>
           <h1 className="font-display text-4xl text-dark">{t('myStudios.title')}</h1>
         </div>
-        <Button variant="accent" onClick={() => navigate('/create-studio')}>
+        <Button variant="primary" onClick={() => navigate('/create-studio')}>
           {t('myStudios.newStudio')}
         </Button>
       </header>
@@ -144,7 +144,7 @@ function MyStudios() {
                         <p className="text-sm text-muted line-clamp-2 mt-1">{studio.description}</p>
                       </div>
                       {studio.priceHour && (
-                        <span className="text-sm font-bold text-primary whitespace-nowrap">
+                        <span className="text-sm font-bold text-accent whitespace-nowrap">
                           {studio.priceHour}€/h
                         </span>
                       )}

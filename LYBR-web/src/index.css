@@ -7,13 +7,13 @@
 ─────────────────────────────────────── */
 
 @theme {
-  /* Core palette */
+  /* Core palette — dark blue primary, red accent */
   --color-surface: #F2F4F5;
   --color-surface-raised: #ffffff;
   --color-ink: #000000;
   --color-muted: #29235C99;
-  --color-accent: #9d230b;
-  --color-primary: #FB350E;
+  --color-accent: #FB350E;
+  --color-primary: #29235C;
   --color-dark: #29235C;
   --color-light: #F2F4F5;
   --color-coral: #FB350E;

@@ -181,7 +181,7 @@ function Register({ onRegistered, onSwitchToLogin }) {
 
             <Button
               type="submit"
-              variant="accent"
+              variant="primary"
               className="w-full py-3.5! text-base! font-bold!"
               disabled={loading}
             >

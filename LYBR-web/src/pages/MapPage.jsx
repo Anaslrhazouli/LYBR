@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { MapContainer } from '../components/map';
@@ -24,6 +24,8 @@ const fetchStudios = async (filters) => {
 function MapPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialStudioId = searchParams.get('studio');
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState({
     search: '',
@@ -70,6 +72,7 @@ function MapPage() {
       <MapContainer
         studios={studiosWithLocation}
         onNavigate={(path) => navigate(path)}
+        initialSelectedId={initialStudioId}
       />
 
       {/* Top bar — solid white container, always visible */}

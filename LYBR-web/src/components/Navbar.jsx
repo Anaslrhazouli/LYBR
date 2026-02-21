@@ -80,8 +80,8 @@ function Navbar({ user, onLogout }) {
                   <li key={item.path}>
                     <Link
                       to={item.path}
-                      className={`text-sm font-medium transition-colors hover:text-primary ${
-                        isActive(item.path) ? 'text-dark font-semibold' : 'text-muted'
+                      className={`text-sm font-medium transition-colors hover:text-accent ${
+                        isActive(item.path) ? 'text-primary font-semibold' : 'text-muted'
                       }`}
                     >
                       {item.label}
@@ -108,7 +108,7 @@ function Navbar({ user, onLogout }) {
                   {user.role === 'artist' && (
                     <Link
                       to="/map"
-                      className="p-2 text-muted hover:text-primary transition-colors rounded-full hover:bg-primary/5"
+                      className="p-2 text-muted hover:text-accent transition-colors rounded-full hover:bg-accent/5"
                       title={t('map.viewOnMap', 'View on Map')}
                     >
                       <MapLocationDot className="w-4 h-4" />
@@ -121,7 +121,7 @@ function Navbar({ user, onLogout }) {
                 {/* Profile Dropdown Trigger (simplified) */}
                 <div className="flex items-center gap-3 pl-2 group cursor-pointer relative">
                   <Link to="/profile" className="block">
-                    <div className="w-9 h-9 rounded-full bg-linear-to-br from-primary to-dark p-0.5 transition-transform group-hover:scale-105">
+                    <div className="w-9 h-9 rounded-full bg-linear-to-br from-accent to-primary p-0.5 transition-transform group-hover:scale-105">
                       <div className="w-full h-full rounded-full bg-surface overflow-hidden">
                         {user.avatarUrl ? (
                           <img src={user.avatarUrl} alt={user.name} className="w-full h-full object-cover" />
@@ -171,7 +171,7 @@ function Navbar({ user, onLogout }) {
           <div className="flex flex-col gap-6 h-full overflow-y-auto pb-8">
             {/* Profile Header */}
             <div className="flex items-center gap-4 pb-6 border-b border-dark/5">
-              <div className="w-12 h-12 rounded-full bg-linear-to-br from-primary to-dark p-0.5">
+              <div className="w-12 h-12 rounded-full bg-linear-to-br from-accent to-primary p-0.5">
                 <div className="w-full h-full rounded-full bg-white overflow-hidden">
                   {user.avatarUrl ? (
                     <img src={user.avatarUrl} alt={user.name} className="w-full h-full object-cover" />
@@ -184,7 +184,7 @@ function Navbar({ user, onLogout }) {
               </div>
               <div>
                 <h3 className="font-display text-xl text-dark">{user.name}</h3>
-                <Link to="/profile" className="text-xs text-primary font-medium hover:underline" onClick={() => setIsMobileMenuOpen(false)}>
+                <Link to="/profile" className="text-xs text-accent font-medium hover:underline" onClick={() => setIsMobileMenuOpen(false)}>
                   {t('nav.viewProfile', 'View Profile')}
                 </Link>
               </div>
@@ -198,7 +198,7 @@ function Navbar({ user, onLogout }) {
                     to={item.path}
                     onClick={() => setIsMobileMenuOpen(false)}
                     className={`text-lg font-medium ${
-                      isActive(item.path) ? 'text-primary' : 'text-dark'
+                      isActive(item.path) ? 'text-accent' : 'text-dark'
                     }`}
                   >
                     {item.label}
@@ -208,7 +208,7 @@ function Navbar({ user, onLogout }) {
               {user.role === 'host' && (
                 <li>
                   <Link to="/create-studio" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-2 text-lg font-medium text-dark">
-                    <Plus className="w-4 h-4 text-primary" />
+                    <Plus className="w-4 h-4 text-accent" />
                     {t('nav.newStudio')}
                   </Link>
                 </li>
@@ -216,7 +216,7 @@ function Navbar({ user, onLogout }) {
               {user.role === 'artist' && (
                 <li>
                   <Link to="/map" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-2 text-lg font-medium text-dark">
-                    <MapLocationDot className="w-4 h-4 text-primary" />
+                    <MapLocationDot className="w-4 h-4 text-accent" />
                     {t('map.viewOnMap', 'View on Map')}
                   </Link>
                 </li>

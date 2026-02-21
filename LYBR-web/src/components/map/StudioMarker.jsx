@@ -18,7 +18,7 @@ function StudioMarker({ studio, isSelected = false }) {
         className={`
           w-14 h-14 rounded-full p-[3px] transition-transform duration-200
           ${isSelected
-            ? 'bg-gradient-to-br from-primary to-[#d42d0b] scale-110 shadow-lg shadow-primary/40'
+            ? 'bg-gradient-to-br from-accent to-[#d42d0b] scale-110 shadow-lg shadow-accent/40'
             : 'bg-gradient-to-br from-dark/80 to-dark/40 group-hover:scale-110'
           }
         `}
@@ -46,7 +46,7 @@ function StudioMarker({ studio, isSelected = false }) {
           flex items-center gap-0.5 px-1.5 py-0.5
           rounded-full text-[10px] font-bold shadow-md
           ${isSelected
-            ? 'bg-primary text-white'
+            ? 'bg-accent text-white'
             : 'bg-dark/90 text-white'
           }
         `}>
