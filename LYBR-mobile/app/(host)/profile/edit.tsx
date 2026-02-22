@@ -163,7 +163,7 @@ export default function HostEditProfileScreen() {
               </View>
             </Pressable>
             <Pressable onPress={handleChangeAvatar} style={{ marginTop: 12 }}>
-              <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.primary }}>
+              <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.accent }}>
                 {avatarUploadMutation.isPending ? 'Upload...' : 'Changer la photo'}
               </Text>
             </Pressable>

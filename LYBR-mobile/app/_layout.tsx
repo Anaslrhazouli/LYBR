@@ -2,7 +2,8 @@ import '../global.css';
 import { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { queryClient } from '../src/services/queryClient';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { View, ActivityIndicator } from 'react-native';
@@ -13,14 +14,6 @@ import { Logo } from '../src/components/ui/Logo';
 
 SplashScreen.preventAutoHideAsync();
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 1000 * 60 * 5,
-      retry: 2,
-    },
-  },
-});
 
 export default function RootLayout() {
   const { initialize, status } = useAuthStore();
@@ -56,8 +49,8 @@ export default function RootLayout() {
   if ((!fontsLoaded && !fontError) || status === 'loading') {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.dark }}>
-        <Logo size={72} color={colors.primary} style={{ marginBottom: 8 }} />
-        <ActivityIndicator size="small" color={colors.primary} style={{ marginTop: 16 }} />
+        <Logo size={72} color={colors.accent} style={{ marginBottom: 8 }} />
+        <ActivityIndicator size="small" color={colors.accent} style={{ marginTop: 16 }} />
       </View>
     );
   }

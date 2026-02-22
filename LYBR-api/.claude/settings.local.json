@@ -10,7 +10,11 @@
       "Bash(\"c:/Users/anasl/Desktop/LYBR/LYBR-mobile/app/index.tsx\":*)",
       "Bash(\"c:/Users/anasl/Desktop/LYBR/LYBR-mobile/app/_layout.tsx\":*)",
       "Bash(npx vite build)",
-      "Bash(find:*)"
+      "Bash(find:*)",
+      "Bash(head:*)",
+      "Bash(wc:*)",
+      "Bash(done)",
+      "Bash(cat:*)"
     ]
   }
 }

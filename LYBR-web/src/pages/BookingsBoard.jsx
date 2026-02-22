@@ -266,7 +266,7 @@ function BookingsBoard() {
                   {t(`bookings.${status.key}`)}
                 </span>
                 {/* Reviewed Badge overlay */}
-                {user.role === 'artist' && booking.review && (
+                {booking.review && (
                   <span className="absolute top-3 left-3 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-warning/90 text-white backdrop-blur-sm">
                     <Star className="w-3 h-3" />
                     {booking.review.rating}/5

@@ -308,7 +308,7 @@ export default function RefundModal({
                 {/* No-show */}
                 <View style={styles.policyTier}>
                   <Text style={styles.policyTierText}>
-                    No-show : 0% remboursé
+                    Absence le jour J : Aucun remboursement
                   </Text>
                 </View>
               </View>
@@ -342,8 +342,8 @@ export default function RefundModal({
                 <Switch
                   value={confirmed}
                   onValueChange={setConfirmed}
-                  trackColor={{ false: colors.border, true: `${colors.primary}40` }}
-                  thumbColor={confirmed ? colors.primary : colors.muted}
+                  trackColor={{ false: colors.border, true: `${colors.accent}40` }}
+                  thumbColor={confirmed ? colors.accent : colors.muted}
                   ios_backgroundColor={colors.border}
                 />
                 <Text style={styles.confirmationText}>

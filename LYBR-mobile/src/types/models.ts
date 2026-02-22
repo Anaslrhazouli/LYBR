@@ -81,10 +81,21 @@ export interface Booking {
   status: BookingStatus;
   paymentIntentId?: string;
   paymentStatus?: string;
+  paymentHistory?: {
+    events?: Array<{
+      type: 'refund' | 'declined';
+      cancelledBy?: 'host' | 'artist';
+      percentage?: number;
+      amount?: number;
+      reason?: string;
+      timestamp?: string;
+    }>;
+  };
   canReview?: boolean;
   review?: {
     id: string;
     rating: number;
+    comment?: string;
   };
   createdAt: string;
   updatedAt?: string;

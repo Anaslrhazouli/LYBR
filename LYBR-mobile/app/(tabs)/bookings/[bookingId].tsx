@@ -433,7 +433,7 @@ export default function BookingDetailPage() {
           <View style={styles.sessionCard}>
             {/* Date row */}
             <View style={styles.sessionDateRow}>
-              <CalendarIcon size={16} color={colors.primary} />
+              <CalendarIcon size={16} color={colors.accent} />
               <Text style={styles.sessionDateText}>
                 {startDate ? format(startDate, 'EEEE d MMMM yyyy', { locale: fr }) : '-'}
               </Text>
@@ -449,7 +449,7 @@ export default function BookingDetailPage() {
               </View>
               
               <View style={styles.sessionDurationPill}>
-                <Clock size={14} color={colors.primary} />
+                <Clock size={14} color={colors.accent} />
                 <Text style={styles.sessionDurationPillText}>{duration}h</Text>
               </View>
               
@@ -565,6 +565,53 @@ export default function BookingDetailPage() {
             </View>
           </View>
         )}
+
+        {/* Cancellation / Refund Info */}
+        {(booking.status === 'cancelled' || booking.status === 'refunded') && (() => {
+          const events = booking.paymentHistory?.events ?? [];
+          const refundEvent = [...events].reverse().find(e => e.type === 'refund');
+          const declineEvent = [...events].reverse().find(e => e.type === 'declined');
+          const event = refundEvent || declineEvent;
+          const cancelledBy = event?.cancelledBy;
+          const percentage = refundEvent?.percentage;
+          const refundAmount = refundEvent?.amount != null ? (Number(refundEvent.amount) / 100).toFixed(2) : null;
+
+          let title = '';
+          let subtitle = '';
+          let accentColor: string = colors.muted;
+
+          if (declineEvent && !refundEvent) {
+            title = 'Annulée par le propriétaire';
+            subtitle = 'Remboursement intégral (100%)';
+            accentColor = colors.error;
+          } else if (cancelledBy === 'host') {
+            title = 'Annulée par le studio';
+            subtitle = `Remboursement intégral (100%)${refundAmount ? ` — ${refundAmount} €` : ''}`;
+            accentColor = colors.success;
+          } else if (cancelledBy === 'artist') {
+            title = 'Vous avez annulé cette réservation';
+            subtitle = `Remboursé à ${percentage ?? 0}%${refundAmount ? ` — ${refundAmount} €` : ''}`;
+            accentColor = percentage && percentage >= 50 ? colors.success : colors.warning;
+          } else {
+            title = booking.status === 'refunded' ? 'Réservation remboursée' : 'Annulée par le propriétaire';
+            subtitle = booking.status === 'cancelled' ? 'Remboursement intégral (100%)' : '';
+            accentColor = colors.error;
+          }
+
+          return (
+            <View style={styles.section}>
+              <View style={[styles.refundInfoCard, { backgroundColor: accentColor + '10' }]}>
+                <View style={[styles.refundInfoIcon, { backgroundColor: accentColor + '20' }]}>
+                  <AlertTriangle size={18} color={accentColor} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.refundInfoTitle, { color: accentColor }]}>{title}</Text>
+                  {subtitle ? <Text style={styles.refundInfoSubtitle}>{subtitle}</Text> : null}
+                </View>
+              </View>
+            </View>
+          );
+        })()}
 
         {/* Spacer for bottom buttons */}
         <View style={{ height: 180 }} />
@@ -871,7 +918,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: `${colors.primary}15`,
+    backgroundColor: `${colors.accent}15`,
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 8,
@@ -880,7 +927,7 @@ const styles = StyleSheet.create({
   sessionDurationPillText: {
     fontFamily: 'Satoshi-Bold',
     fontSize: 14,
-    color: colors.primary,
+    color: colors.accent,
   },
   // Details
   detailsCard: {
@@ -1009,7 +1056,7 @@ const styles = StyleSheet.create({
   priceTotalValue: {
     fontFamily: 'Satoshi-Bold',
     fontSize: 28,
-    color: colors.primary,
+    color: colors.accent,
   },
   // Review
   reviewCard: {
@@ -1032,6 +1079,32 @@ const styles = StyleSheet.create({
     fontFamily: 'Satoshi-Regular',
     fontSize: 14,
     color: colors.muted,
+  },
+  // Refund / Cancellation Info
+  refundInfoCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 14,
+    padding: 16,
+  },
+  refundInfoIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  refundInfoTitle: {
+    fontFamily: 'Satoshi-Bold',
+    fontSize: 14,
+    color: colors.dark,
+  },
+  refundInfoSubtitle: {
+    fontFamily: 'Satoshi-Medium',
+    fontSize: 13,
+    color: colors.muted,
+    marginTop: 2,
   },
   // Footer - Compact Action Bar
   footer: {

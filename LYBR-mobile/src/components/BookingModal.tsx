@@ -174,14 +174,14 @@ function SuccessAnimation({ studioName, slotStart, slotEnd }: { studioName: stri
         {/* Booking Details */}
         <View style={styles.successDetails}>
           <View style={styles.successDetailItem}>
-            <CalendarDays size={18} color={colors.primary} />
+            <CalendarDays size={18} color={colors.accent} />
             <Text style={styles.successDetailText}>
               {format(slotStart, 'EEEE d MMMM', { locale: fr })}
             </Text>
           </View>
           <View style={styles.successDetailDivider} />
           <View style={styles.successDetailItem}>
-            <Clock size={18} color={colors.primary} />
+            <Clock size={18} color={colors.accent} />
             <Text style={styles.successDetailText}>
               {format(slotStart, 'HH:mm')} – {format(slotEnd, 'HH:mm')}
             </Text>
@@ -774,7 +774,7 @@ export function BookingModal({ visible, slot, studio, availableSlots = [], onClo
             {step === 'select' && (
               <>
                 <Button
-                  variant="accent"
+                  variant="primary"
                   size="lg"
                   fullWidth
                   onPress={handleProceedToPayment}
@@ -804,7 +804,7 @@ export function BookingModal({ visible, slot, studio, availableSlots = [], onClo
                   Retour
                 </Button>
                 <Button
-                  variant="accent"
+                  variant="primary"
                   size="lg"
                   onPress={handleOpenPayment}
                   disabled={isLoading}
@@ -831,7 +831,7 @@ export function BookingModal({ visible, slot, studio, availableSlots = [], onClo
         {step === 'success' && (
           <View style={styles.footer}>
             <Button
-              variant="accent"
+              variant="primary"
               size="lg"
               fullWidth
               onPress={() => {
@@ -990,8 +990,8 @@ const styles = StyleSheet.create({
     position: 'relative' as const,
   },
   slotSelectorCardSelected: {
-    borderColor: colors.primary,
-    backgroundColor: `${colors.primary}08`,
+    borderColor: colors.accent,
+    backgroundColor: `${colors.accent}08`,
   },
   slotSelectorDate: {
     fontFamily: 'Satoshi-Medium',
@@ -1009,7 +1009,7 @@ const styles = StyleSheet.create({
     color: colors.dark,
   },
   slotSelectorTimeSelected: {
-    color: colors.primary,
+    color: colors.accent,
   },
   slotSelectorCheck: {
     position: 'absolute' as const,
@@ -1018,7 +1018,7 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.accent,
     justifyContent: 'center' as const,
     alignItems: 'center' as const,
   },
@@ -1082,7 +1082,7 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   timePickerOptionSelected: {
-    backgroundColor: `${colors.primary}10`,
+    backgroundColor: `${colors.accent}10`,
   },
   timePickerOptionText: {
     fontFamily: 'Satoshi-Medium',
@@ -1090,7 +1090,7 @@ const styles = StyleSheet.create({
     color: colors.dark,
   },
   timePickerOptionTextSelected: {
-    color: colors.primary,
+    color: colors.accent,
     fontFamily: 'Satoshi-Bold',
   },
   durationBadgeContainer: {

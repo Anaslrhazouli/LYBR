@@ -54,7 +54,7 @@ function TabItem({ routeName, isFocused, onPress, onLongPress }: TabItemProps) {
       onPress={onPress}
       onLongPress={onLongPress}
       style={styles.tabButton}
-      android_ripple={{ color: colors.primaryAlpha[10], borderless: true, radius: 40 }}
+      android_ripple={{ color: colors.accentAlpha[10], borderless: true, radius: 40 }}
     >
       <View style={styles.tabContent}>
         <Animated.View style={animatedIconStyle}>

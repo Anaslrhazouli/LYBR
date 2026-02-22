@@ -47,10 +47,10 @@ export function Avatar({ src, name = '', size = 'md' }: AvatarProps) {
 
   return (
     <View
-      className={`${style.container} rounded-full bg-primary/15 items-center justify-center`}
+      className={`${style.container} rounded-full bg-accent/15 items-center justify-center`}
       style={{ width: dimension, height: dimension }}
     >
-      <Text className={`${style.text} font-sans-bold text-primary`}>
+      <Text className={`${style.text} font-sans-bold text-accent`}>
         {getInitials(name)}
       </Text>
     </View>

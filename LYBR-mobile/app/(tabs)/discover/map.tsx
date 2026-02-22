@@ -62,7 +62,7 @@ function StudioMarkerView({
 }) {
   const imageUrl = getStudioImage(studio);
   const rating = studio.rating ?? 0;
-  const borderColor = isSelected ? colors.primary : colors.dark;
+  const borderColor = isSelected ? colors.accent : colors.dark;
 
   return (
     <View style={styles.markerContainer}>
@@ -546,7 +546,7 @@ const styles = StyleSheet.create({
   cardPrice: {
     fontFamily: 'Satoshi-Bold',
     fontSize: 16,
-    color: colors.primary,
+    color: colors.accent,
     marginTop: 8,
   },
   cardPriceUnit: {

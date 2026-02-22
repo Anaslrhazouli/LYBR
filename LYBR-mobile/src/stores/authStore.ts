@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import axios from 'axios';
 import { storage } from '../services/storage';
 import { apiClient } from '../services/api/client';
+import { queryClient } from '../services/queryClient';
 import type { User } from '../types/models';
 
 type AuthStatus = 'idle' | 'loading' | 'authenticated';
@@ -67,6 +68,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   login: async (token: string, user: User) => {
+    queryClient.clear();
     await storage.setToken(token);
     await storage.setUser(user);
     set({ token, user, status: 'authenticated', error: null });
@@ -74,6 +76,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   logout: async () => {
     await storage.clearAll();
+    queryClient.clear();
     set({ token: null, user: null, status: 'idle', error: null });
   },
 

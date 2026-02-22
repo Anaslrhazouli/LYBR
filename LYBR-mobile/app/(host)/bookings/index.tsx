@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import {
   View,
   Text,
@@ -12,18 +12,23 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { apiClient } from '../../../src/services/api/client';
 import { colors } from '../../../src/theme';
 import { useUIStore } from '../../../src/stores/uiStore';
+import { useAuthStore } from '../../../src/stores/authStore';
 import { Skeleton } from '../../../src/components/ui/Skeleton';
 import {
   CalendarDays,
   Clock,
   CheckCircle,
   Xmark,
+  ChevronDown,
+  Building,
+  MusicNote,
+  AlertTriangle,
 } from '../../../src/components/icons';
-import type { Booking, PaginatedResponse } from '../../../src/types';
+import type { Booking, PaginatedResponse, Studio } from '../../../src/types';
 
 type HostBookingStatus = 'pending' | 'confirmed' | 'cancelled' | 'refunded';
 type FilterKey = 'all' | 'pending' | 'confirmed' | 'cancelled';
@@ -108,7 +113,7 @@ function HostBookingCard({
           <Image source={{ uri: imageUrl }} style={styles.bannerImage} resizeMode="cover" />
         ) : (
           <View style={[styles.bannerImage, styles.bannerPlaceholder]}>
-            <Text style={{ fontSize: 28 }}>🎵</Text>
+            <MusicNote size={24} color={colors.muted} />
           </View>
         )}
         {/* Status badge overlay */}
@@ -204,9 +209,18 @@ const FILTERS: { key: FilterKey; label: string }[] = [
 export default function HostBookingsScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { studioId: routeStudioId } = useLocalSearchParams<{ studioId?: string }>();
+  const { user } = useAuthStore();
   const [filter, setFilter] = useState<FilterKey>('all');
+  const [selectedStudioId, setSelectedStudioId] = useState<string | undefined>(routeStudioId ?? undefined);
   const [refreshing, setRefreshing] = useState(false);
+  const [showStudioPicker, setShowStudioPicker] = useState(false);
   const showTabBar = useUIStore((s) => s.showTabBar);
+
+  // Sync route param when navigating from studio page
+  useEffect(() => {
+    if (routeStudioId) setSelectedStudioId(routeStudioId);
+  }, [routeStudioId]);
 
   useFocusEffect(
     useCallback(() => {
@@ -214,11 +228,23 @@ export default function HostBookingsScreen() {
     }, [showTabBar])
   );
 
+  // Fetch host's studios for the filter
+  const { data: studios } = useQuery({
+    queryKey: ['host-studios-filter', user?.id],
+    queryFn: async () => {
+      const response = await apiClient.get<Studio[]>('/studios', { params: { hostId: user?.id, limit: 50 } });
+      return Array.isArray(response.data) ? response.data : (response.data as any)?.data ?? [];
+    },
+    enabled: !!user?.id,
+    staleTime: 1000 * 60 * 5,
+  });
+
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['host-bookings', filter],
+    queryKey: ['host-bookings', filter, selectedStudioId],
     queryFn: async () => {
       const params: Record<string, string> = { limit: '50', page: '1' };
       if (filter !== 'all') params.status = filter;
+      if (selectedStudioId) params.studioId = selectedStudioId;
       const response = await apiClient.get<PaginatedResponse<HostBooking>>('/bookings', { params });
       return response.data;
     },
@@ -265,25 +291,71 @@ export default function HostBookingsScreen() {
 
   const bookings = data?.data ?? [];
   const pendingCount = bookings.filter((b) => b.status === 'pending').length;
+  const selectedStudioName = studios?.find((s) => s.id === selectedStudioId)?.name;
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       {/* Header */}
       <View style={styles.header}>
-        <View>
+        <View style={{ flex: 1 }}>
           <Text style={styles.headerTitle}>Réservations</Text>
-          {pendingCount > 0 && (
+          {studios && studios.length > 1 ? (
+            <TouchableOpacity
+              onPress={() => setShowStudioPicker(!showStudioPicker)}
+              activeOpacity={0.7}
+              style={styles.studioSelector}
+            >
+              <Building size={13} color={colors.primary} />
+              <Text style={styles.studioSelectorText} numberOfLines={1}>
+                {selectedStudioName ?? 'Tous les studios'}
+              </Text>
+              <ChevronDown size={12} color={colors.primary} />
+            </TouchableOpacity>
+          ) : pendingCount > 0 ? (
             <Text style={styles.pendingAlert}>{pendingCount} en attente de confirmation</Text>
-          )}
+          ) : null}
         </View>
         <View style={styles.totalBadge}>
           <Text style={styles.totalBadgeText}>{data?.meta?.total ?? bookings.length}</Text>
         </View>
       </View>
 
+      {/* Studio dropdown */}
+      {showStudioPicker && studios && studios.length > 1 && (
+        <View style={styles.studioDropdown}>
+          <TouchableOpacity
+            onPress={() => { setSelectedStudioId(undefined); setShowStudioPicker(false); }}
+            style={[styles.studioDropdownItem, !selectedStudioId && styles.studioDropdownItemActive]}
+          >
+            <Text style={[styles.studioDropdownItemText, !selectedStudioId && styles.studioDropdownItemTextActive]}>
+              Tous les studios
+            </Text>
+            {!selectedStudioId && <CheckCircle size={14} color={colors.primary} />}
+          </TouchableOpacity>
+          {studios.map((studio) => (
+            <TouchableOpacity
+              key={studio.id}
+              onPress={() => { setSelectedStudioId(studio.id); setShowStudioPicker(false); }}
+              style={[styles.studioDropdownItem, selectedStudioId === studio.id && styles.studioDropdownItemActive]}
+            >
+              <Text
+                style={[styles.studioDropdownItemText, selectedStudioId === studio.id && styles.studioDropdownItemTextActive]}
+                numberOfLines={1}
+              >
+                {studio.name}
+              </Text>
+              {selectedStudioId === studio.id && <CheckCircle size={14} color={colors.primary} />}
+            </TouchableOpacity>
+          ))}
+        </View>
+      )}
+
+      {/* Pending count (when studio selector is active, show pending below it) */}
+      {studios && studios.length > 1 && pendingCount > 0 && (
+        <Text style={styles.pendingAlertRow}>{pendingCount} en attente de confirmation</Text>
+      )}
+
       {/* Filter tabs */}
-      {/* gap: 8 on filtersRow (row) replaced with marginLeft: 8 on all children except the first (index > 0) */}
-      {/* gap: 5 on filterTab (row) replaced with marginLeft: 5 on pendingBadge (2nd child) */}
       <View style={styles.filtersRow}>
         {FILTERS.map((f, index) => (
           <TouchableOpacity
@@ -316,7 +388,9 @@ export default function HostBookingsScreen() {
         </View>
       ) : isError ? (
         <View style={styles.emptyContainer}>
-          <Text style={{ fontSize: 52, marginBottom: 16 }}>😕</Text>
+          <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: `${colors.muted}15`, justifyContent: 'center', alignItems: 'center', marginBottom: 16 }}>
+            <AlertTriangle size={28} color={colors.muted} />
+          </View>
           <Text style={styles.emptyTitle}>Erreur de chargement</Text>
           <TouchableOpacity onPress={() => refetch()} style={styles.retryBtn}>
             <Text style={styles.retryBtnText}>Réessayer</Text>
@@ -531,7 +605,7 @@ const styles = StyleSheet.create({
   priceText: {
     fontFamily: 'Satoshi-Bold',
     fontSize: 18,
-    color: colors.primary,
+    color: colors.accent,
   },
   actionBtns: {
     flexDirection: 'row',
@@ -588,4 +662,57 @@ const styles = StyleSheet.create({
   emptyMessage: { fontFamily: 'Satoshi-Regular', fontSize: 14, color: '#9CA3AF', textAlign: 'center', marginTop: 8, lineHeight: 20 },
   retryBtn: { marginTop: 24, backgroundColor: colors.primary, paddingHorizontal: 28, paddingVertical: 12, borderRadius: 12 },
   retryBtnText: { fontFamily: 'Satoshi-Bold', fontSize: 15, color: '#fff' },
+
+  // Studio selector
+  studioSelector: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  studioSelectorText: {
+    fontFamily: 'Satoshi-Medium',
+    fontSize: 14,
+    color: colors.primary,
+    marginLeft: 6,
+    marginRight: 4,
+    maxWidth: 200,
+  },
+  studioDropdown: {
+    marginHorizontal: 20,
+    marginBottom: 12,
+    backgroundColor: '#fff',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    overflow: 'hidden',
+  },
+  studioDropdownItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F3F4F6',
+  },
+  studioDropdownItemActive: {
+    backgroundColor: `${colors.primary}08`,
+  },
+  studioDropdownItemText: {
+    fontFamily: 'Satoshi-Medium',
+    fontSize: 14,
+    color: colors.dark,
+    flex: 1,
+  },
+  studioDropdownItemTextActive: {
+    fontFamily: 'Satoshi-Bold',
+    color: colors.primary,
+  },
+  pendingAlertRow: {
+    fontFamily: 'Satoshi-Medium',
+    fontSize: 13,
+    color: '#D97706',
+    paddingHorizontal: 20,
+    marginBottom: 8,
+  },
 });

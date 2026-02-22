@@ -116,7 +116,7 @@ function NotificationItem({
 
   return (
     <Pressable onPress={onPress} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 20, backgroundColor: isUnread ? `${colors.primary}04` : 'transparent' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 20, backgroundColor: isUnread ? `${colors.accent}04` : 'transparent' }}>
         {/* Icon */}
         <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: bg, justifyContent: 'center', alignItems: 'center' }}>
           {icon}
@@ -141,7 +141,7 @@ function NotificationItem({
 
         {/* Unread Dot */}
         {isUnread && (
-          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary, marginLeft: 8 }} />
+          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accent, marginLeft: 8 }} />
         )}
       </View>
     </Pressable>
@@ -235,8 +235,8 @@ export default function NotificationsScreen() {
                 backgroundColor: pressed ? '#F5F5F5' : 'transparent',
               })}
             >
-              <CheckDouble size={16} color={colors.primary} />
-              <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 13, color: colors.primary, marginLeft: 6 }}>
+              <CheckDouble size={16} color={colors.accent} />
+              <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 13, color: colors.accent, marginLeft: 6 }}>
                 Tout lire
               </Text>
             </Pressable>

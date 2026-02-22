@@ -1,6 +1,7 @@
 export const colors = {
   // Primary palette
-  primary: '#FB350E',
+  primary: '#29235C',
+  accent: '#FB350E',
   dark: '#29235C',
   light: '#F2F4F5',
 
@@ -20,6 +21,10 @@ export const colors = {
 
   // Transparent variants
   primaryAlpha: {
+    10: 'rgba(41, 35, 92, 0.1)',
+    20: 'rgba(41, 35, 92, 0.2)',
+  },
+  accentAlpha: {
     10: 'rgba(251, 53, 14, 0.1)',
     20: 'rgba(251, 53, 14, 0.2)',
   },

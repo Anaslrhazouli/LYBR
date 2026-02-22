@@ -4,6 +4,7 @@ import {
   Text,
   ScrollView,
   Pressable,
+  TouchableOpacity,
   StyleSheet,
   Alert as RNAlert,
   ActivityIndicator,
@@ -112,6 +113,7 @@ export default function AddSlotsScreen() {
   const [showStartPicker, setShowStartPicker] = useState(false);
   const [showEndPicker, setShowEndPicker] = useState(false);
   const [showStudioPicker, setShowStudioPicker] = useState(false);
+  const [showAllSlots, setShowAllSlots] = useState(false);
 
   // Fetch host studios
   const { data: studios, isLoading: studiosLoading } = useQuery({
@@ -169,6 +171,12 @@ export default function AddSlotsScreen() {
   });
 
   const selectedStudio = studios?.find((s) => s.id === selectedStudioId);
+
+  // Compute future slots (filter out past dates, sort chronologically)
+  const startOfToday = new Date(new Date().toDateString());
+  const futureSlots = (slots ?? [])
+    .filter(s => new Date(s.start) >= startOfToday)
+    .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
 
   const handleAddSlot = () => {
     if (!selectedStudioId) {
@@ -324,7 +332,7 @@ export default function AddSlotsScreen() {
                     {day}
                   </Text>
                   {hasSlots && !isSelected && (
-                    <View style={[styles.slotDot, { backgroundColor: isToday ? '#fff' : colors.primary }]} />
+                    <View style={[styles.slotDot, { backgroundColor: isToday ? '#fff' : colors.accent }]} />
                   )}
                 </Pressable>
               );
@@ -398,10 +406,11 @@ export default function AddSlotsScreen() {
               return null;
             })()}
 
-            <Pressable
+            <TouchableOpacity
               onPress={handleAddSlot}
               disabled={addSlotMutation.isPending}
-              style={({ pressed }) => [styles.addBtn, pressed && { opacity: 0.85 }]}
+              activeOpacity={0.85}
+              style={styles.addBtn}
             >
               {addSlotMutation.isPending ? (
                 <ActivityIndicator color="#fff" size="small" />
@@ -411,7 +420,7 @@ export default function AddSlotsScreen() {
                   <Text style={styles.addBtnText}>Ajouter ce créneau</Text>
                 </>
               )}
-            </Pressable>
+            </TouchableOpacity>
 
             {/* Slots for this date */}
             {(() => {
@@ -449,7 +458,7 @@ export default function AddSlotsScreen() {
         {selectedStudioId && (
           <View style={styles.section}>
             <Text style={styles.sectionLabel}>
-              Tous les créneaux {slots ? `(${slots.length})` : ''}
+              Tous les créneaux ({futureSlots.length})
             </Text>
             {slotsLoading ? (
               <View>
@@ -457,22 +466,16 @@ export default function AddSlotsScreen() {
                 <View style={{ marginTop: 8 }}>
                   <Skeleton width="100%" height={48} borderRadius={10} />
                 </View>
-                <View style={{ marginTop: 8 }}>
-                  <Skeleton width="100%" height={48} borderRadius={10} />
-                </View>
               </View>
-            ) : !slots || slots.length === 0 ? (
+            ) : futureSlots.length === 0 ? (
               <View style={styles.emptySlots}>
                 <CalendarPlus size={28} color={`${colors.muted}50`} />
-                <Text style={styles.emptySlotsText}>Aucun créneau disponible</Text>
+                <Text style={styles.emptySlotsText}>Aucun créneau à venir</Text>
                 <Text style={styles.emptySlotsHint}>Sélectionnez une date pour ajouter des créneaux</Text>
               </View>
             ) : (
-              slots
-                .filter(s => new Date(s.start) >= new Date())
-                .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime())
-                .slice(0, 20)
-                .map((slot) => {
+              <>
+                {(showAllSlots ? futureSlots : futureSlots.slice(0, 2)).map((slot) => {
                   const d = new Date(slot.start).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
                   const s = new Date(slot.start).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', hour12: false });
                   const e = new Date(slot.end).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -496,7 +499,19 @@ export default function AddSlotsScreen() {
                       </View>
                     </View>
                   );
-                })
+                })}
+                {!showAllSlots && futureSlots.length > 2 && (
+                  <TouchableOpacity
+                    onPress={() => setShowAllSlots(true)}
+                    activeOpacity={0.8}
+                    style={styles.voirPlusBtn}
+                  >
+                    <Text style={styles.voirPlusBtnText}>
+                      Voir plus ({futureSlots.length - 2} de plus)
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </>
             )}
           </View>
         )}
@@ -548,9 +563,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   studioDropdownItem: { paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
-  studioDropdownItemActive: { backgroundColor: `${colors.primary}08` },
+  studioDropdownItemActive: { backgroundColor: `${colors.accent}08` },
   studioDropdownItemText: { fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.dark },
-  studioDropdownItemTextActive: { color: colors.primary, fontFamily: 'Satoshi-Bold' },
+  studioDropdownItemTextActive: { color: colors.accent, fontFamily: 'Satoshi-Bold' },
   // Calendar
   calendarHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   calNavBtn: { padding: 8, borderRadius: 10, backgroundColor: colors.light },
@@ -574,7 +589,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   calCellToday: { backgroundColor: colors.dark },
-  calCellSelected: { backgroundColor: colors.primary },
+  calCellSelected: { backgroundColor: colors.accent },
   calCellPast: { opacity: 0.3 },
   calCellText: { fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.dark },
   calCellTextToday: { color: '#fff', fontFamily: 'Satoshi-Bold' },
@@ -637,9 +652,9 @@ const styles = StyleSheet.create({
   timePickerCloseBtnText: { fontFamily: 'Satoshi-Medium', fontSize: 13, color: colors.primary },
   timePickerList: {},
   timePickerItem: { paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: `${colors.border}60` },
-  timePickerItemActive: { backgroundColor: `${colors.primary}08` },
+  timePickerItemActive: { backgroundColor: `${colors.accent}08` },
   timePickerItemText: { fontFamily: 'Satoshi-Regular', fontSize: 16, color: colors.dark },
-  timePickerItemTextActive: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.primary },
+  timePickerItemTextActive: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.accent },
   // Duration preview
   durationPreview: {
     backgroundColor: `${colors.info}10`,
@@ -690,4 +705,14 @@ const styles = StyleSheet.create({
   allSlotDate: { fontFamily: 'Satoshi-Bold', fontSize: 13, color: colors.dark, textTransform: 'capitalize' },
   allSlotTime: { fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.muted, marginTop: 1 },
   allSlotRight: { flexDirection: 'row', alignItems: 'center' },
+  voirPlusBtn: {
+    alignItems: 'center',
+    paddingVertical: 10,
+    marginTop: 4,
+  },
+  voirPlusBtnText: {
+    fontFamily: 'Satoshi-Bold',
+    fontSize: 13,
+    color: colors.primary,
+  },
 });

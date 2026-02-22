@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
     lineHeight: 30,
   },
   studioNameText: {
-    color: colors.primary,
+    color: colors.accent,
   },
   introSubtitle: {
     fontFamily: 'Satoshi-Regular',

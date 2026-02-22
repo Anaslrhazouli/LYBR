@@ -255,9 +255,26 @@ export class BookingsService {
         // Note: On cancellation, the split pieces remain available.
         // We don't restore/merge slots on cancel - that would require more complex logic.
 
+        const updateData: { status: BookingStatus; paymentHistory?: any } = { status: dto.status };
+
+        // When host declines, record it in paymentHistory
+        if (dto.status === BookingStatus.cancelled) {
+            const existingEvents = (booking as any).paymentHistory?.events ?? [];
+            updateData.paymentHistory = {
+                events: [
+                    ...existingEvents,
+                    {
+                        type: 'declined',
+                        cancelledBy: 'host',
+                        timestamp: new Date().toISOString(),
+                    },
+                ],
+            };
+        }
+
         const updatedBooking = await this.prisma.booking.update({
             where: { id: bookingId },
-            data: { status: dto.status },
+            data: updateData,
         });
 
         // Send notifications based on status change

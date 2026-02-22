@@ -450,7 +450,7 @@
       "moreThan48h": "Plus de 48 heures avant : 90% remboursé",
       "24to48h": "24-48 heures avant : 50% remboursé",
       "lessThan24h": "Moins de 24 heures : 30% remboursé",
-      "noShow": "No-show : 0% remboursé",
+      "noShow": "Absence le jour J : Aucun remboursement",
       "confirmCancel": "Confirmer l'Annulation",
       "cannotCancel": "Annulation Impossible",
       "bookingStarted": "Cette réservation a déjà commencé ou est passée. L'annulation n'est plus disponible.",

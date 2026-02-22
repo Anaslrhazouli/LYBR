@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -8,6 +8,7 @@ import {
   Image,
   StyleSheet,
   Dimensions,
+  Animated,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -253,7 +254,7 @@ function FeaturedBookingCard({ booking, onPress }: { booking: BookingWithStudio;
               
               <View style={styles.featuredInfoRow}>
                 <View style={styles.featuredInfoItem}>
-                  <Calendar size={14} color={colors.primary} />
+                  <Calendar size={14} color={colors.accent} />
                   <Text style={styles.featuredInfoText}>{formattedDate}</Text>
                 </View>
               </View>
@@ -307,6 +308,13 @@ export default function BookingsScreen() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('confirmed');
   const [showStatusPicker, setShowStatusPicker] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [showSkeleton, setShowSkeleton] = useState(true);
+
+  // Minimum 1s skeleton for polished loading
+  useEffect(() => {
+    const timer = setTimeout(() => setShowSkeleton(false), 1000);
+    return () => clearTimeout(timer);
+  }, []);
 
   const {
     data,
@@ -328,6 +336,18 @@ export default function BookingsScreen() {
     },
     staleTime: 1000 * 60 * 2,
   });
+
+  // Fade-in when content is ready
+  const contentOpacity = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!isLoading && !showSkeleton) {
+      Animated.timing(contentOpacity, {
+        toValue: 1,
+        duration: 400,
+        useNativeDriver: true,
+      }).start();
+    }
+  }, [isLoading, showSkeleton]);
 
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -504,14 +524,18 @@ export default function BookingsScreen() {
       </View>
 
       {/* Content */}
-      {isLoading ? (
+      {(isLoading || showSkeleton) && (
         <View style={styles.loadingContainer}>
           {activeTab === 'all' && <FeaturedSkeleton />}
           <BookingCardSkeleton />
           <BookingCardSkeleton />
           <BookingCardSkeleton />
         </View>
-      ) : isError ? (
+      )}
+
+      {!(isLoading || showSkeleton) && (
+        <Animated.View style={{ opacity: contentOpacity, flex: 1 }}>
+        {isError ? (
         <View style={styles.emptyContainer}>
           <Text style={styles.emptyEmoji}>😕</Text>
           <Text style={styles.emptyTitle}>Oups, une erreur</Text>
@@ -559,6 +583,8 @@ export default function BookingsScreen() {
             />
           }
         />
+      )}
+        </Animated.View>
       )}
     </SafeAreaView>
   );
@@ -657,13 +683,13 @@ const styles = StyleSheet.create({
   },
   statusPickerItemTextActive: {
     fontFamily: 'Satoshi-Bold',
-    color: colors.primary,
+    color: colors.accent,
   },
   statusPickerCheck: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.accent,
   },
   // Tabs
   tabsContainer: {
@@ -790,7 +816,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.accent,
     paddingHorizontal: 10,
     paddingVertical: 8,
     borderRadius: 20,
@@ -869,7 +895,7 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   featuredCountdown: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.accent,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 10,
@@ -1024,7 +1050,7 @@ const styles = StyleSheet.create({
   priceText: {
     fontFamily: 'Satoshi-Bold',
     fontSize: 16,
-    color: colors.primary,
+    color: colors.accent,
   },
   ratingContainer: {
     flexDirection: 'row',

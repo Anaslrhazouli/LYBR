@@ -210,7 +210,7 @@ function FeaturedStudioCard({ studio, onPress }: { studio: StudioWithSlots; onPr
 
       {/* Price below card */}
       <View style={{ marginTop: 8, paddingHorizontal: 2 }}>
-        <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 14, color: colors.primary }}>
+        <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 14, color: colors.accent }}>
           {price} €
           <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 11, color: colors.muted }}> / hour</Text>
         </Text>
@@ -292,7 +292,7 @@ function OtherStudioCard({ studio, onPress }: { studio: StudioWithSlots; onPress
 
         {/* Price + Rating row */}
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 20, color: colors.primary }}>
+          <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 20, color: colors.accent }}>
             {price} €<Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 13, color: colors.muted }}>/h</Text>
           </Text>
           
@@ -425,7 +425,14 @@ export default function DiscoverScreen() {
   const [showFilters, setShowFilters] = useState(false);
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  
+  const [showSkeleton, setShowSkeleton] = useState(true);
+
+  // Minimum 1s skeleton for polished loading
+  useEffect(() => {
+    const timer = setTimeout(() => setShowSkeleton(false), 1000);
+    return () => clearTimeout(timer);
+  }, []);
+
   // Animation for search bar
   const searchAnim = useRef(new Animated.Value(0)).current;
 
@@ -492,6 +499,18 @@ export default function DiscoverScreen() {
     },
     staleTime: 1000 * 60 * 2,
   });
+
+  // Fade-in when content is ready
+  const contentOpacity = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!isLoading && !showSkeleton) {
+      Animated.timing(contentOpacity, {
+        toValue: 1,
+        duration: 400,
+        useNativeDriver: true,
+      }).start();
+    }
+  }, [isLoading, showSkeleton]);
 
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -714,12 +733,12 @@ export default function DiscoverScreen() {
       </View>
 
       {/* Main Content */}
-      {isLoading ? (
+      {(isLoading || showSkeleton) && (
         <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
           {/* Top Rated Skeletons */}
           <View style={{ marginTop: 16 }}>
-            <View style={{ paddingHorizontal: 20 }}>
-              <SectionHeader title="Les mieux notés" />
+            <View style={{ paddingHorizontal: 20, marginBottom: 14 }}>
+              <Skeleton width={140} height={18} borderRadius={4} />
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: FEATURED_CARD_GAP }}>
               <FeaturedSkeleton />
@@ -730,13 +749,19 @@ export default function DiscoverScreen() {
 
           {/* Other Studios Skeletons */}
           <View style={{ paddingHorizontal: 20, marginTop: 28 }}>
-            <SectionHeader title="Autres studios près de vous" />
+            <View style={{ marginBottom: 14 }}>
+              <Skeleton width={200} height={18} borderRadius={4} />
+            </View>
             <OtherStudioSkeleton />
             <OtherStudioSkeleton />
             <OtherStudioSkeleton />
           </View>
         </ScrollView>
-      ) : isError ? (
+      )}
+
+      {!(isLoading || showSkeleton) && (
+        <Animated.View style={{ opacity: contentOpacity, flex: 1 }}>
+        {isError ? (
         <View
           style={{
             flex: 1,
@@ -897,6 +922,8 @@ export default function DiscoverScreen() {
             </View>
           )}
         </ScrollView>
+      )}
+        </Animated.View>
       )}
     </SafeAreaView>
   );

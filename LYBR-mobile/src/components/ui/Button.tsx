@@ -34,7 +34,7 @@ const variantStyles: Record<ButtonVariant, { container: ViewStyle; text: TextSty
     text: { color: colors.dark },
   },
   accent: {
-    container: { backgroundColor: colors.primary },
+    container: { backgroundColor: colors.accent },
     text: { color: '#FFFFFF' },
   },
   danger: {

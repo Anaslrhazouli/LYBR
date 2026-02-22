@@ -247,7 +247,7 @@ export default function EditProfileScreen() {
                   width: 36,
                   height: 36,
                   borderRadius: 18,
-                  backgroundColor: colors.primary,
+                  backgroundColor: colors.accent,
                   justifyContent: 'center',
                   alignItems: 'center',
                   borderWidth: 3,
@@ -258,7 +258,7 @@ export default function EditProfileScreen() {
               </View>
             </Pressable>
             <Pressable onPress={handleChangeAvatar} style={{ marginTop: 12 }}>
-              <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.primary }}>
+              <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.accent }}>
                 {avatarUploadMutation.isPending ? 'Upload...' : 'Changer la photo'}
               </Text>
             </Pressable>

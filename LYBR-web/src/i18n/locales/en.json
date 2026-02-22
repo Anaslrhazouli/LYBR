@@ -450,7 +450,7 @@
       "moreThan48h": "More than 48 hours before: 90% refund",
       "24to48h": "24-48 hours before: 50% refund",
       "lessThan24h": "Less than 24 hours: 30% refund",
-      "noShow": "No-show: 0% refund",
+      "noShow": "Absence on session day: No refund",
       "confirmCancel": "Confirm Cancellation",
       "cannotCancel": "Cannot Cancel",
       "bookingStarted": "This booking has already started or passed. Cancellation is no longer available.",

@@ -73,16 +73,16 @@ export default function HostProfileScreen() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [selectedLanguage, setSelectedLanguage] = useState('fr');
 
-  // Fetch host stats: studios count + earnings
-  const { data: studiosData } = useQuery({
-    queryKey: ['host-profile-studios', user?.id],
+  // Fetch profile with stats from single endpoint
+  const { data: profileData } = useQuery({
+    queryKey: ['host-profile-stats'],
     queryFn: async () => {
-      const response = await apiClient.get('/studios', { params: { hostId: user?.id, limit: 1 } });
+      const response = await apiClient.get('/users/profile');
       return response.data;
     },
-    enabled: !!user?.id,
   });
 
+  // Fetch earnings (separate endpoint — host-specific)
   const { data: earningsData } = useQuery({
     queryKey: ['host-earnings-summary'],
     queryFn: async () => {
@@ -92,19 +92,9 @@ export default function HostProfileScreen() {
     retry: 1,
   });
 
-  const { data: bookingsData } = useQuery({
-    queryKey: ['host-profile-bookings'],
-    queryFn: async () => {
-      const response = await apiClient.get('/bookings', { params: { limit: 100 } });
-      return response.data;
-    },
-  });
-
-  const studiosCount = Array.isArray(studiosData)
-    ? studiosData.length
-    : (studiosData?.meta?.total ?? studiosData?.data?.length ?? 0);
-
-  const confirmedBookings = bookingsData?.data?.filter((b: any) => b.status === 'confirmed')?.length ?? 0;
+  const stats = profileData?.stats;
+  const studiosCount = stats?.studiosCount ?? 0;
+  const bookingsCount = stats?.bookingsCount ?? 0;
   const totalEarnings = earningsData?.totalEarnings ?? null;
 
   const changePasswordMutation = useMutation({
@@ -168,7 +158,7 @@ export default function HostProfileScreen() {
               {user?.avatarUrl ? (
                 <Image source={{ uri: user.avatarUrl }} style={{ width: 88, height: 88, borderRadius: 44, borderWidth: 3, borderColor: 'rgba(255,255,255,0.25)' }} />
               ) : (
-                <View style={{ width: 88, height: 88, borderRadius: 44, backgroundColor: `${colors.primary}35`, justifyContent: 'center', alignItems: 'center', borderWidth: 3, borderColor: 'rgba(255,255,255,0.25)' }}>
+                <View style={{ width: 88, height: 88, borderRadius: 44, backgroundColor: `${colors.accent}35`, justifyContent: 'center', alignItems: 'center', borderWidth: 3, borderColor: 'rgba(255,255,255,0.25)' }}>
                   <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 32, color: '#FFFFFF' }}>{getInitials(user?.name ?? 'H')}</Text>
                 </View>
               )}
@@ -211,7 +201,7 @@ export default function HostProfileScreen() {
             <View style={[styles.statIcon, { backgroundColor: `${colors.info}12` }]}>
               <Star size={16} color={colors.info} />
             </View>
-            <Text style={styles.statValue}>{confirmedBookings}</Text>
+            <Text style={styles.statValue}>{bookingsCount}</Text>
             <Text style={styles.statLabel}>Réservations</Text>
           </View>
         </View>
@@ -353,11 +343,11 @@ export default function HostProfileScreen() {
               <Pressable
                 key={lang.code}
                 onPress={() => { setSelectedLanguage(lang.code); setShowLanguageModal(false); }}
-                style={{ flexDirection: 'row', alignItems: 'center', padding: 16, backgroundColor: selectedLanguage === lang.code ? `${colors.primary}08` : '#F5F5F5', borderRadius: 12, marginBottom: 12, borderWidth: 2, borderColor: selectedLanguage === lang.code ? colors.primary : 'transparent' }}
+                style={{ flexDirection: 'row', alignItems: 'center', padding: 16, backgroundColor: selectedLanguage === lang.code ? `${colors.accent}08` : '#F5F5F5', borderRadius: 12, marginBottom: 12, borderWidth: 2, borderColor: selectedLanguage === lang.code ? colors.accent : 'transparent' }}
               >
                 <Text style={{ fontSize: 26, marginRight: 12 }}>{lang.flag}</Text>
                 <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 16, color: colors.dark, flex: 1 }}>{lang.label}</Text>
-                {selectedLanguage === lang.code && <Check size={20} color={colors.primary} />}
+                {selectedLanguage === lang.code && <Check size={20} color={colors.accent} />}
               </Pressable>
             ))}
           </View>

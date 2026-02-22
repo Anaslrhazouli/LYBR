@@ -305,7 +305,7 @@ function ReviewCard({ review }: { review: Review }) {
               width: 40,
               height: 40,
               borderRadius: 20,
-              backgroundColor: `${colors.primary}15`,
+              backgroundColor: `${colors.accent}15`,
               justifyContent: 'center',
               alignItems: 'center',
             }}
@@ -314,7 +314,7 @@ function ReviewCard({ review }: { review: Review }) {
               style={{
                 fontFamily: 'Satoshi-Bold',
                 fontSize: 16,
-                color: colors.primary,
+                color: colors.accent,
               }}
             >
               {reviewerName.charAt(0).toUpperCase()}
@@ -397,7 +397,7 @@ function SlotCard({
             marginRight: 16,
             width: 180,
             borderWidth: 1.5,
-            borderColor: pressed ? colors.primary : colors.border,
+            borderColor: pressed ? colors.accent : colors.border,
             opacity: isBooked ? 0.5 : 1,
             shadowColor: '#000000',
             shadowOffset: { width: 0, height: 2 },
@@ -425,7 +425,7 @@ function SlotCard({
               gap: 6,
             }}
           >
-            <Clock size={14} color={colors.primary} />
+            <Clock size={14} color={colors.accent} />
             <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.dark }}>
               {formattedTimeStart} → {formattedTimeEnd}
             </Text>
@@ -449,7 +449,7 @@ function SlotCard({
                 {durationHours}h
               </Text>
             </View>
-            <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.primary }}>
+            <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.accent }}>
               ~€{estimatedPrice}
             </Text>
           </View>

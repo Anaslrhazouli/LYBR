@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   inputFocused: {
-    borderColor: colors.primary,
+    borderColor: colors.accent,
   },
   inputError: {
     borderColor: colors.error,

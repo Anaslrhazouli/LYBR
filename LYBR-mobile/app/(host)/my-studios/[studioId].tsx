@@ -137,6 +137,7 @@ export default function StudioDetailScreen() {
   const [calMonth, setCalMonth] = useState(_today.getMonth());
   const [showStartPicker, setShowStartPicker] = useState(false);
   const [showEndPicker, setShowEndPicker] = useState(false);
+  const [showAllConfirmed, setShowAllConfirmed] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -383,7 +384,7 @@ export default function StudioDetailScreen() {
               <Text style={styles.quickActionText}>Ajouter un créneau</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              onPress={() => router.push('/(host)/bookings')}
+              onPress={() => router.push({ pathname: '/(host)/bookings', params: { studioId } })}
               activeOpacity={0.8}
               style={[styles.quickAction, { marginLeft: 10 }]}
             >
@@ -398,7 +399,7 @@ export default function StudioDetailScreen() {
               <View style={styles.sectionHeader}>
                 <View style={styles.sectionTitleRow}>
                   <View style={styles.pendingDot} />
-                  <Text style={[styles.sectionTitle, { marginLeft: 6 }]}>En attente ({pendingBookings.length})</Text>
+                  <Text style={[styles.sectionTitle, { marginLeft: 6, marginBottom: 0 }]}>En attente ({pendingBookings.length})</Text>
                 </View>
               </View>
               {pendingBookings.map((booking) => (
@@ -440,7 +441,7 @@ export default function StudioDetailScreen() {
           {confirmedBookings.length > 0 && (
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>Réservations confirmées ({confirmedBookings.length})</Text>
-              {confirmedBookings.slice(0, 3).map((booking) => (
+              {(showAllConfirmed ? confirmedBookings : confirmedBookings.slice(0, 3)).map((booking) => (
                 <TouchableOpacity
                   key={booking.id}
                   onPress={() => router.push(`/(host)/bookings/${booking.id}`)}
@@ -458,6 +459,17 @@ export default function StudioDetailScreen() {
                   </View>
                 </TouchableOpacity>
               ))}
+              {!showAllConfirmed && confirmedBookings.length > 3 && (
+                <TouchableOpacity
+                  onPress={() => setShowAllConfirmed(true)}
+                  activeOpacity={0.8}
+                  style={styles.voirPlusBtn}
+                >
+                  <Text style={styles.voirPlusBtnText}>
+                    Voir plus ({confirmedBookings.length - 3} de plus)
+                  </Text>
+                </TouchableOpacity>
+              )}
             </View>
           )}
 
@@ -690,8 +702,8 @@ const styles = StyleSheet.create({
   dotActive: { backgroundColor: '#fff', width: 18 },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
   studioName: { fontFamily: 'Satoshi-Bold', fontSize: 22, color: colors.dark, flex: 1, marginRight: 12 },
-  priceTag: { backgroundColor: `${colors.primary}15`, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10 },
-  priceText: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.primary },
+  priceTag: { backgroundColor: `${colors.accent}15`, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10 },
+  priceText: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.accent },
   priceUnit: { fontFamily: 'Satoshi-Regular', fontSize: 13 },
   locationRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 6 },
   locationText: { fontFamily: 'Satoshi-Regular', fontSize: 14, color: colors.muted, marginLeft: 6 },
@@ -729,7 +741,7 @@ const styles = StyleSheet.create({
   bookingInfo: { flex: 1 },
   bookingArtist: { fontFamily: 'Satoshi-Bold', fontSize: 14, color: colors.dark },
   bookingTime: { fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.muted, marginTop: 2 },
-  bookingAmount: { fontFamily: 'Satoshi-Bold', fontSize: 13, color: colors.primary, marginTop: 2 },
+  bookingAmount: { fontFamily: 'Satoshi-Bold', fontSize: 13, color: colors.accent, marginTop: 2 },
   bookingActions: { flexDirection: 'row', alignItems: 'center' },
   approveBtn: {
     flexDirection: 'row',
@@ -750,8 +762,26 @@ const styles = StyleSheet.create({
   },
   statusBadge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 },
   statusBadgeText: { fontFamily: 'Satoshi-Bold', fontSize: 11 },
-  addSlotBtn: { flexDirection: 'row', alignItems: 'center' },
-  addSlotBtnText: { fontFamily: 'Satoshi-Medium', fontSize: 13, color: colors.primary, marginLeft: 4 },
+  voirPlusBtn: {
+    alignItems: 'center',
+    paddingVertical: 10,
+    marginTop: 4,
+  },
+  voirPlusBtnText: {
+    fontFamily: 'Satoshi-Bold',
+    fontSize: 13,
+    color: colors.primary,
+  },
+  addSlotBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    borderWidth: 1.5,
+    borderColor: colors.primary,
+  },
+  addSlotBtnText: { fontFamily: 'Satoshi-Bold', fontSize: 13, color: colors.primary, marginLeft: 4 },
   slotRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -790,7 +820,7 @@ const styles = StyleSheet.create({
   equipmentQty: { fontFamily: 'Satoshi-Regular', fontSize: 11, color: colors.muted, marginLeft: 4 },
   errorContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 40 },
   errorTitle: { fontFamily: 'Satoshi-Bold', fontSize: 20, color: colors.dark, textAlign: 'center' },
-  errorBtn: { marginTop: 20, backgroundColor: '#FB350E', paddingHorizontal: 28, paddingVertical: 12, borderRadius: 12 },
+  errorBtn: { marginTop: 20, backgroundColor: colors.primary, paddingHorizontal: 28, paddingVertical: 12, borderRadius: 12 },
   errorBtnText: { fontFamily: 'Satoshi-Bold', fontSize: 15, color: '#fff' },
   // Modal
   modalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)' },
@@ -819,7 +849,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   confirmBtn: {
-    backgroundColor: '#FB350E',
+    backgroundColor: colors.primary,
     paddingVertical: 16,
     borderRadius: 14,
     alignItems: 'center',
@@ -849,7 +879,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   miniCalCellToday: { backgroundColor: '#29235C' },
-  miniCalCellSelected: { backgroundColor: '#FB350E' },
+  miniCalCellSelected: { backgroundColor: colors.accent },
   miniCalCellPast: { opacity: 0.3 },
   miniCalCellText: { fontFamily: 'Satoshi-Medium', fontSize: 13, color: colors.dark },
   miniCalCellTextToday: { color: '#fff', fontFamily: 'Satoshi-Bold' },
@@ -858,7 +888,7 @@ const styles = StyleSheet.create({
   selectedDateLabel: {
     fontFamily: 'Satoshi-Medium',
     fontSize: 13,
-    color: '#FB350E',
+    color: colors.accent,
     textAlign: 'center',
     marginTop: 8,
     textTransform: 'capitalize',
@@ -899,7 +929,7 @@ const styles = StyleSheet.create({
   tpCloseBtn: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 8, backgroundColor: `${colors.primary}12` },
   tpCloseBtnText: { fontFamily: 'Satoshi-Medium', fontSize: 13, color: colors.primary },
   tpItem: { paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: `${colors.border}60` },
-  tpItemActive: { backgroundColor: `${colors.primary}08` },
+  tpItemActive: { backgroundColor: `${colors.accent}08` },
   tpItemText: { fontFamily: 'Satoshi-Regular', fontSize: 16, color: colors.dark },
-  tpItemTextActive: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.primary },
+  tpItemTextActive: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.accent },
 });

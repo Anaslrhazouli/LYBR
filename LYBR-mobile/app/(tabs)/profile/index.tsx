@@ -35,6 +35,7 @@ import {
   Shield,
   Headphones,
   Calendar,
+  Clock,
 } from '../../../src/components/icons';
 import { LogoMark } from '../../../src/components/ui/Logo';
 import { Button } from '../../../src/components/ui/Button';
@@ -105,34 +106,33 @@ export default function ProfileScreen() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [selectedLanguage, setSelectedLanguage] = useState('fr');
 
-  // Fetch user's bookings to get stats
-  const { data: bookingsData, isLoading: bookingsLoading } = useQuery({
-    queryKey: ['user-bookings-stats'],
+  // Fetch profile with stats from single endpoint
+  const { data: profileData, isLoading: profileLoading } = useQuery({
+    queryKey: ['user-profile-stats'],
     queryFn: async () => {
-      const response = await apiClient.get('/bookings', { params: { limit: 100 } });
+      const response = await apiClient.get('/users/profile');
       return response.data;
     },
   });
 
-  // Fetch user's reviews to calculate average rating
-  const { data: reviewsData, isLoading: reviewsLoading } = useQuery({
-    queryKey: ['user-reviews-stats'],
-    queryFn: async () => {
-      const response = await apiClient.get('/reviews/my');
-      return response.data;
-    },
-  });
+  const stats = profileData?.stats;
+  const sessionsCount = stats?.bookingsCount ?? 0;
+  const reviewsCount = stats?.reviewsCount ?? 0;
 
-  // Calculate stats from real data
-  const confirmedBookings = bookingsData?.data?.filter((b: any) => 
-    b.status === 'confirmed' || b.status === 'completed'
-  )?.length ?? 0;
-  
-  const reviews = reviewsData ?? [];
-  const averageRating = reviews.length > 0
-    ? (reviews.reduce((sum: number, r: any) => sum + (r.rating || 0), 0) / reviews.length).toFixed(1)
-    : '-';
-  const totalReviews = reviews.length;
+  // "Membre depuis" — format createdAt as relative
+  const memberSince = (() => {
+    const date = user?.createdAt ? new Date(user.createdAt) : null;
+    if (!date) return '-';
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    if (days < 30) return `${days}j`;
+    const months = Math.floor(days / 30);
+    if (months < 12) return `${months} mois`;
+    const years = Math.floor(months / 12);
+    const remainMonths = months % 12;
+    return remainMonths > 0 ? `${years}a ${remainMonths}m` : `${years} an${years > 1 ? 's' : ''}`;
+  })();
 
   // Change password mutation
   const changePasswordMutation = useMutation({
@@ -229,11 +229,11 @@ export default function ProfileScreen() {
               {user?.avatarUrl ? (
                 <Image source={{ uri: user.avatarUrl }} style={{ width: 88, height: 88, borderRadius: 44, borderWidth: 3, borderColor: 'rgba(255,255,255,0.25)' }} />
               ) : (
-                <View style={{ width: 88, height: 88, borderRadius: 44, backgroundColor: `${colors.primary}35`, justifyContent: 'center', alignItems: 'center', borderWidth: 3, borderColor: 'rgba(255,255,255,0.25)' }}>
+                <View style={{ width: 88, height: 88, borderRadius: 44, backgroundColor: `${colors.accent}35`, justifyContent: 'center', alignItems: 'center', borderWidth: 3, borderColor: 'rgba(255,255,255,0.25)' }}>
                   <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 32, color: '#FFFFFF' }}>{getInitials(user?.name ?? 'U')}</Text>
                 </View>
               )}
-              <Pressable onPress={handleEditProfile} style={{ position: 'absolute', bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14, backgroundColor: colors.primary, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: colors.dark }}>
+              <Pressable onPress={handleEditProfile} style={{ position: 'absolute', bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14, backgroundColor: colors.accent, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: colors.dark }}>
                 <Pen size={12} color="#FFFFFF" />
               </Pressable>
             </View>
@@ -243,42 +243,38 @@ export default function ProfileScreen() {
         </LinearGradient>
 
         {/* Stats Cards */}
-        <View style={{ flexDirection: 'row', paddingHorizontal: 20, marginTop: -45, gap: 10 }}>
+        <View style={{ flexDirection: 'row', paddingHorizontal: 20, marginTop: -45 }}>
           {/* Sessions */}
           <View style={{ flex: 1, backgroundColor: '#FFFFFF', borderRadius: 14, padding: 14, alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 12, elevation: 4 }}>
             <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: `${colors.primary}12`, justifyContent: 'center', alignItems: 'center', marginBottom: 6 }}>
               <Calendar size={16} color={colors.primary} />
             </View>
-            {bookingsLoading ? (
+            {profileLoading ? (
               <ActivityIndicator size="small" color={colors.primary} />
             ) : (
-              <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 18, color: colors.dark }}>{confirmedBookings}</Text>
+              <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 18, color: colors.dark }}>{sessionsCount}</Text>
             )}
             <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 10, color: colors.muted, marginTop: 2 }}>Sessions</Text>
           </View>
 
-          {/* Rating */}
-          <View style={{ flex: 1, backgroundColor: '#FFFFFF', borderRadius: 14, padding: 14, alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 12, elevation: 4 }}>
-            <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: `${colors.warning}12`, justifyContent: 'center', alignItems: 'center', marginBottom: 6 }}>
-              <Star size={16} color={colors.warning} />
+          {/* Membre depuis */}
+          <View style={{ flex: 1, marginLeft: 10, backgroundColor: '#FFFFFF', borderRadius: 14, padding: 14, alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 12, elevation: 4 }}>
+            <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: `${colors.success}12`, justifyContent: 'center', alignItems: 'center', marginBottom: 6 }}>
+              <Clock size={16} color={colors.success} />
             </View>
-            {reviewsLoading ? (
-              <ActivityIndicator size="small" color={colors.warning} />
-            ) : (
-              <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 18, color: colors.dark }}>{averageRating}</Text>
-            )}
-            <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 10, color: colors.muted, marginTop: 2 }}>Note moy.</Text>
+            <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 18, color: colors.dark }}>{memberSince}</Text>
+            <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 10, color: colors.muted, marginTop: 2 }}>Membre</Text>
           </View>
 
           {/* Reviews */}
-          <View style={{ flex: 1, backgroundColor: '#FFFFFF', borderRadius: 14, padding: 14, alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 12, elevation: 4 }}>
+          <View style={{ flex: 1, marginLeft: 10, backgroundColor: '#FFFFFF', borderRadius: 14, padding: 14, alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 12, elevation: 4 }}>
             <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: `${colors.info}12`, justifyContent: 'center', alignItems: 'center', marginBottom: 6 }}>
               <Star size={16} color={colors.info} />
             </View>
-            {reviewsLoading ? (
+            {profileLoading ? (
               <ActivityIndicator size="small" color={colors.info} />
             ) : (
-              <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 18, color: colors.dark }}>{totalReviews}</Text>
+              <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 18, color: colors.dark }}>{reviewsCount}</Text>
             )}
             <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 10, color: colors.muted, marginTop: 2 }}>Avis</Text>
           </View>
@@ -361,19 +357,19 @@ export default function ProfileScreen() {
               <ScrollView
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
-                contentContainerStyle={{ gap: 16, paddingBottom: 12 }}
+                contentContainerStyle={{ paddingBottom: 12 }}
               >
                 <View>
                   <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.dark, marginBottom: 8 }}>Mot de passe actuel</Text>
                   <TextInput value={currentPassword} onChangeText={setCurrentPassword} secureTextEntry placeholder="••••••••" placeholderTextColor={colors.muted} style={{ backgroundColor: '#F5F5F5', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, fontFamily: 'Satoshi-Regular', fontSize: 16, color: colors.dark }} />
                 </View>
 
-                <View>
+                <View style={{ marginTop: 16 }}>
                   <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.dark, marginBottom: 8 }}>Nouveau mot de passe</Text>
                   <TextInput value={newPassword} onChangeText={setNewPassword} secureTextEntry placeholder="••••••••" placeholderTextColor={colors.muted} style={{ backgroundColor: '#F5F5F5', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, fontFamily: 'Satoshi-Regular', fontSize: 16, color: colors.dark }} />
                 </View>
 
-                <View>
+                <View style={{ marginTop: 16 }}>
                   <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.dark, marginBottom: 8 }}>Confirmer le mot de passe</Text>
                   <TextInput value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry placeholder="••••••••" placeholderTextColor={colors.muted} style={{ backgroundColor: '#F5F5F5', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, fontFamily: 'Satoshi-Regular', fontSize: 16, color: colors.dark }} />
                 </View>

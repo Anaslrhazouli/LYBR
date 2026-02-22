@@ -3,7 +3,7 @@ import {
   View,
   Text,
   ScrollView,
-  Pressable,
+  TouchableOpacity,
   Image,
   StyleSheet,
   Alert as RNAlert,
@@ -25,6 +25,11 @@ import {
   LocationDot,
   Envelope,
   Phone,
+  Star,
+  Bell,
+  MusicNote,
+  CircleXmark,
+  AlertTriangle,
 } from '../../../src/components/icons';
 
 interface BookingDetail {
@@ -50,14 +55,39 @@ interface BookingDetail {
     phone?: string;
     avatarUrl?: string;
   };
+  review?: {
+    id: string;
+    rating: number;
+    comment?: string;
+  };
+  paymentHistory?: {
+    events?: Array<{
+      type: 'refund' | 'declined';
+      cancelledBy?: 'host' | 'artist';
+      percentage?: number;
+      amount?: number;
+      reason?: string;
+      timestamp?: string;
+    }>;
+  };
 }
 
-const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string; icon: string }> = {
-  pending:   { label: 'En attente de confirmation', color: '#D97706', bg: '#FFFBEB', icon: '⏳' },
-  confirmed: { label: 'Réservation confirmée',      color: '#059669', bg: '#ECFDF5', icon: '✅' },
-  cancelled: { label: 'Réservation annulée',        color: '#DC2626', bg: '#FEF2F2', icon: '❌' },
-  refunded:  { label: 'Remboursée',                 color: '#6B7280', bg: '#F9FAFB', icon: '↩️' },
+const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string; iconType: 'pending' | 'confirmed' | 'cancelled' | 'refunded' }> = {
+  pending:   { label: 'En attente de confirmation', color: '#D97706', bg: '#FFFBEB', iconType: 'pending' },
+  confirmed: { label: 'Réservation confirmée',      color: '#059669', bg: '#ECFDF5', iconType: 'confirmed' },
+  cancelled: { label: 'Réservation annulée',        color: '#DC2626', bg: '#FEF2F2', iconType: 'cancelled' },
+  refunded:  { label: 'Remboursée',                 color: '#6B7280', bg: '#F9FAFB', iconType: 'refunded' },
 };
+
+function StatusIcon({ type, color }: { type: string; color: string }) {
+  switch (type) {
+    case 'pending': return <Clock size={16} color={color} />;
+    case 'confirmed': return <CheckCircle size={16} color={color} />;
+    case 'cancelled': return <CircleXmark size={16} color={color} />;
+    case 'refunded': return <AlertTriangle size={16} color={color} />;
+    default: return <Clock size={16} color={color} />;
+  }
+}
 
 function formatDateLong(d: string) {
   return new Date(d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -150,9 +180,9 @@ export default function HostBookingDetailScreen() {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.navBar}>
-          <Pressable onPress={() => router.back()} style={styles.backBtn}>
+          <TouchableOpacity onPress={() => router.back()} activeOpacity={0.7} style={styles.backBtn}>
             <ArrowLeft size={22} color={colors.dark} />
-          </Pressable>
+          </TouchableOpacity>
           <Skeleton width={130} height={17} borderRadius={4} />
           <View style={{ width: 36 }} />
         </View>
@@ -170,16 +200,18 @@ export default function HostBookingDetailScreen() {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.navBar}>
-          <Pressable onPress={() => router.back()} style={styles.backBtn}>
+          <TouchableOpacity onPress={() => router.back()} activeOpacity={0.7} style={styles.backBtn}>
             <ArrowLeft size={22} color={colors.dark} />
-          </Pressable>
+          </TouchableOpacity>
         </View>
         <View style={styles.errorContainer}>
-          <Text style={{ fontSize: 52, marginBottom: 16 }}>😕</Text>
+          <View style={styles.errorIconWrap}>
+            <AlertTriangle size={32} color={colors.muted} />
+          </View>
           <Text style={styles.errorTitle}>Réservation introuvable</Text>
-          <Pressable onPress={() => router.back()} style={styles.errorBtn}>
+          <TouchableOpacity onPress={() => router.back()} activeOpacity={0.8} style={styles.errorBtn}>
             <Text style={styles.errorBtnText}>Retour</Text>
-          </Pressable>
+          </TouchableOpacity>
         </View>
       </SafeAreaView>
     );
@@ -200,9 +232,9 @@ export default function HostBookingDetailScreen() {
     <SafeAreaView style={styles.container} edges={['top']}>
       {/* Nav */}
       <View style={styles.navBar}>
-        <Pressable onPress={() => router.back()} style={styles.backBtn}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} activeOpacity={0.7}>
           <ArrowLeft size={22} color={colors.dark} />
-        </Pressable>
+        </TouchableOpacity>
         <Text style={styles.navTitle}>Réservation</Text>
         <View style={{ width: 36 }} />
       </View>
@@ -215,12 +247,12 @@ export default function HostBookingDetailScreen() {
             <Image source={{ uri: studioImage }} style={styles.heroImage} resizeMode="cover" />
           ) : (
             <View style={[styles.heroImage, styles.heroPlaceholder]}>
-              <Text style={{ fontSize: 40 }}>🎵</Text>
+              <MusicNote size={32} color={colors.muted} />
             </View>
           )}
           {/* Status overlay */}
           <View style={[styles.statusOverlay, { backgroundColor: statusCfg.bg }]}>
-            <Text style={styles.statusIcon}>{statusCfg.icon}</Text>
+            <StatusIcon type={statusCfg.iconType} color={statusCfg.color} />
             <View style={{ marginLeft: 12 }}>
               <Text style={[styles.statusLabel, { color: statusCfg.color }]}>{statusCfg.label}</Text>
               <Text style={styles.statusSub}>Demandée {formatRelative(booking.createdAt)}</Text>
@@ -239,6 +271,49 @@ export default function HostBookingDetailScreen() {
             </View>
           )}
         </View>
+
+        {/* Pending actions — shown at top for visibility */}
+        {isPending && (
+          <View style={[styles.actionsCard, { marginTop: 16 }]}>
+            <View style={styles.actionsHeader}>
+              <View style={styles.actionsIconWrap}>
+                <Bell size={18} color={colors.accent} />
+              </View>
+              <View style={{ flex: 1, marginLeft: 12 }}>
+                <Text style={styles.actionsTitle}>Action requise</Text>
+                <Text style={styles.actionsSub}>
+                  Cet artiste attend votre confirmation
+                </Text>
+              </View>
+            </View>
+            <View style={styles.actionsBtns}>
+              <TouchableOpacity
+                onPress={handleDecline}
+                disabled={updateStatusMutation.isPending}
+                activeOpacity={0.8}
+                style={styles.declineBtn}
+              >
+                <Xmark size={18} color="#DC2626" />
+                <Text style={[styles.declineBtnText, { marginLeft: 8 }]}>Refuser</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={handleApprove}
+                disabled={updateStatusMutation.isPending}
+                activeOpacity={0.85}
+                style={[styles.approveBtn, { marginLeft: 12 }]}
+              >
+                {updateStatusMutation.isPending ? (
+                  <ActivityIndicator color="#fff" size="small" />
+                ) : (
+                  <>
+                    <CheckCircle size={18} color="#fff" />
+                    <Text style={[styles.approveBtnText, { marginLeft: 8 }]}>Approuver</Text>
+                  </>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
 
         {/* Session details */}
         <View style={[styles.section, { marginTop: 16 }]}>
@@ -300,6 +375,33 @@ export default function HostBookingDetailScreen() {
           </View>
         )}
 
+        {/* Artist Review */}
+        {booking.review && (
+          <View style={[styles.section, { marginTop: 16 }]}>
+            <SectionTitle title="Avis de l'artiste" />
+            <View style={styles.reviewContent}>
+              <View style={styles.reviewStars}>
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <Star
+                    key={star}
+                    size={18}
+                    color={star <= booking.review!.rating ? colors.warning : `${colors.dark}20`}
+                    style={star > 1 ? { marginLeft: 4 } : undefined}
+                  />
+                ))}
+                <Text style={styles.reviewRatingText}>
+                  {booking.review.rating}/5
+                </Text>
+              </View>
+              {booking.review.comment ? (
+                <Text style={styles.reviewComment}>
+                  &ldquo;{booking.review.comment}&rdquo;
+                </Text>
+              ) : null}
+            </View>
+          </View>
+        )}
+
         {/* Payment breakdown */}
         <View style={[styles.section, { marginTop: 16 }]}>
           <SectionTitle title="Détail du paiement" />
@@ -321,46 +423,53 @@ export default function HostBookingDetailScreen() {
           </View>
         </View>
 
-        {/* Pending actions */}
-        {isPending && (
-          <View style={[styles.actionsCard, { marginTop: 16 }]}>
-            <View style={styles.actionsHeader}>
-              <View style={styles.actionsIconWrap}>
-                <Text style={{ fontSize: 20 }}>🔔</Text>
-              </View>
-              <View style={{ flex: 1, marginLeft: 12 }}>
-                <Text style={styles.actionsTitle}>Action requise</Text>
-                <Text style={styles.actionsSub}>
-                  Cet artiste attend votre confirmation pour finaliser sa réservation
-                </Text>
+        {/* Cancellation / Refund Info */}
+        {(booking.status === 'cancelled' || booking.status === 'refunded') && (() => {
+          const events = booking.paymentHistory?.events ?? [];
+          const refundEvent = [...events].reverse().find(e => e.type === 'refund');
+          const declineEvent = [...events].reverse().find(e => e.type === 'declined');
+          const event = refundEvent || declineEvent;
+          const cancelledBy = event?.cancelledBy;
+          const percentage = refundEvent?.percentage;
+          const refundAmount = refundEvent?.amount != null ? (Number(refundEvent.amount) / 100).toFixed(2) : null;
+
+          let title = '';
+          let subtitle = '';
+          let accentColor: string = colors.muted;
+
+          if (declineEvent && !refundEvent) {
+            title = 'Vous avez refusé cette réservation';
+            subtitle = 'L\'artiste a été remboursé intégralement (100%)';
+            accentColor = colors.error;
+          } else if (cancelledBy === 'host') {
+            title = 'Vous avez annulé cette réservation';
+            subtitle = `L'artiste a été remboursé intégralement (100%)${refundAmount ? ` — ${refundAmount} €` : ''}`;
+            accentColor = colors.error;
+          } else if (cancelledBy === 'artist') {
+            title = 'L\'artiste a annulé cette réservation';
+            subtitle = `Remboursé à ${percentage ?? 0}%${refundAmount ? ` — ${refundAmount} €` : ''}`;
+            accentColor = colors.warning;
+          } else {
+            title = booking.status === 'refunded' ? 'Réservation remboursée' : 'Réservation annulée';
+            subtitle = booking.status === 'cancelled' ? 'L\'artiste a été remboursé intégralement (100%)' : '';
+            accentColor = colors.error;
+          }
+
+          return (
+            <View style={[styles.section, { marginTop: 16 }]}>
+              <View style={{ borderRadius: 14, backgroundColor: accentColor + '10', flexDirection: 'row', alignItems: 'center', padding: 16 }}>
+                <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: accentColor + '20', justifyContent: 'center', alignItems: 'center', marginRight: 12 }}>
+                  <AlertTriangle size={18} color={accentColor} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 14, color: accentColor }}>{title}</Text>
+                  {subtitle ? <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 13, color: colors.muted, marginTop: 2 }}>{subtitle}</Text> : null}
+                </View>
               </View>
             </View>
-            <View style={styles.actionsBtns}>
-              <Pressable
-                onPress={handleDecline}
-                disabled={updateStatusMutation.isPending}
-                style={({ pressed }) => [styles.declineBtn, pressed && { opacity: 0.8 }]}
-              >
-                <Xmark size={18} color="#DC2626" />
-                <Text style={[styles.declineBtnText, { marginLeft: 8 }]}>Refuser</Text>
-              </Pressable>
-              <Pressable
-                onPress={handleApprove}
-                disabled={updateStatusMutation.isPending}
-                style={({ pressed }) => [styles.approveBtn, pressed && { opacity: 0.85 }]}
-              >
-                {updateStatusMutation.isPending ? (
-                  <ActivityIndicator color="#fff" size="small" />
-                ) : (
-                  <>
-                    <CheckCircle size={18} color="#fff" />
-                    <Text style={[styles.approveBtnText, { marginLeft: 8 }]}>Approuver</Text>
-                  </>
-                )}
-              </Pressable>
-            </View>
-          </View>
-        )}
+          );
+        })()}
+
       </ScrollView>
     </SafeAreaView>
   );
@@ -471,11 +580,11 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 25,
-    backgroundColor: `${colors.primary}15`,
+    backgroundColor: `${colors.accent}15`,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  artistAvatarInitial: { fontFamily: 'Satoshi-Bold', fontSize: 20, color: colors.primary },
+  artistAvatarInitial: { fontFamily: 'Satoshi-Bold', fontSize: 20, color: colors.accent },
   artistName: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.dark },
   artistSub: { fontFamily: 'Satoshi-Regular', fontSize: 13, color: '#9CA3AF', marginTop: 2 },
 
@@ -507,31 +616,26 @@ const styles = StyleSheet.create({
 
   // Pending actions
   actionsCard: {
-    backgroundColor: '#fff',
-    borderRadius: 20,
+    backgroundColor: colors.primary + '08',
+    borderRadius: 16,
     padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 16,
-    elevation: 5,
     borderWidth: 1.5,
-    borderColor: '#FDE68A',
+    borderColor: colors.accent + '30',
   },
   actionsHeader: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     marginBottom: 20,
   },
   actionsIconWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: '#FFFBEB',
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: colors.accent + '15',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  actionsTitle: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.dark },
+  actionsTitle: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.accent },
   actionsSub: { fontFamily: 'Satoshi-Regular', fontSize: 13, color: '#6B7280', marginTop: 3, lineHeight: 18 },
   actionsBtns: { flexDirection: 'row' },
   declineBtn: {
@@ -558,7 +662,40 @@ const styles = StyleSheet.create({
   },
   approveBtnText: { fontFamily: 'Satoshi-Bold', fontSize: 15, color: '#fff' },
 
+  // Review
+  reviewContent: {
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  reviewStars: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  reviewRatingText: {
+    fontFamily: 'Satoshi-Bold',
+    fontSize: 14,
+    color: colors.dark,
+    marginLeft: 10,
+  },
+  reviewComment: {
+    fontFamily: 'Satoshi-Regular',
+    fontSize: 14,
+    color: '#6B7280',
+    fontStyle: 'italic',
+    marginTop: 10,
+    lineHeight: 20,
+  },
+
   // Error
+  errorIconWrap: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: `${colors.muted}15`,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
   errorContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 40 },
   errorTitle: { fontFamily: 'Satoshi-Bold', fontSize: 20, color: colors.dark, textAlign: 'center' },
   errorBtn: { marginTop: 20, backgroundColor: colors.primary, paddingHorizontal: 28, paddingVertical: 12, borderRadius: 12 },

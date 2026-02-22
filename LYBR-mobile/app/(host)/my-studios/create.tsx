@@ -489,7 +489,7 @@ export default function CreateStudioScreen() {
                       <Text style={[styles.equipmentItemText, isSelected && styles.equipmentItemTextSelected]}>
                         {item}
                       </Text>
-                      {isSelected && <Check size={14} color={colors.primary} />}
+                      {isSelected && <Check size={14} color={colors.accent} />}
                     </TouchableOpacity>
                   );
                 })}
@@ -511,7 +511,7 @@ export default function CreateStudioScreen() {
             onPress={handleNext}
             disabled={saveMutation.isPending || uploading}
             activeOpacity={0.85}
-            style={[styles.nextBtn, step === 0 && { marginLeft: 'auto' }]}
+            style={[styles.nextBtn, step === 0 ? { marginLeft: 'auto' } : { marginLeft: 12 }]}
           >
             {saveMutation.isPending || uploading ? (
               <ActivityIndicator color="#fff" size="small" />
@@ -700,9 +700,9 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   equipmentItemMargin: { marginTop: 8 },
-  equipmentItemSelected: { borderColor: colors.primary, backgroundColor: `${colors.primary}08` },
+  equipmentItemSelected: { borderColor: colors.accent, backgroundColor: `${colors.accent}08` },
   equipmentItemText: { fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.dark },
-  equipmentItemTextSelected: { color: colors.primary },
+  equipmentItemTextSelected: { color: colors.accent },
   // Footer
   footer: {
     flexDirection: 'row',
@@ -730,7 +730,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 14,
     borderRadius: 14,
-    backgroundColor: '#FB350E',
+    backgroundColor: colors.primary,
   },
   nextBtnText: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: '#fff' },
   nextBtnIcon: { marginLeft: 8 },
