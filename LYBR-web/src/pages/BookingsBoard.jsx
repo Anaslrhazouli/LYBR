@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { format, formatDistanceToNow, isToday, isTomorrow, isPast } from 'date-fns';
@@ -67,6 +68,7 @@ const formatSlotTime = (start, end) => {
 function BookingsBoard() {
   const { user } = useAuth();
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [viewMode, setViewMode] = useState('list'); // 'list' or 'calendar'
   const [filters, setFilters] = useState({ page: 1, status: '' });
   const [reviewBooking, setReviewBooking] = useState(null);
@@ -244,7 +246,8 @@ function BookingsBoard() {
           return (
             <div
               key={booking.id}
-              className="group bg-white rounded-2xl border-2 border-ink/5 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/8 transition-all duration-300 overflow-hidden"
+              onClick={() => navigate(`/bookings/${booking.id}`)}
+              className="group bg-white rounded-2xl border-2 border-ink/5 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/8 transition-all duration-300 overflow-hidden cursor-pointer"
             >
               {/* Card Header: Studio Image Banner */}
               <div className="relative h-32 bg-linear-to-br from-primary/5 to-accent/5 overflow-hidden">
@@ -336,7 +339,7 @@ function BookingsBoard() {
                 )}
 
                 {/* Actions */}
-                <div className="flex flex-wrap items-center gap-2 pt-1">
+                <div className="flex flex-wrap items-center gap-2 pt-1" onClick={(e) => e.stopPropagation()}>
                   {/* Refund/Cancel button */}
                   {booking.paymentStatus === 'succeeded' && 
                    booking.status === 'confirmed' && 

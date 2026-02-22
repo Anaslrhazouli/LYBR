@@ -94,7 +94,7 @@ function RefundModal({ isOpen, onClose, booking, userRole, onConfirm, isProcessi
             <p className="text-muted text-sm">
               {t('payment.refund.bookingStarted', 'This booking has already started or passed. Cancellation is no longer available.')}
             </p>
-            <Button variant="secondary" onClick={handleClose} className="!rounded-lg mt-4">
+            <Button variant="secondary" onClick={handleClose} className="rounded-lg! mt-4">
               {t('common.close', 'Close')}
             </Button>
           </div>
@@ -252,7 +252,7 @@ function RefundModal({ isOpen, onClose, booking, userRole, onConfirm, isProcessi
             variant="secondary"
             onClick={handleClose}
             disabled={isProcessing}
-            className="flex-1 !rounded-lg !normal-case !tracking-normal"
+            className="flex-1 rounded-lg! normal-case! tracking-normal!"
           >
             {t('common.cancel', 'Cancel')}
           </Button>
@@ -260,7 +260,7 @@ function RefundModal({ isOpen, onClose, booking, userRole, onConfirm, isProcessi
             variant="danger"
             onClick={handleConfirm}
             disabled={isProcessing || (userRole === 'artist' && !confirmed)}
-            className="flex-1 !rounded-lg !normal-case !tracking-normal"
+            className="flex-1 rounded-lg! normal-case! tracking-normal!"
           >
             {isProcessing
               ? t('payment.refund.processing')

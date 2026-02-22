@@ -82,6 +82,7 @@ import {
   faLink,
   faBars,
   faMapLocationDot,
+  faPhone,
 } from '@fortawesome/free-solid-svg-icons';
 import { faHeart as faHeartRegular, faStar as faStarRegular } from '@fortawesome/free-regular-svg-icons';
 
@@ -176,6 +177,7 @@ export const Camera = (props) => <FontAwesomeIcon icon={faCamera} {...props} />;
 export const SignOut = (props) => <FontAwesomeIcon icon={faRightFromBracket} {...props} />;
 export const Menu = (props) => <FontAwesomeIcon icon={faBars} {...props} />;
 export const MapLocationDot = (props) => <FontAwesomeIcon icon={faMapLocationDot} {...props} />;
+export const Phone = (props) => <FontAwesomeIcon icon={faPhone} {...props} />;
 
 // Star Rating Component
 export function StarRating({ rating = 5, maxRating = 5, className = 'flex gap-0.5' }) {

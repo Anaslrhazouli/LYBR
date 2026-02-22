@@ -316,10 +316,10 @@ export class BookingsService {
                     },
                 },
                 artist: {
-                    select: { id: true, name: true, email: true, avatarUrl: true },
+                    select: { id: true, name: true, email: true, phone: true, avatarUrl: true },
                 },
                 host: {
-                    select: { id: true, name: true, email: true, avatarUrl: true },
+                    select: { id: true, name: true, email: true, phone: true, avatarUrl: true },
                 },
                 review: {
                     select: { id: true, rating: true, comment: true },

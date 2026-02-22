@@ -237,7 +237,7 @@ function SearchFilters({ filters, onFiltersChange }) {
           )}
           {(filters.minPrice || filters.maxPrice) && (
             <FilterPill
-              label={`${filters.minPrice || priceMin}€ - ${filters.maxPrice || priceMax}€`}
+              label={`${filters.minPrice || priceMin}€/h - ${filters.maxPrice || priceMax}€/h`}
               onRemove={() => onFiltersChange({ ...filters, minPrice: '', maxPrice: '' })}
             />
           )}
@@ -285,9 +285,9 @@ function PriceRangeSlider({ min, max, valueMin, valueMax, onChange }) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between text-sm">
-        <span className="font-semibold text-dark">${localMin}</span>
+        <span className="font-semibold text-dark">{localMin}€/h</span>
         <span className="text-muted">to</span>
-        <span className="font-semibold text-dark">${localMax}</span>
+        <span className="font-semibold text-dark">{localMax}€/h</span>
       </div>
       
       <div className="relative h-2">

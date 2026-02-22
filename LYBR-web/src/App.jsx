@@ -10,6 +10,7 @@ import CreateStudioPage from './pages/CreateStudioPage';
 import EditStudioPage from './pages/EditStudioPage';
 import StudioDetailPage from './pages/StudioDetailPage';
 import BookingsBoard from './pages/BookingsBoard';
+import BookingDetailPage from './pages/BookingDetailPage';
 import ProfilePage from './pages/ProfilePage';
 import EditProfilePage from './pages/EditProfilePage';
 import HostPayouts from './pages/HostPayouts';
@@ -123,6 +124,15 @@ function AppShell({ user, logout }) {
               element={
                 <RequireRole allowed={['host', 'artist']}>
                   <BookingsBoard />
+                </RequireRole>
+              }
+            />
+
+            <Route
+              path="/bookings/:bookingId"
+              element={
+                <RequireRole allowed={['host', 'artist']}>
+                  <BookingDetailPage />
                 </RequireRole>
               }
             />
