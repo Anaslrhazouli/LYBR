@@ -392,6 +392,9 @@ export class BookingsService {
                         studio: {
                             select: { name: true, address: true, images: true },
                         },
+                        review: {
+                            select: { id: true, rating: true },
+                        },
                     };
 
         const [data, total] = await this.prisma.$transaction([
