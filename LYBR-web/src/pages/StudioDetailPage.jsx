@@ -8,7 +8,7 @@ import { getDateLocale } from '../i18n';
 import { apiClient } from '../lib/apiClient';
 import { useAuth } from '../context/AuthContext';
 import { Button, Card, Alert, Input, Select } from '../components/ui';
-import { MusicNote, Star, StarRating, Pen, Share, Heart, LocationDot, User, Xmark, ChevronLeft, ChevronRight, CalendarDays, Clock } from '../components/icons';
+import { MusicNote, Star, StarOutline, StarRating, Pen, Share, Heart, LocationDot, User, Xmark, ChevronLeft, ChevronRight, ChevronDown, CalendarDays, Clock } from '../components/icons';
 import BookingWithPaymentModal from '../components/BookingWithPaymentModal';
 import EquipmentDisplay from '../components/EquipmentDisplay';
 import MiniStudioMap from '../components/map/MiniStudioMap';
@@ -227,80 +227,8 @@ function StudioDetailPage() {
             <EquipmentDisplay equipments={studio.equipments} />
           )}
 
-          {/* Reviews Section - Redesigned */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs uppercase tracking-widest text-primary">{t('studio.whatArtistsSay')}</p>
-                <h2 className="font-display text-2xl text-dark">{t('studio.reviews')}</h2>
-              </div>
-              {studio.reviews?.length > 0 && (
-                <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-accent/10">
-                  <Star className="w-5 h-5 text-accent" />
-                  <span className="text-xl font-bold text-dark">
-                    {(studio.reviews.reduce((sum, r) => sum + r.rating, 0) / studio.reviews.length).toFixed(1)}
-                  </span>
-                  <span className="text-sm text-muted">
-                    ({studio.reviews.length} {studio.reviews.length === 1 ? t('studio.review') : t('studio.reviewsCount')})
-                  </span>
-                </div>
-              )}
-            </div>
-            
-            {studio.reviews?.length ? (
-              <div className="space-y-3">
-                {studio.reviews.slice(0, 4).map((review) => (
-                  <article 
-                    key={review.id} 
-                    className="p-4 rounded-2xl bg-light border border-dark/5 hover:border-primary/20 transition-colors"
-                  >
-                    <div className="flex items-start gap-3">
-                      {/* Reviewer Avatar */}
-                      <div className="w-10 h-10 rounded-full bg-linear-to-br from-accent to-primary flex items-center justify-center shrink-0 overflow-hidden">
-                        {review.reviewer?.avatarUrl ? (
-                          <img 
-                            src={review.reviewer.avatarUrl} 
-                            alt={review.reviewer.name} 
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <span className="text-sm font-bold text-white uppercase">
-                            {(review.reviewer?.name ?? 'A').charAt(0)}
-                          </span>
-                        )}
-                      </div>
-                      
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-medium text-dark truncate">
-                            {review.reviewer?.name ?? 'Anonymous'}
-                          </span>
-                          {/* Star Rating Display */}
-                          <div className="flex items-center gap-1 shrink-0">
-                            {[1, 2, 3, 4, 5].map((star) => (
-                              <Star 
-                                key={star}
-                                className={`w-4 h-4 ${star <= review.rating ? 'text-accent' : 'text-dark/20'}`}
-                              />
-                            ))}
-                          </div>
-                        </div>
-                        {review.comment && (
-                          <p className="mt-2 text-sm text-muted leading-relaxed">{review.comment}</p>
-                        )}
-                      </div>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <div className="py-8 text-center rounded-2xl bg-light border border-dashed border-dark/10">
-                <Star className="w-8 h-8 text-dark/20 mx-auto mb-2" />
-                <p className="text-muted">{t('studio.noReviews')}</p>
-                <p className="text-xs text-muted/70 mt-1">{t('studio.firstReview')}</p>
-              </div>
-            )}
-          </div>
+          {/* Reviews Section */}
+          <ReviewsSection reviews={studio.reviews} />
         </div>
 
         {/* Right: Booking Widget (for artists) or Quick Info (for hosts) */}
@@ -338,6 +266,143 @@ function StudioDetailPage() {
         />
       )}
     </section>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   REVIEWS SECTION - Expandable review list with rating breakdown
+   ───────────────────────────────────────────────────────────────────────────── */
+const REVIEWS_PREVIEW_COUNT = 4;
+
+function ReviewsSection({ reviews }) {
+  const { t } = useTranslation();
+  const [showAll, setShowAll] = useState(false);
+
+  const avgRating = reviews?.length
+    ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
+    : 0;
+
+  const ratingCounts = useMemo(() => {
+    if (!reviews?.length) return [0, 0, 0, 0, 0];
+    const counts = [0, 0, 0, 0, 0];
+    reviews.forEach((r) => { counts[r.rating - 1]++; });
+    return counts;
+  }, [reviews]);
+
+  const displayedReviews = showAll ? reviews : reviews?.slice(0, REVIEWS_PREVIEW_COUNT);
+  const hasMore = (reviews?.length ?? 0) > REVIEWS_PREVIEW_COUNT;
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <p className="text-xs uppercase tracking-widest text-primary">{t('studio.whatArtistsSay')}</p>
+        <h2 className="font-display text-2xl text-dark">{t('studio.reviews')}</h2>
+      </div>
+
+      {reviews?.length ? (
+        <>
+          {/* Rating summary */}
+          <div className="flex items-center gap-8 px-6 py-5 rounded-2xl bg-white shadow-sm">
+            {/* Big average number */}
+            <div className="text-center shrink-0">
+              <p className="text-4xl font-bold text-dark leading-none">{avgRating.toFixed(1)}</p>
+              <div className="flex items-center gap-0.5 mt-2 justify-center">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  star <= Math.round(avgRating)
+                    ? <Star key={star} className="w-3.5 h-3.5 text-warning" />
+                    : <StarOutline key={star} className="w-3.5 h-3.5 text-dark/15" />
+                ))}
+              </div>
+              <p className="text-xs text-muted mt-1">
+                {reviews.length} {reviews.length === 1 ? t('studio.review') : t('studio.reviewsCount')}
+              </p>
+            </div>
+
+            {/* Rating bars */}
+            <div className="flex-1 space-y-1.5">
+              {[5, 4, 3, 2, 1].map((star) => {
+                const count = ratingCounts[star - 1];
+                const pct = reviews.length ? (count / reviews.length) * 100 : 0;
+                return (
+                  <div key={star} className="flex items-center gap-2">
+                    <span className="text-xs text-muted w-3 text-right">{star}</span>
+                    <div className="flex-1 h-2 rounded-full bg-dark/5 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-warning transition-all duration-500"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                    <span className="text-xs text-muted w-5">{count}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Review cards */}
+          <div className="space-y-4">
+            {displayedReviews.map((review) => (
+              <article key={review.id} className="flex gap-4 p-5 rounded-2xl bg-white shadow-sm">
+                {/* Avatar */}
+                <div className="w-11 h-11 rounded-full shrink-0 overflow-hidden ring-2 ring-dark/5">
+                  {review.reviewer?.avatarUrl ? (
+                    <img
+                      src={review.reviewer.avatarUrl}
+                      alt={review.reviewer.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-linear-to-br from-accent to-primary flex items-center justify-center">
+                      <span className="text-sm font-bold text-white uppercase">
+                        {(review.reviewer?.name ?? 'A').charAt(0)}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Content */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="font-semibold text-dark text-sm truncate">
+                      {review.reviewer?.name ?? 'Anonymous'}
+                    </span>
+                    <div className="flex items-center gap-0.5 shrink-0">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        star <= review.rating
+                          ? <Star key={star} className="w-3.5 h-3.5 text-warning" />
+                          : <StarOutline key={star} className="w-3.5 h-3.5 text-dark/15" />
+                      ))}
+                    </div>
+                  </div>
+                  {review.comment && (
+                    <p className="text-sm text-muted leading-relaxed">{review.comment}</p>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {/* View all / Show less toggle */}
+          {hasMore && (
+            <button
+              onClick={() => setShowAll((prev) => !prev)}
+              className="flex items-center gap-2 mx-auto px-5 py-2.5 rounded-full text-sm font-medium text-primary bg-primary/5 hover:bg-primary/10 transition-colors"
+            >
+              {showAll
+                ? t('studio.showLessReviews', 'Show less')
+                : t('studio.viewAllReviews', `View all ${reviews.length} reviews`).replace('{count}', reviews.length)}
+              <ChevronDown className={`w-4 h-4 transition-transform ${showAll ? 'rotate-180' : ''}`} />
+            </button>
+          )}
+        </>
+      ) : (
+        <div className="py-10 text-center rounded-2xl bg-white shadow-sm">
+          <StarOutline className="w-10 h-10 text-dark/15 mx-auto mb-3" />
+          <p className="text-muted font-medium">{t('studio.noReviews')}</p>
+          <p className="text-xs text-muted/70 mt-1">{t('studio.firstReview')}</p>
+        </div>
+      )}
+    </div>
   );
 }
 

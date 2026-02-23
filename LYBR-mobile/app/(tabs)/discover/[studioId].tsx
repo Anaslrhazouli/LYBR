@@ -27,6 +27,7 @@ import { Skeleton } from '../../../src/components/ui/Skeleton';
 import {
   ArrowLeft,
   Star,
+  StarOutline,
   LocationDot,
   Clock,
   Check,
@@ -227,20 +228,6 @@ function ImageCarousel({ images }: { images: string[] }) {
   );
 }
 
-function StarRating({ rating, size = 16 }: { rating: number; size?: number }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-      {[1, 2, 3, 4, 5].map((star) => (
-        <Star
-          key={star}
-          size={size}
-          color={star <= Math.round(rating) ? colors.warning : colors.border}
-        />
-      ))}
-    </View>
-  );
-}
-
 function FacilityTile({
   icon: IconComponent,
   label,
@@ -281,73 +268,97 @@ function FacilityTile({
   );
 }
 
-function ReviewCard({ review }: { review: Review }) {
-  const formattedDate = new Date(review.createdAt).toLocaleDateString('fr-FR', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  });
+function ReviewCard({ review, showDivider = true }: { review: Review; showDivider?: boolean }) {
+  const now = new Date();
+  const created = new Date(review.createdAt);
+  const diffMs = now.getTime() - created.getTime();
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+  let timeAgo: string;
+  if (diffDays === 0) timeAgo = "Aujourd'hui";
+  else if (diffDays === 1) timeAgo = 'Hier';
+  else if (diffDays < 7) timeAgo = `Il y a ${diffDays} jours`;
+  else if (diffDays < 30) timeAgo = `Il y a ${Math.floor(diffDays / 7)} sem.`;
+  else if (diffDays < 365) timeAgo = `Il y a ${Math.floor(diffDays / 30)} mois`;
+  else timeAgo = `Il y a ${Math.floor(diffDays / 365)} an${Math.floor(diffDays / 365) > 1 ? 's' : ''}`;
 
   const reviewerName = review.reviewer?.name ?? 'Artiste anonyme';
   const reviewerAvatar = review.reviewer?.avatarUrl;
 
   return (
-    <View style={{ marginBottom: 16 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
-        {reviewerAvatar ? (
-          <Image
-            source={{ uri: reviewerAvatar }}
-            style={{ width: 40, height: 40, borderRadius: 20 }}
-          />
-        ) : (
-          <View
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 20,
-              backgroundColor: `${colors.accent}15`,
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
-          >
-            <Text
+    <View>
+      <View style={{ flexDirection: 'row', paddingVertical: 16 }}>
+        {/* Avatar */}
+        <View style={{ justifyContent: 'center', marginRight: 14 }}>
+          {reviewerAvatar ? (
+            <Image
+              source={{ uri: reviewerAvatar }}
+              style={{ width: 46, height: 46, borderRadius: 23 }}
+            />
+          ) : (
+            <View
               style={{
-                fontFamily: 'Satoshi-Bold',
-                fontSize: 16,
-                color: colors.accent,
+                width: 46,
+                height: 46,
+                borderRadius: 23,
+                backgroundColor: `${colors.accent}15`,
+                justifyContent: 'center',
+                alignItems: 'center',
               }}
             >
-              {reviewerName.charAt(0).toUpperCase()}
-            </Text>
-          </View>
-        )}
-        <View style={{ flex: 1, marginLeft: 12 }}>
-          <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 14, color: colors.dark }}>
-            {reviewerName}
-          </Text>
-          <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.subtle }}>
-            {formattedDate}
-          </Text>
+              <Text
+                style={{
+                  fontFamily: 'Satoshi-Bold',
+                  fontSize: 18,
+                  color: colors.accent,
+                }}
+              >
+                {reviewerName.charAt(0).toUpperCase()}
+              </Text>
+            </View>
+          )}
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <Star size={14} color={colors.warning} />
-          <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 13, color: colors.dark }}>
-            {review.rating.toFixed(1)}
+
+        {/* Content */}
+        <View style={{ flex: 1 }}>
+          {/* Name + rating */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.dark, flex: 1 }} numberOfLines={1}>
+              {reviewerName}
+            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 8 }}>
+              <Star size={14} color={colors.warning} />
+              <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 13, color: colors.dark, marginLeft: 4 }}>
+                {review.rating.toFixed(1)}
+              </Text>
+            </View>
+          </View>
+
+          {/* Relative date */}
+          <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.subtle, marginTop: 3 }}>
+            {timeAgo}
           </Text>
+
+          {/* Comment */}
+          {review.comment && (
+            <Text
+              style={{
+                fontFamily: 'Satoshi-Medium',
+                fontSize: 13,
+                color: colors.dark,
+                lineHeight: 20,
+                marginTop: 8,
+              }}
+            >
+              {review.comment}
+            </Text>
+          )}
         </View>
       </View>
-      {review.comment && (
-        <Text
-          style={{
-            fontFamily: 'Satoshi-Regular',
-            fontSize: 13,
-            color: colors.subtle,
-            lineHeight: 20,
-            marginLeft: 52,
-          }}
-        >
-          {review.comment}
-        </Text>
+
+      {/* Divider */}
+      {showDivider && (
+        <View style={{ height: 1, backgroundColor: colors.border, marginLeft: 60 }} />
       )}
     </View>
   );
@@ -475,6 +486,145 @@ function SlotCard({
         </View>
       )}
     </Pressable>
+  );
+}
+
+// ---------- Reviews Bottom Sheet Modal ----------
+
+function ReviewsModal({
+  visible,
+  onClose,
+  reviews,
+  avgRating,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  reviews: Review[];
+  avgRating: number;
+}) {
+  const insets = useSafeAreaInsets();
+  const reviewCount = reviews.length;
+
+  // Compute rating distribution
+  const ratingCounts = useMemo(() => {
+    const counts = [0, 0, 0, 0, 0];
+    reviews.forEach((r) => { counts[r.rating - 1]++; });
+    return counts;
+  }, [reviews]);
+
+  return (
+    <Modal visible={visible} animationType="slide" transparent>
+      <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' }}>
+        <Pressable style={{ flex: 1 }} onPress={onClose} />
+        <View
+          style={{
+            backgroundColor: '#FFFFFF',
+            borderTopLeftRadius: 20,
+            borderTopRightRadius: 20,
+            height: SCREEN_HEIGHT * 0.85,
+            paddingBottom: insets.bottom > 0 ? insets.bottom : 20,
+          }}
+        >
+          {/* Handle bar */}
+          <View style={{ alignItems: 'center', paddingVertical: 12 }}>
+            <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border }} />
+          </View>
+
+          {/* Header */}
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              paddingHorizontal: 24,
+              marginBottom: 16,
+            }}
+          >
+            <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 20, color: colors.dark }}>
+              Avis ({reviewCount})
+            </Text>
+            <Pressable
+              onPress={onClose}
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 18,
+                backgroundColor: colors.light,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            >
+              <Xmark size={18} color={colors.dark} />
+            </Pressable>
+          </View>
+
+          <ScrollView showsVerticalScrollIndicator={false}>
+            {/* Rating breakdown */}
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                marginHorizontal: 24,
+                marginBottom: 24,
+              }}
+            >
+              {/* Left: big average */}
+              <View style={{ alignItems: 'center', marginRight: 24 }}>
+                <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 44, color: colors.dark, lineHeight: 48 }}>
+                  {avgRating.toFixed(1)}
+                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}>
+                  {[1, 2, 3, 4, 5].map((s) => (
+                    s <= Math.round(avgRating)
+                      ? <Star key={s} size={14} color={colors.warning} />
+                      : <StarOutline key={s} size={14} color={colors.border} />
+                  ))}
+                </View>
+                <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.subtle, marginTop: 4 }}>
+                  {reviewCount} avis
+                </Text>
+              </View>
+
+              {/* Right: bars */}
+              <View style={{ flex: 1 }}>
+                {[5, 4, 3, 2, 1].map((star) => {
+                  const count = ratingCounts[star - 1];
+                  const pct = reviewCount > 0 ? (count / reviewCount) * 100 : 0;
+                  return (
+                    <View key={star} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: star > 1 ? 6 : 0 }}>
+                      <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 12, color: colors.muted, width: 14, textAlign: 'right' }}>
+                        {star}
+                      </Text>
+                      <View style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: `${colors.dark}10`, marginLeft: 10, marginRight: 10, overflow: 'hidden' }}>
+                        <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.warning, width: `${pct}%` }} />
+                      </View>
+                      <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 11, color: colors.subtle, width: 18 }}>
+                        {count}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
+            </View>
+
+            {/* Divider */}
+            <View style={{ height: 1, backgroundColor: colors.border, marginHorizontal: 24, marginBottom: 20 }} />
+
+            {/* All reviews */}
+            <View style={{ paddingHorizontal: 24 }}>
+              <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.dark, marginBottom: 16 }}>
+                Avis des utilisateurs ({reviewCount})
+              </Text>
+              {reviews.map((review, index) => (
+                <ReviewCard key={review.id} review={review} showDivider={index < reviews.length - 1} />
+              ))}
+            </View>
+
+            <View style={{ height: 24 }} />
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
   );
 }
 
@@ -670,7 +820,7 @@ export default function StudioDetailScreen() {
   const insets = useSafeAreaInsets();
   const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null);
   const [isBookingModalVisible, setIsBookingModalVisible] = useState(false);
-  const [showAllReviews, setShowAllReviews] = useState(false);
+  const [isReviewsModalVisible, setIsReviewsModalVisible] = useState(false);
   const [isDescExpanded, setIsDescExpanded] = useState(false);
   const [isFacilitiesModalVisible, setIsFacilitiesModalVisible] = useState(false);
   const [showPhoneTooltip, setShowPhoneTooltip] = useState(false);
@@ -1317,62 +1467,79 @@ export default function StudioDetailScreen() {
           {/* ===== Reviews ===== */}
           {studio.reviews && studio.reviews.length > 0 && (
             <View style={{ marginTop: 28, paddingHorizontal: 24 }}>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  marginBottom: 16,
-                }}
-              >
-                <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.dark }}>
-                  Avis des utilisateurs
-                </Text>
-                {reviewCount > 2 && (
-                  <Pressable onPress={() => setShowAllReviews(!showAllReviews)}>
-                    <Text
-                      style={{
-                        fontFamily: 'Satoshi-Medium',
-                        fontSize: 13,
-                        color: LINK_COLOR,
-                      }}
-                    >
-                      {showAllReviews ? 'Voir moins' : 'Voir tous les avis'}
-                    </Text>
-                  </Pressable>
-                )}
-              </View>
+              <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.dark, marginBottom: 16 }}>
+                Avis
+              </Text>
 
               {/* Rating summary */}
               <View
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
-                  gap: 12,
                   marginBottom: 20,
                 }}
               >
-                <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 32, color: colors.dark }}>
-                  {avgRating.toFixed(1)}
-                </Text>
-                <View>
-                  <StarRating rating={avgRating} size={16} />
-                  <Text
-                    style={{
-                      fontFamily: 'Satoshi-Regular',
-                      fontSize: 12,
-                      color: colors.subtle,
-                      marginTop: 2,
-                    }}
-                  >
-                    Basée sur {reviewCount} avis
+                {/* Left: big number + stars */}
+                <View style={{ alignItems: 'center', marginRight: 20 }}>
+                  <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 36, color: colors.dark, lineHeight: 40 }}>
+                    {avgRating.toFixed(1)}
                   </Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
+                    {[1, 2, 3, 4, 5].map((s) => (
+                      s <= Math.round(avgRating)
+                        ? <Star key={s} size={12} color={colors.warning} />
+                        : <StarOutline key={s} size={12} color={colors.border} />
+                    ))}
+                  </View>
+                  <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 11, color: colors.subtle, marginTop: 4 }}>
+                    {reviewCount} avis
+                  </Text>
+                </View>
+
+                {/* Right: rating bars */}
+                <View style={{ flex: 1 }}>
+                  {[5, 4, 3, 2, 1].map((star) => {
+                    const count = studio.reviews.filter((r) => r.rating === star).length;
+                    const pct = reviewCount > 0 ? (count / reviewCount) * 100 : 0;
+                    return (
+                      <View key={star} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: star > 1 ? 4 : 0 }}>
+                        <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 11, color: colors.muted, width: 12, textAlign: 'right' }}>
+                          {star}
+                        </Text>
+                        <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: `${colors.dark}10`, marginLeft: 8, marginRight: 8, overflow: 'hidden' }}>
+                          <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.warning, width: `${pct}%` }} />
+                        </View>
+                        <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 10, color: colors.subtle, width: 16 }}>
+                          {count}
+                        </Text>
+                      </View>
+                    );
+                  })}
                 </View>
               </View>
 
-              {(showAllReviews ? studio.reviews : studio.reviews.slice(0, 2)).map((review) => (
-                <ReviewCard key={review.id} review={review} />
+              {/* Preview: first 2 reviews */}
+              {studio.reviews.slice(0, 2).map((review, index) => (
+                <ReviewCard key={review.id} review={review} showDivider={index < Math.min(studio.reviews.length, 2) - 1} />
               ))}
+
+              {/* View all button */}
+              {reviewCount > 2 && (
+                <Pressable
+                  onPress={() => setIsReviewsModalVisible(true)}
+                  style={{
+                    backgroundColor: colors.dark,
+                    borderRadius: 14,
+                    paddingVertical: 14,
+                    alignItems: 'center',
+                    marginTop: 4,
+                  }}
+                >
+                  <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 15, color: '#FFFFFF' }}>
+                    Voir les {reviewCount} avis
+                  </Text>
+                </Pressable>
+              )}
             </View>
           )}
 
@@ -1603,6 +1770,16 @@ export default function StudioDetailScreen() {
         onClose={() => setIsFacilitiesModalVisible(false)}
         groupedEquipment={groupedEquipment}
       />
+
+      {/* ===== Reviews Modal ===== */}
+      {studio.reviews && studio.reviews.length > 0 && (
+        <ReviewsModal
+          visible={isReviewsModalVisible}
+          onClose={() => setIsReviewsModalVisible(false)}
+          reviews={studio.reviews}
+          avgRating={avgRating}
+        />
+      )}
 
       {/* ===== Booking Modal ===== */}
       <BookingModal

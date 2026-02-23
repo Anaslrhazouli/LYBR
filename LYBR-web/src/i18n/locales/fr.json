@@ -101,6 +101,8 @@
     "noReviews": "Aucun avis",
     "firstReview": "Sois le premier à partager ton expérience !",
     "whatArtistsSay": "Ce que les artistes disent",
+    "viewAllReviews": "Voir les {count} avis",
+    "showLessReviews": "Afficher moins",
     "details": "Détails",
     "gallery": "Galerie du Studio",
     "location": "Localisation",

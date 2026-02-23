@@ -1,11 +1,11 @@
 # Stripe Payment Integration Plan
 
-_Documentation refresh: 2026-02-18_
+_Documentation refresh: 2026-02-23_
 
-## Recent Pushes (2026-02-18)
-- `bb348f8` — Discover/Map mobile UX enhancement set.
-- `07f17ed` — auth error handling and user-state reliability updates.
-- These changes are complementary to payments (UX/session stability) and do not alter Stripe integration phases.
+## Recent Changes (2026-02-23)
+- The web Booking Detail Page now shows a full payment breakdown for each booking: total amount, platform commission (15%), and host earnings (85%). This uses data already returned by the booking API — no new Stripe integration was needed.
+- **Currency note**: all amounts in the database are stored as `Decimal(10,2)` in euros, not cents. Frontend display should use `.toFixed(2)` directly without dividing by 100.
+- Phases 1-3 (basic Stripe, auto-confirm, refund) remain complete. Phase 4 (host earnings dashboard) is also complete with the web payouts pages.
 
 ## Overview
 Integrate Stripe payments into the LYBR booking platform. Artists pay when booking, hosts receive funds automatically.

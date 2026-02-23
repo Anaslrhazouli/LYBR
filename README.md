@@ -1,76 +1,86 @@
-# 🎵 LYBR — Plateforme de Réservation de Studios
+# LYBR — Plateforme de Reservation de Studios
 
-> _Documentation refresh: 2026-02-18_
+> _Documentation refresh: 2026-02-23_
 
-## 🔄 Recent Pushes (2026-02-18)
+> Une plateforme de reservation ou les artistes decouvrent des studios d'enregistrement/creation, reservent des sessions et gerent la collaboration avec les proprietaires.
 
-- `bb348f8` — feat: enhance Discover and Map screens (mobile map UX, tab bar visibility controls, detail → map preselection, spacing/icon updates).
-- `07f17ed` — enhance authentication error handling and user state management.
-- Mobile auth bootstrap now preserves session on offline/network failures and logs out only on real auth errors (`401/403`).
-- Quick diagnostics review on key touched mobile files reports no TypeScript errors.
-
-> Une plateforme de réservation où les artistes découvrent des studios d'enregistrement/création, réservent des sessions et gèrent la collaboration avec les propriétaires.
-
-![Status](https://img.shields.io/badge/Status-MVP%20Phase%201-green)
-![Stack](https://img.shields.io/badge/Stack-NestJS%20%7C%20React%20%7C%20PostgreSQL-blue)
+![Status](https://img.shields.io/badge/Status-Late%20MVP-green)
+![Stack](https://img.shields.io/badge/Stack-NestJS%20%7C%20React%20%7C%20Expo%20%7C%20PostgreSQL-blue)
 
 ---
 
-## 🎯 Vision
+## Vision
 
-LYBR connecte les **artistes** à la recherche d'espaces créatifs avec les **hosts** qui possèdent des studios d'enregistrement, salles de répétition et installations de production. Pensez Airbnb, mais pour les studios de musique.
+LYBR connecte les **artistes** a la recherche d'espaces creatifs avec les **hosts** qui possedent des studios d'enregistrement, salles de repetition et installations de production. Pensez Airbnb, mais pour les studios de musique.
+
+**Strategie marche** : lancement en **France uniquement** pour les 2 premieres annees, puis expansion internationale.
 
 ### Acteurs Principaux
-- **Artiste** — Découvrir des studios, réserver des sessions, laisser des avis
-- **Host** — Lister ses studios, gérer les disponibilités, accepter les réservations
-- **Admin** — Modération de la plateforme & analytics (Phase 3)
+- **Artiste** — Decouvrir des studios, reserver des sessions, laisser des avis
+- **Host** — Lister ses studios, gerer les disponibilites, accepter les reservations, suivre ses gains
+- **Admin** — Moderation de la plateforme & analytics (Phase 3)
 
 ---
 
-## 🏗️ Structure du Projet
+## Structure du Projet
 
 ```
 LYBR/
 ├── LYBR-api/          # Backend — NestJS + Prisma + PostgreSQL
 ├── LYBR-web/          # Frontend — React + Vite + TailwindCSS
-├── LYBR-mobile/       # App Mobile — React Native + Expo (actif)
+├── LYBR-mobile/       # App Mobile — React Native + Expo
 ├── LYBR-infra/        # Infrastructure — Docker Compose
 ├── AGENTS.md          # Guide de collaboration AI/Dev
-└── PROJECT_REFERENCE.md  # Documentation technique détaillée
+├── PROJECT_REFERENCE.md  # Documentation technique detaillee
+├── MOBILE_APP.md      # Documentation complete app mobile
+└── PROJECT_ANALYSIS.md   # Analyse et etat du projet
 ```
 
 ---
 
-## ✅ Fonctionnalités Actuelles (MVP Phase 1)
+## Fonctionnalites Actuelles
 
 ### Pour les Artistes
-- 🔍 Découvrir des studios avec recherche & filtres (ville, prix, équipements)
-- 🗺️ Explorer les studios sur carte interactive (web + mobile)
-- 📅 Réserver des créneaux avec sélection flexible début/fin
-- 💳 Payer la réservation via Stripe (booking créé après confirmation paiement)
-- ⭐ Laisser des avis après les sessions terminées
-- 📊 Suivre ses réservations (en attente, confirmées, annulées)
-- 🗓️ Vue calendrier pour gérer ses réservations
-- 🌍 Interface Français/Anglais
+- Decouvrir des studios avec recherche et filtres (ville, prix en euros/h, equipements)
+- Explorer les studios sur carte interactive (web + mobile)
+- Reserver des creneaux avec selection flexible debut/fin
+- Payer la reservation via Stripe (booking cree apres confirmation paiement)
+- Consulter le detail complet d'une reservation (session, paiement, contact studio)
+- Laisser des avis apres les sessions terminees
+- Demander un remboursement (politique a paliers : 90%/75%/50% selon le delai)
+- Suivre ses reservations en vue Kanban ou Calendrier
+- Interface Francais/Anglais avec detection automatique de la langue
 
 ### Pour les Hosts
-- 🏠 Créer et gérer ses studios avec liste d'équipements
-- ⏰ Définir les créneaux de disponibilité
-- ✅ Accepter ou refuser les demandes de réservation
-- 📈 Voir toutes les réservations en vue Kanban ou Calendrier
-- 💶 Consulter les gains et demander des payouts (IBAN, traitement admin)
+- Creer et gerer ses studios avec liste d'equipements par categorie
+- Definir les creneaux de disponibilite (calendrier + time pickers)
+- Accepter ou refuser les demandes de reservation (depuis la liste ou la page detail)
+- Consulter le detail d'une reservation avec ventilation des paiements (montant total, commission 15%, gains 85%)
+- Annuler une reservation confirmee avec remboursement integral (100%)
+- Consulter les gains et demander des payouts (IBAN, traitement admin SEPA)
+- Voir les avis laisses par les artistes sur ses studios
+
+### Web (React + Vite)
+- Page de detail de reservation complete pour hosts et artistes (hero studio, contact, paiement, actions)
+- Tableau de bord des reservations en vue Kanban avec cartes cliquables
+- Vue calendrier mensuelle avec indicateurs de reservation
+- Carte interactive avec marqueurs et popups de studios
+- Filtres de recherche en temps reel (ville, prix en euros/h, equipements)
+- Upload d'images (avatar + galerie studio) via Supabase Storage
 
 ### Mobile (Expo)
-- 📱 App mobile artiste en production MVP (Discover, Booking, Notifications, Profile)
-- 🗺️ Expérience map améliorée: comportement tab bar, sélection studio depuis la page détail
-- 🔐 Résilience auth: une coupure réseau temporaire ne force plus la déconnexion
-- 🖼️ Upload avatar + images studio avec validation stockage
+- Experience artiste complete : Discover, Map, Bookings, Notifications, Profile
+- Experience host complete : My Studios, Add Slots, Bookings (approve/decline), Notifications, Profile
+- Systeme de couleurs unifie via tokens de theme centralises
+- Etats de chargement skeleton sur les ecrans principaux
+- Cartes de remboursement redesignees avec fonds teintes et messages contextuels
+- Resilience auth : une coupure reseau temporaire ne force plus la deconnexion
 
 ---
 
-## 🚀 Démarrage Rapide
+## Demarrage Rapide
 
-### Prérequis
+### Prerequis
 - Node.js 18+
 - Docker & Docker Compose
 - Git
@@ -81,7 +91,7 @@ git clone https://github.com/YOUR_USERNAME/lybr.git
 cd lybr
 ```
 
-### 2. Démarrer l'infrastructure
+### 2. Demarrer l'infrastructure
 ```bash
 cd LYBR-infra
 docker-compose up -d
@@ -104,61 +114,83 @@ npm install
 npm run dev
 ```
 
-### 5. Accéder à l'app
-- **Frontend** : http://localhost:5173
-- **API Backend** : http://localhost:3000
+### 5. Configurer le Mobile
+```bash
+cd ../LYBR-mobile
+npm install
+npm start
+```
+
+### 6. Acceder a l'app
+- **Frontend** : http://localhost:5174
+- **API Backend** : http://localhost:3000 (local) ou https://lybr-production.up.railway.app (production)
 - **Prisma Studio** : `npm run prisma:studio` (dans LYBR-api)
 
 ---
 
-## 🎨 Design System
+## Design System
 
-| Élément | Valeur |
+| Element | Valeur |
 |---------|--------|
 | Couleur Primaire | `#FB350E` (Rouge) |
 | Couleur Sombre | `#29235C` (Violet) |
 | Couleur Claire | `#F2F4F5` |
-| Police Body | Satoshi |
+| Police Body | Satoshi (Regular, Medium, Bold) |
 | Police Display | Kaushan Script |
+| Icones | Font Awesome (centralisees dans `components/icons/`) |
 
 ---
 
-## 🛣️ Roadmap
+## Roadmap
 
-### ✅ Phase 1 — MVP (Actuel)
-- Cycle complet de réservation
-- CRUD Studios avec équipements
-- Système d'avis
-- i18n (FR/EN)
-- Vue calendrier
+### Phase 1 — MVP (Complete)
+- Cycle complet de reservation avec paiement Stripe
+- CRUD Studios avec equipements et creneaux
+- Systeme d'avis avec notation par etoiles
+- i18n (FR/EN) avec detection automatique
+- Vues Kanban et Calendrier pour les reservations
+- Carte interactive pour l'exploration de studios
+- Systeme de remboursement (artiste : paliers, host : integral)
+- Payouts host (IBAN, commission 15%, gains 85%, SEPA admin)
 
-### 🔜 Phase 2 — Paiements & Messagerie
-- Messagerie in-app artistes ↔ hosts
-- Chat in-app entre artistes & hosts
-- Notifications temps réel (WebSocket)
-- Durcissement QA (tests e2e + monitoring)
+### Phase 1.5 — Detail & Polish (Complete)
+- Page detail de reservation web (deux colonnes, contact, paiement, actions)
+- Systeme de couleurs unifie sur mobile
+- Etats de chargement skeleton
+- Cartes de remboursement redesignees
 
-### 📊 Phase 3 — Scaling & Polish
+### Phase 2 — Messagerie & Temps Reel
+- Chat in-app artistes <-> hosts (WebSocket)
+- Notifications temps reel (upgrade du polling vers WebSocket)
+- Push notifications mobile (Expo Push)
+- Tests e2e et durcissement QA
+
+### Phase 3 — Scaling & Polish
 - Dashboard admin avec analytics
-- Expansion mobile (features hôte + optimisation perf)
+- OAuth (Google, Apple Sign-In)
+- Stripe SDK natif mobile (upgrade du flow WebBrowser)
 - Pipeline CI/CD
-- Recherche avancée (vue carte)
+- Expansion internationale
 
 ---
 
-## 📚 Documentation
+## Documentation
 
-- **[PROJECT_REFERENCE.md](./PROJECT_REFERENCE.md)** — Documentation technique complète
-- **[AGENTS.md](./AGENTS.md)** — Guide pour le développement assisté par IA
+- **[PROJECT_REFERENCE.md](./PROJECT_REFERENCE.md)** — Documentation technique complete
+- **[AGENTS.md](./AGENTS.md)** — Guide pour le developpement assiste par IA
+- **[MOBILE_APP.md](./MOBILE_APP.md)** — Documentation complete de l'app mobile
+- **[PROJECT_ANALYSIS.md](./PROJECT_ANALYSIS.md)** — Analyse et etat du projet
+- **[IMPLEMENTATION_GUIDE.md](./IMPLEMENTATION_GUIDE.md)** — Guide d'implementation Phase 1+
+- **[PAYMENT_CODE_REVIEW.md](./PAYMENT_CODE_REVIEW.md)** — Revue de code du systeme de paiement
+- **[SUPABASE_STORAGE_SETUP.md](./SUPABASE_STORAGE_SETUP.md)** — Configuration du stockage Supabase
 
 ---
 
-## 🤝 Contribuer
+## Contribuer
 
-1. Créer une branche feature : `git checkout -b feature/super-feature`
+1. Creer une branche feature : `git checkout -b feature/super-feature`
 2. Commiter les changements : `git commit -m 'Ajout super feature'`
 3. Pusher la branche : `git push origin feature/super-feature`
 4. Ouvrir une Pull Request
 
 ---
-

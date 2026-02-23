@@ -1,168 +1,147 @@
-# LYBR Artist Mobile App
+# LYBR Mobile App
 
-_Documentation refresh: 2026-02-18_
+_Documentation refresh: 2026-02-23_
 
-## Recent Pushes (2026-02-18)
-- `bb348f8` — Discover/Map UX polish, tab bar visibility behavior, and detail → map preselection.
-- `07f17ed` — auth error handling and user-state reliability improvements.
-- Bootstrap auth now preserves session during temporary offline/network failures and clears only on `401/403`.
-- Diagnostics on key touched mobile files are currently clean.
+A React Native mobile application built with Expo that serves both **artists** and **hosts**. Artists discover recording studios, book sessions, and manage their bookings. Hosts manage their studios, availability slots, and incoming booking requests. For the comprehensive mobile documentation, see [MOBILE_APP.md](../MOBILE_APP.md) in the root directory.
 
-A React Native mobile app for artists to discover and book recording studio sessions.
+## Recent Changes (2026-02-23)
+- **Color system migration** — all screens now use centralized theme tokens from `src/theme/colors.ts` instead of hardcoded hex values. This affects every host and artist screen and ensures a consistent look that can be updated from a single file.
+- **Skeleton loading states** — shimmer placeholder components added to Discover, Bookings, and host My Studios screens for better perceived performance during data fetches.
+- **Refund card redesign** — refund/cancellation info cards on both artist and host booking detail pages now use tinted backgrounds with contextual colors and clear messaging about who cancelled, the refund percentage, and the amount.
+- **Host booking enhancements** — richer inline cards on the host bookings list with payment info. The host booking detail page now shows a full payment breakdown (total / 15% commission / 85% earnings).
 
 ## Tech Stack
 
 - **Framework**: Expo SDK 54 (managed workflow)
 - **Navigation**: Expo Router v6 (file-based routing)
 - **State Management**: TanStack Query v5 (server) + Zustand v5 (client)
-- **Styling**: NativeWind v4 + Tailwind CSS
+- **Styling**: NativeWind v4 + Tailwind CSS v4
 - **Forms**: React Hook Form + Zod
 - **HTTP**: Axios with auth interceptor
-- **Storage**: Expo SecureStore
+- **Storage**: Expo SecureStore (tokens), Supabase (images)
+- **Payments**: Stripe Checkout via WebBrowser (Expo Go compatible)
+- **Icons**: Font Awesome (centralized in `src/components/icons/index.tsx`)
 
 ## Project Structure
 
 ```
 LYBR-mobile/
-├── app/                      # Expo Router screens
-│   ├── _layout.tsx           # Root layout with providers
-│   ├── index.tsx             # Entry redirect
-│   ├── (auth)/               # Auth screens (login, register)
-│   │   ├── _layout.tsx
-│   │   ├── login.tsx
-│   │   └── register.tsx
-│   └── (tabs)/               # Main app tabs
-│       ├── _layout.tsx       # Tab bar configuration
-│       ├── discover/         # Studio discovery
-│       │   ├── index.tsx     # Studio list
-│       │   └── [studioId].tsx # Studio detail
-│       ├── bookings/         # User bookings
-│       ├── notifications/    # Push notifications
-│       └── profile/          # User profile
-│           ├── index.tsx
-│           └── edit.tsx
+├── app/                          # Expo Router screens (file-based routing)
+│   ├── _layout.tsx               # Root layout (providers, fonts, auth gate)
+│   ├── index.tsx                 # Entry redirect (role-based)
+│   ├── (auth)/                   # Auth screens (unauthenticated)
+│   │   ├── login.tsx             # Login with role-based redirect
+│   │   └── register.tsx          # Register (artist role)
+│   ├── (tabs)/                   # Artist tab navigation
+│   │   ├── discover/             # Studio discovery + detail
+│   │   ├── bookings/             # Bookings list + detail + review/refund
+│   │   ├── notifications/        # Notifications list
+│   │   └── profile/              # Profile view + edit
+│   └── (host)/                   # Host tab navigation (role-guarded)
+│       ├── my-studios/           # Studio list + detail + create (4-step form)
+│       ├── add-slots/            # Calendar + time pickers
+│       ├── bookings/             # Bookings list + approve/decline + detail
+│       ├── notifications/        # Host notifications
+│       └── profile/              # Host profile + edit
 ├── src/
-│   ├── components/ui/        # Reusable UI components
-│   │   ├── Alert.tsx
-│   │   ├── Avatar.tsx
-│   │   ├── Badge.tsx
-│   │   ├── Button.tsx
-│   │   ├── Card.tsx
-│   │   ├── Input.tsx
-│   │   └── Skeleton.tsx
-│   ├── services/             # API and storage services
-│   │   ├── api/client.ts     # Axios instance
-│   │   └── storage.ts        # SecureStore wrapper
-│   ├── stores/               # Zustand stores
-│   │   ├── authStore.ts      # Auth state
-│   │   └── uiStore.ts        # UI state (toasts, offline)
-│   ├── theme/                # Design tokens
-│   │   ├── colors.ts
-│   │   ├── typography.ts
-│   │   └── spacing.ts
-│   └── types/                # TypeScript definitions
-│       ├── models.ts
-│       ├── api.ts
-│       └── env.d.ts
-├── assets/fonts/             # Custom fonts (Satoshi, Kaushan Script)
-└── global.css                # Tailwind directives
+│   ├── components/               # Shared components
+│   │   ├── ui/                   # Design system (Button, Card, Input, Avatar, Badge, Skeleton)
+│   │   ├── icons/                # Centralized Font Awesome icons
+│   │   ├── BookingModal.tsx      # Full booking + payment flow
+│   │   ├── ReviewModal.tsx       # Star rating modal
+│   │   └── RefundModal.tsx       # Tiered refund policy modal
+│   ├── services/api/client.ts    # Axios instance with auth interceptors
+│   ├── stores/                   # Zustand stores (auth, UI)
+│   ├── theme/                    # Design tokens (colors, typography, spacing)
+│   └── types/                    # TypeScript definitions
+├── assets/fonts/                 # Satoshi, Kaushan Script
+└── global.css                    # Tailwind directives
 ```
 
 ## Getting Started
 
-### Prerequisites
-
-- Node.js 18+
-- Expo CLI (`npm install -g expo-cli`)
-- Expo Go app on your phone
-
-### Installation
-
 ```bash
-# Install dependencies
 npm install
-
-# Start development server
-npm start
-# or
-npx expo start
+cp .env.example .env
+npm start                        # or: npx expo start
 ```
 
-### Environment Setup
-
-Copy `.env.example` to `.env` and configure:
-
-```env
+### Environment Variables
+```
 EXPO_PUBLIC_API_URL=http://localhost:3000
 EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_xxx
-EXPO_PUBLIC_PROJECT_ID=your-expo-project-id
+EXPO_PUBLIC_SUPABASE_URL=https://xxx.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=xxx
 ```
 
 ## Features
 
-### Implemented ✅
+### Artist Experience
+- Full authentication flow (login, register, onboarding carousel)
+- Studio discovery with featured carousel, search, and filters
+- Studio detail with image carousel, equipment, reviews, availability
+- Booking flow with Stripe Checkout (WebBrowser integration)
+- Bookings management with "Prochaine session" featured card, time/status filters
+- Booking detail with session info, host contact, review/refund/calendar actions
+- Review modal with 5-star rating and success animation
+- Refund modal with tiered policy display (90%/75%/50%)
+- Notifications with type-specific handling and mark-all-read
+- Profile with stats, edit form, password change, language selection
 
-- **Authentication**: Login/Register with JWT tokens, secure token storage
-- **Studio Discovery**: Browse studios with search and filters
-- **Studio Details**: View studio info, equipment, reviews, availability slots
-- **Booking Flow**: Full booking with time slot selection modal
-- **Bookings Management**: View and filter bookings (All/Upcoming/Past) with price display
-- **Notifications**: Real-time notifications with proper type handling (booking_request, booking_confirmed, booking_cancelled, review_received, slot_reminder)
-- **Profile Management**: 
-  - View and edit profile with avatar
-  - Change password with keyboard-aware modal
-  - Language selection (French/English ready)
-  - Account statistics display
-- **UI/UX Polish**:
-  - LYBR LogoMark branding across all tab headers
-  - Consistent design system with custom colors and fonts
-  - Pull-to-refresh on all list screens
-  - Loading skeletons and error states
-  - Toast notifications for user feedback
+### Host Experience
+- My Studios list with stats, delete, manage
+- Studio detail with inline slot and booking management
+- 4-step create/edit form (info, address, images via Supabase, equipment)
+- Add Slots with calendar and modal-based time pickers
+- Bookings list with filter tabs and inline approve/decline
+- Booking detail with payment breakdown (total / commission / earnings)
+- Notifications including payout_processed type
+- Profile with host-specific stats (studios, earnings, confirmed bookings)
 
-### Pending 📝
+### UI/UX
+- Unified color system via centralized theme tokens
+- Skeleton loading placeholders on key screens
+- Redesigned refund cards with tinted backgrounds and contextual messaging
+- Role-based routing (host -> My Studios, artist -> Discover)
+- Pull-to-refresh on all list screens
+- LYBR LogoMark branding across tab headers
 
-- [ ] Stripe payment integration (mobile)
-- [ ] Push notifications (Expo Push)
-- [ ] Offline support with MMKV
-- [ ] Reviews creation flow
-- [ ] Advanced studio filters (equipment, price range)
-- [ ] Chat system between artists and hosts
+### Pending
+- [ ] Push notifications (Expo Push token registration)
+- [ ] Full i18n implementation (translation files)
+- [ ] Offline support with MMKV caching
+- [ ] Image picker for avatar upload
+- [ ] Native Stripe SDK (requires EAS builds)
 
 ## Design System
 
-Colors match the web app:
-- **Primary**: `#FB350E` (red)
-- **Dark**: `#29235C` (purple)
-- **Light**: `#F2F4F5`
+All colors are defined in `src/theme/colors.ts` and referenced throughout the app via theme tokens:
+- **Primary**: `#FB350E` (red — CTAs, accents)
+- **Dark**: `#29235C` (purple — text, headers, gradients)
+- **Light**: `#F2F4F5` (backgrounds)
+- **Success/Warning/Error/Info**: semantic status colors
+- **Ink/Muted/Subtle/Border/Surface**: UI-layer tokens
 
-Fonts:
-- **Body**: Satoshi (Regular, Medium, Bold)
-- **Display**: Kaushan Script
+Fonts: Satoshi (body), Kaushan Script (display titles)
 
-## Development
+## API Endpoints Used
 
-```bash
-# Start with cache cleared
-npx expo start --clear
-
-# Run on iOS simulator
-npx expo run:ios
-
-# Run on Android emulator
-npx expo run:android
-```
-
-## API Integration
-
-The app connects to the LYBR API backend. Ensure the API is running at the URL specified in your `.env` file.
-
-Key endpoints used:
-- `POST /auth/login` - Login
-- `POST /auth/register` - Register  
-- `GET /auth/me` - Get current user
-- `GET /studios` - List studios
-- `GET /studios/:id` - Studio detail
-- `GET /bookings` - User bookings
-- `GET /notifications` - User notifications
-- `PATCH /users/profile` - Update profile
+| Method | Endpoint | Screen |
+|--------|----------|--------|
+| POST | `/auth/login` | Login |
+| POST | `/auth/register` | Register |
+| GET | `/auth/me` | App launch |
+| GET | `/studios` | Discover / My Studios |
+| GET | `/studios/:id` | Studio detail |
+| GET | `/bookings` | Bookings list |
+| GET | `/bookings/:id` | Booking detail |
+| PATCH | `/bookings/:id/status` | Approve/decline |
+| POST | `/payments/create-session` | Booking modal |
+| POST | `/payments/confirm-session` | Booking modal |
+| POST | `/payments/refund` | Refund modal |
+| POST | `/reviews` | Review modal |
+| GET | `/notifications` | Notifications |
+| PATCH | `/notifications/:id/read` | Mark read |
+| PATCH | `/notifications/read-all` | Mark all read |
+| PATCH | `/users/profile` | Edit profile |
+| POST | `/users/change-password` | Change password |

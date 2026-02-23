@@ -1,15 +1,16 @@
 # LYBR Phase 1 Implementation Guide
 
-_Documentation refresh: 2026-02-18_
+_Documentation refresh: 2026-02-23_
 
-## Recent Pushes (2026-02-18)
-- `bb348f8` — improved mobile Discover/Map experience (tab bar behavior, preselected studio handoff to map, spacing and icon updates).
-- `07f17ed` — improved authentication error handling and user-state reliability.
-- Mobile auth bootstrap now preserves local session on offline/network errors and invalidates only on `401/403`.
-- Quick diagnostics pass on modified mobile files is clean.
+## Recent Pushes (2026-02-23)
+- **Web Booking Detail Page** — new page at `/bookings/:bookingId` with two-column layout showing full booking information for hosts and artists (studio hero, contact card with phone, payment breakdown, review display, role-aware actions). Fully internationalized (FR/EN).
+- **Clickable booking cards** — BookingsBoard cards now navigate to the booking detail page. Host review badges now visible.
+- **Mobile color system migration** — all screens use centralized theme tokens. Skeleton loading added. Refund cards redesigned.
+- **Backend fixes** — phone field added to booking detail response, review relation added to host booking list query.
+- **Price filter currency** — Discover page price slider corrected to show euros (€/h).
 
 ## Overview
-This document covers all changes made in Phase 1 of the LYBR platform development, focusing on role-based navigation, slot management for hosts, and testing setup.
+This document covers all changes made during LYBR platform development, from Phase 1 (role-based navigation, slot management) through the current phase (booking detail pages, payment UX, mobile polish).
 
 ---
 
@@ -368,55 +369,77 @@ LYBR-api/
 ```
 LYBR-web/
 └── src/
-    ├── App.jsx                    # UPDATED: React Router integration
+    ├── App.jsx                    # React Router with role-based routing
     ├── components/
-    │   ├── Navbar.jsx             # NEW: Role-based navigation
-    │   ├── Login.jsx              # Existing
-    │   ├── Register.jsx           # Existing
-    │   ├── CreateStudio.jsx       # Existing
-    │   └── ui/                    # Reusable components
+    │   ├── Navbar.jsx             # Role-based navigation
+    │   ├── Login.jsx              # Login form
+    │   ├── Register.jsx           # Registration form
+    │   ├── SearchFilters.jsx      # Real-time search with expandable filters (€/h)
+    │   ├── RefundModal.jsx        # Refund confirmation with tiered policy
+    │   ├── icons/
+    │   │   └── index.jsx          # Centralized Font Awesome icon exports
+    │   └── ui/                    # Reusable components (Button, Card, Input, etc.)
+    ├── i18n/
+    │   └── locales/
+    │       ├── fr.json            # French translations (includes bookings.detail.*)
+    │       └── en.json            # English translations
     └── pages/
-        ├── DiscoverStudios.jsx    # NEW: Artist studio browsing
-        ├── MyStudios.jsx          # NEW: Host studio management
-        └── CreateStudioPage.jsx   # NEW: Studio creation wrapper
+        ├── DiscoverStudios.jsx    # Artist studio browsing with search/filters
+        ├── StudioDetailPage.jsx   # Full studio view with booking widget
+        ├── MyStudios.jsx          # Host studio management
+        ├── CreateStudioPage.jsx   # Studio creation form
+        ├── EditStudioPage.jsx     # Studio edit form
+        ├── BookingsBoard.jsx      # Kanban booking manager (clickable cards)
+        ├── BookingDetailPage.jsx  # NEW: Full booking detail (host + artist)
+        ├── ProfilePage.jsx        # User profile view
+        ├── EditProfilePage.jsx    # Edit profile form
+        ├── HostPayouts.jsx        # Host earnings dashboard
+        ├── PayoutSetup.jsx        # IBAN setup form
+        ├── MapPage.jsx            # Interactive studio map
+        └── HomePage.jsx           # Landing page for guests
 ```
 
 ---
 
-## 🚀 Next Steps (Phase 2)
+## 🚀 Next Steps (Phase 2) — Status: ✅ COMPLETED
 
-1. **Slot Management Frontend**
-   - Create SlotManagement page/component
+1. **Slot Management Frontend** ✅
+   - SlotManagement integrated into host studio detail
    - Calendar view for slots
    - CRUD operations for slots via API
 
-2. **Booking System**
+2. **Booking System** ✅
    - Artist can book available slots
    - Payment integration
    - Booking confirmation flow
 
-3. **Real-time Updates**
-   - WebSocket for slot availability
-   - Notifications for bookings
+3. **Notifications** ✅
+   - Polling-based notifications with type-specific handling
+   - Notification click navigation to relevant pages
 
-4. **Enhanced Features**
+4. **Enhanced Features** ✅
    - Studio reviews and ratings
-   - Messaging between hosts and artists
-   - Search and filtering
+   - Search and filtering (city, price €/h, equipment)
+   - Booking detail page (web + mobile) with payment breakdown
+   - 🔲 Messaging between hosts and artists (pending)
+   - 🔲 WebSocket for real-time notifications (pending)
 
 ---
 
 ## 🎨 Design System
 
 **Color Palette** (Tailwind custom theme):
-- Blue: `#29335C` (primary, navbar)
-- Orange: `#FB350E` (accent, CTAs)
-- Grey: `#78828A` (secondary text)
-- Text: `#171725` (primary text)
-- White/Black: Standard uses
+- Primary: `#FB350E` (red — CTAs, accents, active states)
+- Dark: `#29235C` (purple — text, navbar, gradients)
+- Light: `#F2F4F5` (backgrounds)
+- Surface/Surface-raised: white-based card backgrounds
+- Ink: dark text color
+- Muted: secondary text
+- Accent: lime green (success accents)
+- Coral: booking-related highlights
 
 **Components Library**:
-- Button (3 variants: primary, secondary, outline)
+- Button (5 variants: primary, secondary, accent, danger, ghost; 3 sizes: sm, md, lg)
 - Input, Textarea, Select
 - Card (with Header, Body, Footer)
 - Alert (success, error, info)
@@ -482,20 +505,33 @@ The system prevents double-booking by checking three overlap scenarios:
 
 ## ✅ Testing Checklist
 
-- [ ] Seed database successfully
-- [ ] Login as host (`host1@lybr.com`)
-- [ ] View "My Studios" page showing 2 studios
-- [ ] Create a new slot via Postman
-- [ ] Verify overlap detection works
-- [ ] Update slot time range
-- [ ] Try to delete a booked slot (should fail)
-- [ ] Delete an available slot successfully
-- [ ] Login as artist (`artist1@lybr.com`)
-- [ ] View "Discover Studios" page showing all studios
-- [ ] Logout and verify redirect to login
+### Phase 1 (Slots & Auth)
+- [x] Seed database successfully
+- [x] Login as host (`host1@lybr.com`)
+- [x] View "My Studios" page showing studios
+- [x] Create a new slot via Postman
+- [x] Verify overlap detection works
+- [x] Update slot time range
+- [x] Try to delete a booked slot (should fail)
+- [x] Delete an available slot successfully
+- [x] Login as artist (`artist1@lybr.com`)
+- [x] View "Discover Studios" page showing all studios
+- [x] Logout and verify redirect to login
+
+### Current Phase (Booking Detail & UX)
+- [ ] Click a booking card on BookingsBoard → navigates to `/bookings/:id`
+- [ ] Host sees Approve/Decline buttons for pending bookings
+- [ ] Host sees Cancel button for upcoming confirmed bookings
+- [ ] Artist sees review section for completed bookings
+- [ ] Payment breakdown shows correct amounts (total / 15% fee / 85% earnings)
+- [ ] Contact card shows email and phone for both roles
+- [ ] Refund/cancellation info card appears for cancelled bookings
+- [ ] Back navigation "← Mes réservations" works
+- [ ] Page is responsive (two-column on desktop, stacks on mobile)
+- [ ] Price filter shows euros (€/h) instead of dollars
 
 ---
 
-**Date**: January 2025  
-**Version**: Phase 1 Complete  
-**Status**: Ready for Phase 2 Development
+**Date**: February 2026
+**Version**: Late MVP
+**Status**: Booking detail pages complete, preparing for user testing

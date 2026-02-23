@@ -1,18 +1,18 @@
 # LYBR Artist Mobile App
 
-_Documentation refresh: 2026-02-20_
+_Documentation refresh: 2026-02-23_
+
+## Recent Pushes (2026-02-23)
+- **Color system migration** — replaced all hardcoded hex values across every host and artist screen with centralized theme tokens from `src/theme/colors.ts`. Where screens used raw strings like `'#29235C'` or `'#FB350E'`, they now reference `colors.dark`, `colors.primary`, `colors.surface`, etc. This makes future theme changes a single-file edit and ensures visual consistency across the entire app.
+- **Skeleton loading states** — added shimmer placeholder components to the Discover screen, Bookings list, and host My Studios list. Users now see structured loading indicators (rectangles, circles matching the eventual layout) instead of blank screens during data fetches. This significantly improves perceived performance and reduces visual jarring on slow connections.
+- **Refund card redesign** — the refund/cancellation info cards on both the artist booking detail (`(tabs)/bookings/[bookingId]`) and host booking detail (`(host)/bookings/[bookingId]`) pages were completely redesigned. The old approach used a simple left-border accent. The new design uses a tinted full-background card (10% opacity of the scenario color), a circular icon container (20% opacity background), the title in the scenario's accent color, and clear descriptive subtitle text. Each cancellation scenario (declined by host, cancelled by host, cancelled by artist) has its own messaging and color.
+- **Host booking enhancements** — the host bookings list screen now includes richer inline cards showing payment information and expanded filter options. The host booking detail page gained a full payment breakdown section showing the total amount, the 15% platform commission, and the host's 85% earnings.
 
 ## Recent Pushes (2026-02-20)
 - **Complete Host view** — new `(host)` Expo Router group with 5-tab `HostTabBar`. Screens: My Studios (list/detail/create), Add Slots (calendar + modal time picker), Bookings (list + approve/decline + detail), Notifications, Profile/Edit.
 - **Role-based routing post-login**: `login.tsx` now redirects `host` → `/(host)/my-studios`, `artist` → `/(tabs)/discover`. Cold start handled in `app/index.tsx`.
 - **`(host)/_layout.tsx` guard**: redirects non-hosts back to `/(tabs)/discover`, unauthenticated users to login.
 - **Modal time picker**: replaced `position: absolute` dropdown in Add Slots with a proper React Native `Modal` bottom sheet (fixes ScrollView clipping).
-
-## Recent Pushes (2026-02-18)
-- `bb348f8` — Discover/Map UX enhancement set for mobile (full-screen map behavior, tab bar visibility control, route handoff for studio preselection, spacing/icon polish).
-- `07f17ed` — authentication and user-state handling enhancements.
-- Session persistence was hardened so transient offline/network failures no longer force logout during bootstrap.
-- Current diagnostics on touched mobile files report no TypeScript errors.
 
 ## Overview
 
@@ -63,6 +63,10 @@ _Documentation refresh: 2026-02-20_
   - `Notifications`: identical pattern to artist, adds `payout_processed` type
   - `Profile`: host stats (studios, earnings, confirmed bookings), same edit flow
 - **Role-based routing**: login dispatches `host` → `/(host)/my-studios`, `artist` → `/(tabs)/discover`
+- **Unified color system**: all screens use centralized theme tokens from `src/theme/colors.ts` instead of hardcoded hex values
+- **Skeleton loading**: shimmer placeholders on Discover, Bookings, and host My Studios screens
+- **Redesigned refund cards**: tinted background cards with contextual colors and clear messaging per cancellation scenario
+- **Host payment breakdown**: booking detail shows total / commission (15%) / earnings (85%)
 
 📝 **Pending:**
 - Push notifications setup (Expo Push token registration)
@@ -783,6 +787,13 @@ npx expo start -c
 - [x] Calendar integration (expo-calendar)
 - [x] Maps integration (Linking to Apple/Google Maps)
 - [x] Modern bookings UI (featured card, status filters)
+
+### Phase 3.5: Polish & Consistency ✅ COMPLETED
+- [x] Color system migration (all screens use centralized theme tokens)
+- [x] Skeleton loading states on Discover, Bookings, and host studio screens
+- [x] Refund card redesign with tinted backgrounds and contextual messaging
+- [x] Host booking detail payment breakdown (total / commission / earnings)
+- [x] Host bookings list enhancements (richer cards, expanded filters)
 
 ### Phase 4: Testing & Launch 🔄 IN PROGRESS
 - [ ] Push notifications setup (token registration)

@@ -1,11 +1,9 @@
 Frontend — Navigation & Role-Based Access:
 
-_Documentation refresh: 2026-02-18_
+_Documentation refresh: 2026-02-23_
 
-## Recent Pushes (2026-02-18)
-- `bb348f8` — mobile Discover/Map UX improvements and navigation behavior updates.
-- `07f17ed` — authentication error handling and user-state resilience updates.
-- The original prompt scope has largely been implemented and extended in subsequent iterations.
+## Note (2026-02-23)
+The original prompt scope (Phase 1: role-based navigation, slot management, seed scripts) has been fully implemented and extended through multiple subsequent phases including payments, bookings, reviews, host views, booking detail pages, and mobile polish. See AGENTS.md and PROJECT_REFERENCE.md for the current state.
 
 Navigation Bar Implementation:
 

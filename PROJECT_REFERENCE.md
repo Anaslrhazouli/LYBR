@@ -1,6 +1,26 @@
 # LYBR Project Reference
 
-_Documentation refresh: 2026-02-20_
+_Documentation refresh: 2026-02-23_
+
+## Recent Functional Changes (Feb 20 → Feb 23, 2026)
+
+### Web (LYBR-web)
+- **Booking Detail Page** — new dedicated page at `/bookings/:bookingId` that serves both hosts and artists. The page uses a responsive two-column layout: the left column features a studio hero image with a glass-blur overlay showing the studio name and city, a contact card with avatar, email (clickable `mailto:`) and phone (clickable `tel:`), a review section that displays the artist's star rating and comment (title adapts per role: "Votre avis" for artist, "Avis de l'artiste" for host), and a refund/cancellation info card when applicable. The right column holds session details (date, time range, computed duration), a full payment breakdown (total, 15% platform commission, 85% host earnings), a booking info card (reference ID, creation date, current status), and role-aware action buttons. Hosts see Approve/Decline for pending bookings and Cancel for upcoming confirmed ones (via RefundModal). Artists see "Write Review" for completed sessions. The entire page is fully internationalized with 30+ translation keys in both French and English.
+- **Clickable booking cards** — BookingsBoard cards now navigate to the detail page on click. Inline action buttons use `stopPropagation` to prevent accidental navigation.
+- **Host review badges** — the `review` relation was missing from the host's booking list query, so rating badges never showed for hosts. Fixed: both roles now see review scores on their booking cards.
+- **Price filter currency** — the Discover page price range slider and filter pills now display `€/h` instead of `$`.
+- **Phone icon** added to the centralized icon system (`faPhone` → `Phone` export in `components/icons/index.jsx`).
+- **Web styling pass** — updated the BookingsBoard, StudioDetailPage, Navbar, StudioCard, and various UI form components (Button, Input, Select, Textarea) with refined design-system styles. Added a `MiniStudioMap` component for inline map previews. The HomePage landing page was also polished.
+
+### Mobile (LYBR-mobile)
+- **Color system migration** — replaced all scattered hardcoded hex values across host and artist screens with centralized theme tokens (`colors.dark`, `colors.primary`, `colors.surface`, `colors.muted`, etc.). This makes future theme changes a one-line edit in `src/theme/colors.ts`.
+- **Skeleton loading states** — added shimmer placeholder components to Discover, Bookings, and host My Studios screens. Users now see structured loading indicators instead of blank screens while data fetches.
+- **Refund card redesign** — the refund/cancellation info cards on both the artist (`(tabs)/bookings/[bookingId]`) and host (`(host)/bookings/[bookingId]`) detail pages were redesigned. Instead of a plain left-border card, each scenario now gets a tinted background matching its severity, a colored icon, and clearer messaging: who cancelled, the refund percentage, and the amount refunded.
+- **Host booking enhancements** — the host bookings list now includes richer inline cards with payment info and more filter options. The host booking detail page received a full payment breakdown section.
+
+### Backend (LYBR-api)
+- **Booking detail: contact phone** — `GET /bookings/:id` (`findOne`) now selects `phone` alongside `name`, `email`, and `avatarUrl` for both the artist and host, enabling the web booking detail page to show full contact info.
+- **Booking list: review relation for hosts** — `findAll` was only including the `review` relation for artists. Now both roles get `review: { select: { id, rating } }` in the base include, so hosts see rating badges on their booking cards.
 
 ## Recent Functional Changes (Feb 18 → Feb 20, 2026)
 
@@ -46,7 +66,7 @@ _Documentation refresh: 2026-02-20_
 ### Platform history
 - **Mobile app introduction** (Jan 31): React Native + Expo app launched for artist flows (discover, booking, payments, bookings management, reviews).
 
-_Last synchronized with commits on: 2026-02-18_
+_Last synchronized with commits on: 2026-02-23_
 
 ## 1. Vision & Product Scope
 - **Goal**: Build a booking platform where artists discover recording/creation studios, request sessions, and manage collaboration logistics with hosts.
@@ -92,7 +112,8 @@ _Last synchronized with commits on: 2026-02-18_
   - Studio Detail Page: Hero image, equipment display, reviews, booking widget.
   - Flexible Booking Modal: Clean dropdown-based time selection (start/end) with auto-calculated duration.
   - Host Dashboard: My Studios list, Create/Edit studio forms with EquipmentSelector.
-  - Bookings Board: Kanban-style board with list/calendar toggle, pending/confirmed/cancelled columns, review submission for past bookings.
+  - Bookings Board: Kanban-style board with list/calendar toggle, pending/confirmed/cancelled columns, review submission for past bookings. Booking cards are clickable and navigate to the detail page.
+  - Booking Detail Page: Full two-column layout (`/bookings/:bookingId`) with studio hero image, contact card (email + phone), review display (star ratings), payment breakdown (total / 15% commission / 85% earnings), refund info, and role-aware action buttons (approve/decline for hosts, write review for artists). Fully internationalized (FR/EN).
   - Bookings Calendar: Monthly calendar view with booking indicators, day selection panel, status badges.
   - Reviews: Submit reviews with star rating from bookings board, display on studio detail page, success animation, reviewed badge display.
   - Profile: View profile with stats, edit profile form, password change modal.
@@ -106,10 +127,13 @@ _Last synchronized with commits on: 2026-02-18_
   - `BookingModal` - Dropdown-based time selection (start/end) with auto-calculated duration badge.
   - `BookingsCalendar` - Monthly calendar view with booking indicators and day selection panel.
   - `ReviewModal` - Star rating picker with success animation.
+  - `RefundModal` - Refund confirmation with tiered policy display and amount calculation.
   - `SearchFilters` - Real-time search bar with expandable filters panel.
-  - `PriceRangeSlider` - Dual-thumb slider for min/max price selection.
+  - `PriceRangeSlider` - Dual-thumb slider for min/max price (€/h).
   - `LanguageSwitcher` - Flag-based FR/EN language toggle.
-  - Icons system via Font Awesome.
+  - `MiniStudioMap` - Inline map preview for studio location.
+  - `StarRating` - Filled/unfilled star display for review ratings.
+  - Icons system via Font Awesome (centralized in `components/icons/index.jsx`).
 - **i18n System**:
   - react-i18next with browser language detection.
   - Translation files: `src/i18n/locales/en.json`, `src/i18n/locales/fr.json`.
@@ -120,6 +144,8 @@ _Last synchronized with commits on: 2026-02-18_
 - Core delivered flows: authentication, discover, studio details, bookings, notifications, profile, booking/payment flow, reviews/refunds.
 - **Host view fully implemented** (Feb 2026): complete `(host)` route group with 5-tab navigation, studio CRUD (4-step form with image upload to Supabase), slot management (calendar + modal time picker), bookings management (approve/decline), notifications, and profile edit. Role-based routing dispatches hosts vs artists post-login.
 - Recent delivered polish: map UX, tab bar route-aware behavior, and improved auth/session reliability under network instability.
+- **Color system migration** (Feb 2026): all screens now use centralized theme tokens from `src/theme/colors.ts` instead of hardcoded hex values. Skeleton loading placeholders added to key list views.
+- **Refund card redesign** (Feb 2026): tinted background cards with contextual colors and clear cancellation messaging on both artist and host booking detail pages.
 
 ## 3. Completed Milestones
 - ✅ Local infra bootstrap with Docker (Postgres, Redis, MinIO).
@@ -160,6 +186,14 @@ _Last synchronized with commits on: 2026-02-18_
 - ✅ Mobile auth bootstrap resilience (prevents unintended logout on transient offline/network failures).
 - ✅ **Mobile Host View**: complete `(host)` route group — My Studios (list/detail/create 4-step), Add Slots (calendar + modal time pickers), Bookings (list + approve/decline + detail), Notifications, Profile/Edit. Role-based post-login routing.
 - ✅ **Backend `hostId` filter**: `GET /studios?hostId=<id>` now supported in `FilterStudiosDto`; `_count` (bookings, reviews) added to list response.
+- ✅ **Web Booking Detail Page**: dedicated page at `/bookings/:bookingId` with two-column layout, studio hero, contact info (email + phone), review display (star ratings), payment breakdown (total / 15% fee / 85% earnings), refund/cancellation info, role-aware actions. Fully i18n.
+- ✅ **Clickable booking cards** on web BookingsBoard with navigation to detail page.
+- ✅ **Host review visibility**: `review` relation now included in host's `findAll` query; both roles see rating badges.
+- ✅ **Mobile color system migration**: all screens use centralized theme tokens instead of hardcoded hex values.
+- ✅ **Mobile skeleton loading**: shimmer placeholders on Discover, Bookings, and host studio screens.
+- ✅ **Mobile refund card redesign**: tinted background cards with contextual messaging on artist and host booking detail pages.
+- ✅ **Backend contact phone**: `GET /bookings/:id` now includes `phone` for both artist and host.
+- ✅ **Price filter euro currency**: Discover price slider displays `€/h` instead of `$`.
 
 ## 4. Operational Notes & Known Constraints
 - **Environment**: copy `.env.example` → `.env`; default `DATABASE_URL` targets docker compose Postgres.

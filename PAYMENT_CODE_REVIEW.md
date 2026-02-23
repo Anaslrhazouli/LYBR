@@ -1,11 +1,11 @@
 # Payment Integration Code Review
 
-_Documentation refresh: 2026-02-18_
+_Documentation refresh: 2026-02-23_
 
-## Recent Pushes (2026-02-18)
-- `bb348f8` — mobile Discover/Map UX updates.
-- `07f17ed` — auth and user-state hardening.
-- Note: recent pushes were primarily mobile UX/auth-focused and do not change Stripe backend payment flow directly.
+## Recent Changes (2026-02-23)
+- **Web Booking Detail Page** now displays the full payment breakdown to both hosts and artists: total amount paid, 15% platform commission, and 85% host earnings. Amounts are stored as `Decimal(10,2)` in euros (not cents) — no `/100` division is needed when displaying them.
+- **Important note**: database stores amounts in euros directly. The previous `/100` division that was incorrectly applied in early web UI code has been removed. All frontend display should use `.toFixed(2)` directly on the raw value.
+- The Stripe backend payment flow itself has not changed — this review still applies to the `create-session` / `confirm-session` / webhook / refund logic.
 
 ## Scope
 - Backend: `payments.service.ts`, `payments.controller.ts`, payment DTOs, `bookings.service.ts` (slot splitting), webhook/refund logic.
