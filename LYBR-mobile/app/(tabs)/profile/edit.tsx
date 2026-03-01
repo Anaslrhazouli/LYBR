@@ -375,7 +375,7 @@ export default function EditProfileScreen() {
                   {errors.bio && (
                     <Text
                       style={{
-                        fontFamily: 'Satoshi-Regular',
+                        fontFamily: 'Satoshi-Medium',
                         fontSize: 12,
                         color: colors.error,
                         marginTop: 4,
@@ -386,7 +386,7 @@ export default function EditProfileScreen() {
                   )}
                   <Text
                     style={{
-                      fontFamily: 'Satoshi-Regular',
+                      fontFamily: 'Satoshi-Medium',
                       fontSize: 12,
                       color: colors.muted,
                       marginTop: 4,

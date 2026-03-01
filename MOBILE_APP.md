@@ -188,7 +188,7 @@ LYBR-mobile/
 │       └── index.ts              # Barrel export
 ├── assets/                       # Static assets
 │   ├── fonts/
-│   │   ├── Satoshi-Regular.otf
+│   │   ├── Satoshi-Medium.otf
 │   │   ├── Satoshi-Medium.otf
 │   │   ├── Satoshi-Bold.otf
 │   │   └── KaushanScript-Regular.ttf

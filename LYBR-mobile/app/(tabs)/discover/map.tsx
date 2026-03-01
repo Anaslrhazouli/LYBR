@@ -538,7 +538,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   cardCity: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 13,
     color: colors.muted,
     marginLeft: 4,
@@ -550,7 +550,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   cardPriceUnit: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 12,
     color: colors.muted,
   },

@@ -20,7 +20,7 @@ export default function RootLayout() {
   const [fontError, setFontError] = useState(false);
 
   const [fontsLoaded, fontLoadError] = useFonts({
-    'Satoshi-Regular': require('../assets/fonts/Satoshi-Regular.otf'),
+    'Satoshi-Medium': require('../assets/fonts/Satoshi-Medium.otf'),
     'Satoshi-Medium': require('../assets/fonts/Satoshi-Medium.otf'),
     'Satoshi-Bold': require('../assets/fonts/Satoshi-Bold.otf'),
     'KaushanScript-Regular': require('../assets/fonts/KaushanScript-Regular.ttf'),

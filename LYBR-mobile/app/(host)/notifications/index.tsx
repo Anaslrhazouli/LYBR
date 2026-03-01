@@ -7,6 +7,7 @@ import {
   Pressable,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../../../src/services/api/client';
 import { colors } from '../../../src/theme';
@@ -100,7 +101,7 @@ function formatTimeAgo(date: Date): string {
 function NotificationItem({ notification, onPress }: { notification: Notification; onPress: () => void }) {
   const content = getNotificationContent(notification);
   const { icon, bg } = getNotificationIcon(notification.type);
-  const isUnread = !notification.isRead;
+  const isUnread = !notification.read;
 
   return (
     <Pressable onPress={onPress} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
@@ -118,12 +119,12 @@ function NotificationItem({ notification, onPress }: { notification: Notificatio
                 <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: colors.error, marginLeft: 6 }} />
               )}
             </View>
-            <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 11, color: `${colors.muted}99`, marginLeft: 8 }}>
+            <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 11, color: `${colors.muted}99`, marginLeft: 8 }}>
               {formatTimeAgo(new Date(notification.createdAt))}
             </Text>
           </View>
           {content.message ? (
-            <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 13, color: `${colors.muted}CC`, marginTop: 2 }} numberOfLines={1}>
+            <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 13, color: `${colors.muted}CC`, marginTop: 2 }} numberOfLines={1}>
               {content.message}
             </Text>
           ) : null}
@@ -147,6 +148,7 @@ function NotificationSkeleton() {
 
 export default function HostNotificationsScreen() {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
 
   const { data, isLoading, isError, refetch } = useQuery({
@@ -161,12 +163,18 @@ export default function HostNotificationsScreen() {
 
   const markAsReadMutation = useMutation({
     mutationFn: async (id: string) => { await apiClient.patch(`/notifications/${id}/read`); },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['host-notifications'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['host-notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['host-notification-unread-count'] });
+    },
   });
 
   const markAllMutation = useMutation({
     mutationFn: async () => { await apiClient.patch('/notifications/read-all'); },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['host-notifications'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['host-notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['host-notification-unread-count'] });
+    },
   });
 
   const handleRefresh = useCallback(async () => {
@@ -174,6 +182,19 @@ export default function HostNotificationsScreen() {
     await refetch();
     setRefreshing(false);
   }, [refetch]);
+
+  const handleNotificationPress = (notification: Notification) => {
+    if (!notification.read) {
+      markAsReadMutation.mutate(notification.id);
+    }
+    const nData = notification.data ?? {};
+    const type = notification.type?.toLowerCase() ?? '';
+    if (nData.bookingId && (type === 'booking_request' || type === 'booking_confirmed' || type === 'booking_cancelled')) {
+      router.push(`/(host)/bookings/${nData.bookingId}`);
+    } else if (nData.studioId && type === 'review_received') {
+      router.push(`/(host)/my-studios/${nData.studioId}`);
+    }
+  };
 
   const notifications = data?.notifications ?? [];
   const unreadCount = data?.unreadCount ?? 0;
@@ -228,7 +249,7 @@ export default function HostNotificationsScreen() {
             <Bell size={32} color={`${colors.muted}60`} />
           </View>
           <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 18, color: colors.dark, textAlign: 'center' }}>Aucune notification</Text>
-          <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 14, color: colors.muted, textAlign: 'center', marginTop: 8, lineHeight: 20 }}>
+          <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.muted, textAlign: 'center', marginTop: 8, lineHeight: 20 }}>
             Vous serez notifié des nouvelles réservations et avis
           </Text>
         </View>
@@ -239,7 +260,7 @@ export default function HostNotificationsScreen() {
           renderItem={({ item }) => (
             <NotificationItem
               notification={item}
-              onPress={() => { if (!item.isRead) markAsReadMutation.mutate(item.id); }}
+              onPress={() => handleNotificationPress(item)}
             />
           )}
           ItemSeparatorComponent={() => <View style={{ height: 1, backgroundColor: '#F5F5F5', marginLeft: 72 }} />}

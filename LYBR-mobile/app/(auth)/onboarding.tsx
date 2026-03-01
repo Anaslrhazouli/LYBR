@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   subheadline: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 14,
     color: 'rgba(255,255,255,0.7)',
     textAlign: 'center',
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   signUpText: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 14,
     color: 'rgba(255,255,255,0.7)',
   },

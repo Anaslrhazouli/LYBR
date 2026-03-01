@@ -129,6 +129,6 @@ export interface Notification {
   title: string;
   message: string;
   data?: Record<string, any>;
-  isRead: boolean;
+  read: boolean;
   createdAt: string;
 }

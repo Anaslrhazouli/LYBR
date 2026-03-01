@@ -44,12 +44,10 @@ import {
   Clock,
   LocationDot,
   User,
-  Envelope,
   Receipt,
   Star,
   AlertTriangle,
   Check,
-  Headphones,
 } from '../../../src/components/icons';
 import type { Booking, User as UserType } from '../../../src/types';
 import ReviewModal from '../../../src/components/ReviewModal';
@@ -414,9 +412,19 @@ export default function BookingDetailPage() {
               style={styles.heroImage}
               resizeMode="cover"
             />
+          ) : booking.host?.avatarUrl ? (
+            <Image
+              source={{ uri: booking.host.avatarUrl }}
+              style={styles.heroImage}
+              resizeMode="cover"
+            />
           ) : (
             <View style={styles.heroPlaceholder}>
-              <Text style={styles.heroPlaceholderEmoji}>🎵</Text>
+              <View style={styles.heroPlaceholderAvatar}>
+                <Text style={styles.heroPlaceholderInitial}>
+                  {booking.host?.name?.charAt(0)?.toUpperCase() ?? 'S'}
+                </Text>
+              </View>
             </View>
           )}
           
@@ -509,30 +517,8 @@ export default function BookingDetailPage() {
               <Text style={styles.detailAction}>Voir</Text>
             </Pressable>
 
-            {/* Host Name */}
-            <View style={styles.detailRow}>
-              <View style={[styles.detailIcon, { backgroundColor: `${colors.info}15` }]}>
-                <Headphones size={16} color={colors.info} />
-              </View>
-              <View style={styles.detailContent}>
-                <Text style={styles.detailLabel}>Host</Text>
-                <Text style={styles.detailValue}>{booking.host?.name || '-'}</Text>
-              </View>
-            </View>
-
-            {/* Host Email */}
-            <View style={styles.detailRow}>
-              <View style={[styles.detailIcon, { backgroundColor: `${colors.info}15` }]}>
-                <Envelope size={16} color={colors.info} />
-              </View>
-              <View style={styles.detailContent}>
-                <Text style={styles.detailLabel}>Contact</Text>
-                <Text style={styles.detailValue}>{booking.host?.email || '-'}</Text>
-              </View>
-            </View>
-
             {/* Booking Reference */}
-            <View style={styles.detailRow}>
+            <View style={[styles.detailRow, { borderBottomWidth: 0 }]}>
               <View style={[styles.detailIcon, { backgroundColor: `${colors.dark}10` }]}>
                 <Receipt size={16} color={colors.dark} />
               </View>
@@ -545,6 +531,32 @@ export default function BookingDetailPage() {
             </View>
           </View>
         </View>
+
+        {/* Proprietaire Section */}
+        {booking.host && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Propriétaire</Text>
+            <View style={styles.detailsCard}>
+              <View style={{ padding: 16, flexDirection: 'row', alignItems: 'center' }}>
+                {booking.host.avatarUrl ? (
+                  <Image source={{ uri: booking.host.avatarUrl }} style={styles.hostAvatar} />
+                ) : (
+                  <View style={styles.hostAvatarPlaceholder}>
+                    <Text style={styles.hostAvatarInitial}>
+                      {booking.host.name?.charAt(0)?.toUpperCase() ?? 'P'}
+                    </Text>
+                  </View>
+                )}
+                <View style={{ flex: 1, marginLeft: 14 }}>
+                  <Text style={styles.hostName}>{booking.host.name}</Text>
+                  {booking.host.email && (
+                    <Text style={styles.hostEmail}>{booking.host.email}</Text>
+                  )}
+                </View>
+              </View>
+            </View>
+          </View>
+        )}
 
         {/* Price Breakdown */}
         {booking.amount && (
@@ -604,47 +616,83 @@ export default function BookingDetailPage() {
           const event = refundEvent || declineEvent;
           const cancelledBy = event?.cancelledBy;
           const percentage = refundEvent?.percentage;
-          const refundAmount = refundEvent?.amount != null ? (Number(refundEvent.amount) / 100).toFixed(2) : null;
+          const refundAmount = refundEvent?.amount != null ? Number(refundEvent.amount).toFixed(2) : null;
+          const totalPaid = Number(booking.amount ?? 0);
 
           let title = '';
-          let subtitle = '';
           let accentColor: string = colors.muted;
 
           if (declineEvent && !refundEvent) {
             title = 'Annulée par le propriétaire';
-            subtitle = 'Remboursement intégral (100%)';
             accentColor = colors.error;
           } else if (cancelledBy === 'host') {
-            title = 'Annulée par le studio';
-            subtitle = `Remboursement intégral (100%)${refundAmount ? ` — ${refundAmount} €` : ''}`;
-            accentColor = colors.success;
+            title = 'Annulée par le propriétaire';
+            accentColor = colors.error;
           } else if (cancelledBy === 'artist') {
             title = 'Vous avez annulé cette réservation';
-            subtitle = `Remboursé à ${percentage ?? 0}%${refundAmount ? ` — ${refundAmount} €` : ''}`;
-            accentColor = percentage && percentage >= 50 ? colors.success : colors.warning;
+            accentColor = colors.warning;
           } else {
-            title = booking.status === 'refunded' ? 'Réservation remboursée' : 'Annulée par le propriétaire';
-            subtitle = booking.status === 'cancelled' ? 'Remboursement intégral (100%)' : '';
+            title = booking.status === 'refunded' ? 'Réservation remboursée' : 'Réservation annulée';
             accentColor = colors.error;
           }
 
           const cancelNote = event?.cancelNote;
+          const hasRefund = refundAmount != null;
 
           return (
             <View style={styles.section}>
-              <View style={[styles.refundInfoCard, { backgroundColor: accentColor + '10' }]}>
-                <View style={[styles.refundInfoIcon, { backgroundColor: accentColor + '20' }]}>
-                  <AlertTriangle size={18} color={accentColor} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.refundInfoTitle, { color: accentColor }]}>{title}</Text>
-                  {subtitle ? <Text style={styles.refundInfoSubtitle}>{subtitle}</Text> : null}
-                  {cancelNote ? (
-                    <Text style={[styles.refundInfoSubtitle, { marginTop: 6, fontStyle: 'italic' }]}>
-                      « {cancelNote} »
+              <Text style={styles.sectionTitle}>Annulation</Text>
+              <View style={styles.cancelCard}>
+                {/* Header */}
+                <View style={styles.cancelHeader}>
+                  <View style={[styles.cancelIconWrap, { backgroundColor: accentColor + '15' }]}>
+                    <AlertTriangle size={20} color={accentColor} />
+                  </View>
+                  <View style={{ flex: 1, marginLeft: 14 }}>
+                    <Text style={[styles.cancelTitle, { color: accentColor }]}>{title}</Text>
+                    <Text style={styles.cancelDate}>
+                      {event?.timestamp ? format(new Date(event.timestamp), 'd MMMM yyyy à HH:mm', { locale: fr }) : ''}
                     </Text>
-                  ) : null}
+                  </View>
                 </View>
+
+                {/* Cancel Note */}
+                {cancelNote ? (
+                  <View style={styles.cancelNoteBox}>
+                    <Text style={styles.cancelNoteLabel}>Raison</Text>
+                    <Text style={styles.cancelNoteText}>« {cancelNote} »</Text>
+                  </View>
+                ) : null}
+
+                {/* Refund breakdown */}
+                {hasRefund && (
+                  <View style={styles.cancelRefundBox}>
+                    <View style={styles.cancelRefundRow}>
+                      <Text style={styles.cancelRefundLabel}>Montant payé</Text>
+                      <Text style={styles.cancelRefundValue}>{totalPaid.toFixed(2)} €</Text>
+                    </View>
+                    <View style={styles.cancelRefundDivider} />
+                    <View style={styles.cancelRefundRow}>
+                      <Text style={styles.cancelRefundLabel}>Taux de remboursement</Text>
+                      <Text style={[styles.cancelRefundValue, { color: colors.accent }]}>{percentage ?? 100}%</Text>
+                    </View>
+                    <View style={styles.cancelRefundDivider} />
+                    <View style={styles.cancelRefundRow}>
+                      <Text style={[styles.cancelRefundLabel, { fontFamily: 'Satoshi-Bold', color: colors.dark }]}>Remboursé</Text>
+                      <Text style={[styles.cancelRefundValue, { fontFamily: 'Satoshi-Bold', fontSize: 18, color: colors.success }]}>{refundAmount} €</Text>
+                    </View>
+                  </View>
+                )}
+
+                {/* No refund (declined before payment) */}
+                {!hasRefund && declineEvent && (
+                  <View style={styles.cancelRefundBox}>
+                    <View style={styles.cancelRefundRow}>
+                      <Text style={styles.cancelRefundLabel}>Remboursement</Text>
+                      <Text style={[styles.cancelRefundValue, { color: colors.success }]}>Intégral (100%)</Text>
+                    </View>
+                  </View>
+                )}
               </View>
             </View>
           );
@@ -795,12 +843,22 @@ const styles = StyleSheet.create({
   heroPlaceholder: {
     width: '100%',
     height: '100%',
-    backgroundColor: colors.light,
+    backgroundColor: `${colors.accent}12`,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  heroPlaceholderEmoji: {
-    fontSize: 64,
+  heroPlaceholderAvatar: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: `${colors.accent}20`,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  heroPlaceholderInitial: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 36,
+    color: colors.accent,
   },
   heroGradient: {
     position: 'absolute',
@@ -1013,7 +1071,7 @@ const styles = StyleSheet.create({
     marginLeft: 12,
   },
   detailLabel: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 11,
     color: colors.muted,
     textTransform: 'uppercase',
@@ -1083,7 +1141,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   priceLabel: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 14,
     color: colors.muted,
   },
@@ -1130,35 +1188,118 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   reviewText: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 14,
     color: colors.muted,
   },
-  // Refund / Cancellation Info
-  refundInfoCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: 14,
-    padding: 16,
+  // Host / Proprietaire
+  hostAvatar: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
   },
-  refundInfoIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
+  hostAvatarPlaceholder: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: `${colors.accent}15`,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 12,
   },
-  refundInfoTitle: {
+  hostAvatarInitial: {
     fontFamily: 'Satoshi-Bold',
-    fontSize: 14,
+    fontSize: 20,
+    color: colors.accent,
+  },
+  hostName: {
+    fontFamily: 'Satoshi-Bold',
+    fontSize: 16,
     color: colors.dark,
   },
-  refundInfoSubtitle: {
+  hostEmail: {
     fontFamily: 'Satoshi-Medium',
     fontSize: 13,
     color: colors.muted,
     marginTop: 2,
+  },
+  // Cancellation Card
+  cancelCard: {
+    backgroundColor: colors.surface,
+    borderRadius: 16,
+    padding: 20,
+    shadowColor: colors.dark,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 4,
+  },
+  cancelHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  cancelIconWrap: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cancelTitle: {
+    fontFamily: 'Satoshi-Bold',
+    fontSize: 15,
+  },
+  cancelDate: {
+    fontFamily: 'Satoshi-Medium',
+    fontSize: 12,
+    color: colors.muted,
+    marginTop: 2,
+  },
+  cancelNoteBox: {
+    marginTop: 16,
+    backgroundColor: `${colors.dark}06`,
+    borderRadius: 12,
+    padding: 14,
+  },
+  cancelNoteLabel: {
+    fontFamily: 'Satoshi-Bold',
+    fontSize: 11,
+    color: colors.muted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginBottom: 4,
+  },
+  cancelNoteText: {
+    fontFamily: 'Satoshi-Medium',
+    fontSize: 14,
+    color: colors.dark,
+    fontStyle: 'italic',
+    lineHeight: 20,
+  },
+  cancelRefundBox: {
+    marginTop: 16,
+    backgroundColor: `${colors.dark}05`,
+    borderRadius: 12,
+    padding: 14,
+  },
+  cancelRefundRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 8,
+  },
+  cancelRefundDivider: {
+    height: 1,
+    backgroundColor: `${colors.dark}10`,
+  },
+  cancelRefundLabel: {
+    fontFamily: 'Satoshi-Medium',
+    fontSize: 14,
+    color: colors.muted,
+  },
+  cancelRefundValue: {
+    fontFamily: 'Satoshi-Medium',
+    fontSize: 14,
+    color: colors.dark,
   },
   // Footer - Compact Action Bar
   footer: {
@@ -1243,7 +1384,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   errorMessage: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 14,
     color: colors.muted,
     textAlign: 'center',
@@ -1285,7 +1426,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   calendarToastSubtitle: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 13,
     color: 'rgba(255,255,255,0.7)',
   },

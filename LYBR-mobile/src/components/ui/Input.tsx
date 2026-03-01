@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     fontSize: 16,
     color: colors.dark,
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
   },
   passwordToggle: {
     marginLeft: 8,
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   passwordToggleText: {
     color: colors.muted,
     fontSize: 14,
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
   },
   rightIcon: {
     marginLeft: 12,
@@ -136,12 +136,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.error,
     marginTop: 6,
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
   },
   hintText: {
     fontSize: 14,
     color: colors.muted,
     marginTop: 6,
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
   },
 });

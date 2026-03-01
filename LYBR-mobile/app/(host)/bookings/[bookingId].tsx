@@ -32,10 +32,10 @@ import {
   Phone,
   Star,
   Bell,
-  MusicNote,
   CircleXmark,
   AlertTriangle,
 } from '../../../src/components/icons';
+
 
 interface BookingDetail {
   id: string;
@@ -152,9 +152,10 @@ export default function HostBookingDetailScreen() {
   const [showDeclineModal, setShowDeclineModal] = useState(false);
   const [declineReason, setDeclineReason] = useState('');
 
+  // For approving or declining pending bookings
   const updateStatusMutation = useMutation({
-    mutationFn: async ({ status, cancelNote }: { status: string; cancelNote?: string }) => {
-      await apiClient.patch(`/bookings/${bookingId}/status`, { status, cancelNote });
+    mutationFn: async ({ status, reason }: { status: string; reason?: string }) => {
+      await apiClient.patch(`/bookings/${bookingId}/status`, { status, ...(reason && { reason }) });
     },
     onSuccess: (_, { status }) => {
       setShowDeclineModal(false);
@@ -163,7 +164,7 @@ export default function HostBookingDetailScreen() {
       queryClient.invalidateQueries({ queryKey: ['host-bookings'] });
       RNAlert.alert(
         'Succès',
-        status === 'confirmed' ? 'Réservation approuvée !' : 'Réservation annulée',
+        status === 'confirmed' ? 'Réservation approuvée !' : 'Réservation refusée',
         [{ text: 'OK', onPress: () => router.back() }]
       );
     },
@@ -172,6 +173,30 @@ export default function HostBookingDetailScreen() {
       RNAlert.alert('Erreur', Array.isArray(msg) ? msg[0] : (msg ?? 'Impossible de mettre à jour'));
     },
   });
+
+  // For cancelling confirmed (paid) bookings — triggers Stripe refund
+  const refundMutation = useMutation({
+    mutationFn: async (reason: string) => {
+      await apiClient.post('/payments/refund', { bookingId, ...(reason && { reason }) });
+    },
+    onSuccess: () => {
+      setShowDeclineModal(false);
+      setDeclineReason('');
+      queryClient.invalidateQueries({ queryKey: ['host-booking-detail', bookingId] });
+      queryClient.invalidateQueries({ queryKey: ['host-bookings'] });
+      RNAlert.alert(
+        'Succès',
+        'Réservation annulée et artiste remboursé',
+        [{ text: 'OK', onPress: () => router.back() }]
+      );
+    },
+    onError: (error: any) => {
+      const msg = error.response?.data?.message;
+      RNAlert.alert('Erreur', Array.isArray(msg) ? msg[0] : (msg ?? 'Impossible d\'annuler'));
+    },
+  });
+
+  const isMutating = updateStatusMutation.isPending || refundMutation.isPending;
 
   const handleApprove = () => {
     RNAlert.alert('Approuver', 'Confirmer l\'approbation de cette réservation ?', [
@@ -190,7 +215,11 @@ export default function HostBookingDetailScreen() {
       RNAlert.alert('Raison requise', 'Veuillez indiquer la raison de l\'annulation.');
       return;
     }
-    updateStatusMutation.mutate({ status: 'cancelled', cancelNote: declineReason.trim() });
+    if (isConfirmed) {
+      refundMutation.mutate(declineReason.trim());
+    } else {
+      updateStatusMutation.mutate({ status: 'cancelled', reason: declineReason.trim() });
+    }
   };
 
   if (isLoading) {
@@ -263,9 +292,15 @@ export default function HostBookingDetailScreen() {
         <View style={styles.heroCard}>
           {studioImage ? (
             <Image source={{ uri: studioImage }} style={styles.heroImage} resizeMode="cover" />
+          ) : booking.artist?.avatarUrl ? (
+            <Image source={{ uri: booking.artist.avatarUrl }} style={styles.heroImage} resizeMode="cover" />
           ) : (
             <View style={[styles.heroImage, styles.heroPlaceholder]}>
-              <MusicNote size={32} color={colors.muted} />
+              <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: `${colors.accent}20`, justifyContent: 'center', alignItems: 'center' }}>
+                <Text style={{ fontFamily: 'Poppins-Bold', fontSize: 28, color: colors.accent }}>
+                  {booking.artist?.name?.charAt(0)?.toUpperCase() ?? 'A'}
+                </Text>
+              </View>
             </View>
           )}
           {/* Status overlay */}
@@ -307,7 +342,7 @@ export default function HostBookingDetailScreen() {
             <View style={styles.actionsBtns}>
               <TouchableOpacity
                 onPress={handleDecline}
-                disabled={updateStatusMutation.isPending}
+                disabled={isMutating}
                 activeOpacity={0.8}
                 style={styles.declineBtn}
               >
@@ -316,11 +351,11 @@ export default function HostBookingDetailScreen() {
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleApprove}
-                disabled={updateStatusMutation.isPending}
+                disabled={isMutating}
                 activeOpacity={0.85}
                 style={[styles.approveBtn, { marginLeft: 12 }]}
               >
-                {updateStatusMutation.isPending ? (
+                {isMutating ? (
                   <ActivityIndicator color="#fff" size="small" />
                 ) : (
                   <>
@@ -410,11 +445,11 @@ export default function HostBookingDetailScreen() {
               </View>
               <TouchableOpacity
                 onPress={handleDecline}
-                disabled={updateStatusMutation.isPending}
+                disabled={isMutating}
                 activeOpacity={0.85}
                 style={{ paddingVertical: 14, borderRadius: 14, backgroundColor: colors.error, alignItems: 'center' }}
               >
-                {updateStatusMutation.isPending ? (
+                {isMutating ? (
                   <ActivityIndicator color="#fff" size="small" />
                 ) : (
                   <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 15, color: '#fff' }}>Annuler cette réservation</Text>
@@ -480,7 +515,7 @@ export default function HostBookingDetailScreen() {
           const event = refundEvent || declineEvent;
           const cancelledBy = event?.cancelledBy;
           const percentage = refundEvent?.percentage;
-          const refundAmount = refundEvent?.amount != null ? (Number(refundEvent.amount) / 100).toFixed(2) : null;
+          const refundAmount = refundEvent?.amount != null ? Number(refundEvent.amount).toFixed(2) : null;
 
           let title = '';
           let subtitle = '';
@@ -532,7 +567,7 @@ export default function HostBookingDetailScreen() {
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={declineStyles.overlay}
         >
-          <Pressable style={declineStyles.backdrop} onPress={() => { if (!updateStatusMutation.isPending) setShowDeclineModal(false); }} />
+          <Pressable style={declineStyles.backdrop} onPress={() => { if (!isMutating) setShowDeclineModal(false); }} />
           <View style={declineStyles.card}>
             <Text style={declineStyles.title}>{isConfirmed ? 'Annuler la réservation' : 'Refuser la réservation'}</Text>
             <Text style={declineStyles.subtitle}>
@@ -559,12 +594,12 @@ export default function HostBookingDetailScreen() {
                 <Text style={declineStyles.cancelBtnText}>Retour</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[declineStyles.confirmBtn, (!declineReason.trim() || updateStatusMutation.isPending) && { opacity: 0.4 }]}
+                style={[declineStyles.confirmBtn, (!declineReason.trim() || isMutating) && { opacity: 0.4 }]}
                 onPress={handleConfirmDecline}
-                disabled={updateStatusMutation.isPending || !declineReason.trim()}
+                disabled={isMutating || !declineReason.trim()}
               >
                 <Text style={declineStyles.confirmBtnText}>
-                  {updateStatusMutation.isPending ? 'Traitement...' : 'Confirmer'}
+                  {isMutating ? 'Traitement...' : 'Confirmer'}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -612,7 +647,7 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   heroImage: { width: '100%', height: 160 },
-  heroPlaceholder: { backgroundColor: '#F3F4F6', justifyContent: 'center', alignItems: 'center' },
+  heroPlaceholder: { backgroundColor: `${colors.accent}12`, justifyContent: 'center', alignItems: 'center' },
   statusOverlay: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -623,11 +658,11 @@ const styles = StyleSheet.create({
   },
   statusIcon: { fontSize: 20 },
   statusLabel: { fontFamily: 'Satoshi-Bold', fontSize: 15 },
-  statusSub: { fontFamily: 'Satoshi-Regular', fontSize: 12, color: '#9CA3AF', marginTop: 1 },
+  statusSub: { fontFamily: 'Satoshi-Medium', fontSize: 12, color: '#9CA3AF', marginTop: 1 },
   heroBody: { paddingHorizontal: 16, paddingVertical: 14 },
   heroStudioName: { fontFamily: 'Satoshi-Bold', fontSize: 18, color: colors.dark },
   heroCity: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
-  heroCityText: { fontFamily: 'Satoshi-Regular', fontSize: 13, color: '#9CA3AF' },
+  heroCityText: { fontFamily: 'Satoshi-Medium', fontSize: 13, color: '#9CA3AF' },
 
   // Section card
   section: {
@@ -665,7 +700,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  infoLabel: { fontFamily: 'Satoshi-Regular', fontSize: 12, color: '#9CA3AF' },
+  infoLabel: { fontFamily: 'Satoshi-Medium', fontSize: 12, color: '#9CA3AF' },
   infoValue: { fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.dark, marginTop: 2 },
 
   // Artist
@@ -686,7 +721,7 @@ const styles = StyleSheet.create({
   },
   artistAvatarInitial: { fontFamily: 'Satoshi-Bold', fontSize: 20, color: colors.accent },
   artistName: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.dark },
-  artistSub: { fontFamily: 'Satoshi-Regular', fontSize: 13, color: '#9CA3AF', marginTop: 2 },
+  artistSub: { fontFamily: 'Satoshi-Medium', fontSize: 13, color: '#9CA3AF', marginTop: 2 },
 
   // Payment
   payRow: {
@@ -696,7 +731,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
   },
-  payLabel: { fontFamily: 'Satoshi-Regular', fontSize: 14, color: '#6B7280' },
+  payLabel: { fontFamily: 'Satoshi-Medium', fontSize: 14, color: '#6B7280' },
   payAmount: { fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.dark },
   payFee: { fontFamily: 'Satoshi-Medium', fontSize: 15, color: '#DC2626' },
   payRowTotal: {
@@ -711,7 +746,7 @@ const styles = StyleSheet.create({
     borderTopColor: '#D1FAE5',
   },
   payLabelTotal: { fontFamily: 'Satoshi-Bold', fontSize: 15, color: '#065F46' },
-  payLabelSub: { fontFamily: 'Satoshi-Regular', fontSize: 12, color: '#059669', marginTop: 1 },
+  payLabelSub: { fontFamily: 'Satoshi-Medium', fontSize: 12, color: '#059669', marginTop: 1 },
   payTotal: { fontFamily: 'Satoshi-Bold', fontSize: 22, color: '#059669' },
 
   // Pending actions
@@ -736,7 +771,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   actionsTitle: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.accent },
-  actionsSub: { fontFamily: 'Satoshi-Regular', fontSize: 13, color: '#6B7280', marginTop: 3, lineHeight: 18 },
+  actionsSub: { fontFamily: 'Satoshi-Medium', fontSize: 13, color: '#6B7280', marginTop: 3, lineHeight: 18 },
   actionsBtns: { flexDirection: 'row' },
   declineBtn: {
     flex: 1,
@@ -778,7 +813,7 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   reviewComment: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 14,
     color: '#6B7280',
     fontStyle: 'italic',
@@ -825,14 +860,14 @@ const declineStyles = StyleSheet.create({
     marginBottom: 6,
   },
   subtitle: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 13,
     color: colors.muted,
     lineHeight: 18,
     marginBottom: 16,
   },
   input: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 14,
     color: colors.dark,
     borderWidth: 1,

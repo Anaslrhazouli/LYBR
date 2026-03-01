@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
     color: colors.accent,
   },
   introSubtitle: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 14,
     color: colors.muted,
     textAlign: 'center',
@@ -427,7 +427,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
   commentOptional: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 10,
     color: colors.muted,
     marginLeft: 6,
@@ -438,13 +438,13 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 12,
     padding: 16,
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 15,
     color: colors.dark,
     minHeight: 120,
   },
   commentCounter: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 11,
     color: colors.muted,
     textAlign: 'right',
@@ -489,7 +489,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   successSubtitle: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 15,
     color: colors.muted,
     textAlign: 'center',

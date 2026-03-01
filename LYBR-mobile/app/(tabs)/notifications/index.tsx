@@ -7,6 +7,7 @@ import {
   Pressable,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../../../src/services/api/client';
 import { colors } from '../../../src/theme';
@@ -112,7 +113,7 @@ function NotificationItem({
 }) {
   const content = getNotificationContent(notification);
   const { icon, bg } = getNotificationIcon(notification.type);
-  const isUnread = !notification.isRead;
+  const isUnread = !notification.read;
 
   return (
     <Pressable onPress={onPress} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
@@ -130,12 +131,12 @@ function NotificationItem({
                 <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: colors.error, marginLeft: 6 }} />
               )}
             </View>
-            <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 11, color: `${colors.muted}99`, marginLeft: 8 }}>
+            <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 11, color: `${colors.muted}99`, marginLeft: 8 }}>
               {formatTimeAgo(new Date(notification.createdAt))}
             </Text>
           </View>
           {content.message && (
-            <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 13, color: `${colors.muted}CC`, marginTop: 2 }} numberOfLines={1}>
+            <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 13, color: `${colors.muted}CC`, marginTop: 2 }} numberOfLines={1}>
               {content.message}
             </Text>
           )}
@@ -160,6 +161,7 @@ function NotificationSkeleton() {
 
 export default function NotificationsScreen() {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
 
   const { data, isLoading, isError, refetch } = useQuery({
@@ -178,6 +180,7 @@ export default function NotificationsScreen() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['notification-unread-count'] });
     },
   });
 
@@ -187,6 +190,7 @@ export default function NotificationsScreen() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['notification-unread-count'] });
     },
   });
 
@@ -197,8 +201,13 @@ export default function NotificationsScreen() {
   }, [refetch]);
 
   const handleNotificationPress = (notification: Notification) => {
-    if (!notification.isRead) {
+    if (!notification.read) {
       markAsReadMutation.mutate(notification.id);
+    }
+    const data = notification.data ?? {};
+    const type = notification.type?.toLowerCase() ?? '';
+    if (data.bookingId && (type === 'booking_confirmed' || type === 'booking_cancelled' || type === 'slot_reminder')) {
+      router.push(`/(tabs)/bookings/${data.bookingId}`);
     }
   };
 
@@ -256,7 +265,7 @@ export default function NotificationsScreen() {
           <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 18, color: colors.dark, textAlign: 'center' }}>
             Oups, une erreur
           </Text>
-          <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 14, color: colors.muted, textAlign: 'center', marginTop: 8 }}>
+          <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.muted, textAlign: 'center', marginTop: 8 }}>
             Impossible de charger les notifications
           </Text>
           <Pressable onPress={() => refetch()} style={({ pressed }) => ({ marginTop: 24, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 10, backgroundColor: pressed ? colors.dark : colors.primary })}>
@@ -271,7 +280,7 @@ export default function NotificationsScreen() {
           <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 18, color: colors.dark, textAlign: 'center' }}>
             Aucune notification
           </Text>
-          <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 14, color: colors.muted, textAlign: 'center', marginTop: 8, lineHeight: 20 }}>
+          <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.muted, textAlign: 'center', marginTop: 8, lineHeight: 20 }}>
             Vous recevrez des notifications pour vos réservations et avis
           </Text>
         </View>

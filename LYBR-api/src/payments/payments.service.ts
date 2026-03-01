@@ -1091,7 +1091,7 @@ export class PaymentsService {
               percentage: refundPercentage,
               cancelledBy: isHost ? 'host' : 'artist',
               reason: refundReason,
-              ...(dto.cancelNote && { cancelNote: dto.cancelNote }),
+              ...(dto.reason && { cancelNote: dto.reason }),
             },
           ],
         },

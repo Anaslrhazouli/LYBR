@@ -181,7 +181,7 @@ export default function HostProfileScreen() {
               </Pressable>
             </View>
             <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 22, color: '#FFFFFF' }}>{user?.name ?? 'Host'}</Text>
-            <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 14, color: 'rgba(255,255,255,0.6)', marginTop: 2 }}>{user?.email}</Text>
+            <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: 'rgba(255,255,255,0.6)', marginTop: 2 }}>{user?.email}</Text>
           </View>
         </LinearGradient>
 
@@ -290,7 +290,7 @@ export default function HostProfileScreen() {
 
           <View style={{ alignItems: 'center', marginTop: 32, marginBottom: 110 }}>
             <LogoMark size={24} color={`${colors.muted}50`} />
-            <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 11, color: `${colors.muted}70`, marginTop: 6 }}>LYBR Host v1.1.0</Text>
+            <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 11, color: `${colors.muted}70`, marginTop: 6 }}>LYBR Host v1.1.0</Text>
           </View>
         </View>
       </ScrollView>
@@ -310,11 +310,11 @@ export default function HostProfileScreen() {
               <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 12 }}>
                 <View>
                   <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.dark, marginBottom: 8 }}>Mot de passe actuel</Text>
-                  <TextInput value={currentPassword} onChangeText={setCurrentPassword} secureTextEntry placeholder="••••••••" placeholderTextColor={colors.muted} style={{ backgroundColor: '#F5F5F5', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, fontFamily: 'Satoshi-Regular', fontSize: 16, color: colors.dark }} />
+                  <TextInput value={currentPassword} onChangeText={setCurrentPassword} secureTextEntry placeholder="••••••••" placeholderTextColor={colors.muted} style={{ backgroundColor: '#F5F5F5', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, fontFamily: 'Satoshi-Medium', fontSize: 16, color: colors.dark }} />
                 </View>
                 <View style={{ marginTop: 16 }}>
                   <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.dark, marginBottom: 8 }}>Nouveau mot de passe</Text>
-                  <TextInput value={newPassword} onChangeText={setNewPassword} secureTextEntry placeholder="••••••••" placeholderTextColor={colors.muted} style={{ backgroundColor: '#F5F5F5', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, fontFamily: 'Satoshi-Regular', fontSize: 16, color: colors.dark }} />
+                  <TextInput value={newPassword} onChangeText={setNewPassword} secureTextEntry placeholder="••••••••" placeholderTextColor={colors.muted} style={{ backgroundColor: '#F5F5F5', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, fontFamily: 'Satoshi-Medium', fontSize: 16, color: colors.dark }} />
                   {newPassword.length > 0 && (
                     <View style={{ marginTop: 10 }}>
                       {passwordRules.map((rule) => (
@@ -324,7 +324,7 @@ export default function HostProfileScreen() {
                           ) : (
                             <Xmark size={14} color={colors.error} />
                           )}
-                          <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: rule.met ? colors.success : colors.error, marginLeft: 6 }}>{rule.label}</Text>
+                          <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 12, color: rule.met ? colors.success : colors.error, marginLeft: 6 }}>{rule.label}</Text>
                         </View>
                       ))}
                     </View>
@@ -332,9 +332,9 @@ export default function HostProfileScreen() {
                 </View>
                 <View style={{ marginTop: 16 }}>
                   <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.dark, marginBottom: 8 }}>Confirmer le mot de passe</Text>
-                  <TextInput value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry placeholder="••••••••" placeholderTextColor={colors.muted} style={{ backgroundColor: '#F5F5F5', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, fontFamily: 'Satoshi-Regular', fontSize: 16, color: colors.dark }} />
+                  <TextInput value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry placeholder="••••••••" placeholderTextColor={colors.muted} style={{ backgroundColor: '#F5F5F5', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, fontFamily: 'Satoshi-Medium', fontSize: 16, color: colors.dark }} />
                   {confirmPassword.length > 0 && !passwordsMatch && (
-                    <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.error, marginTop: 4 }}>Les mots de passe ne correspondent pas</Text>
+                    <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 12, color: colors.error, marginTop: 4 }}>Les mots de passe ne correspondent pas</Text>
                   )}
                 </View>
                 <Button
@@ -398,7 +398,7 @@ const styles = StyleSheet.create({
   },
   statIcon: { width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center', marginBottom: 6 },
   statValue: { fontFamily: 'Satoshi-Bold', fontSize: 17, color: colors.dark },
-  statLabel: { fontFamily: 'Satoshi-Regular', fontSize: 10, color: colors.muted, marginTop: 2, textAlign: 'center' },
+  statLabel: { fontFamily: 'Satoshi-Medium', fontSize: 10, color: colors.muted, marginTop: 2, textAlign: 'center' },
   sectionTitle: { fontFamily: 'Satoshi-Bold', fontSize: 11, color: colors.muted, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10, marginLeft: 4 },
   menuGroup: { backgroundColor: '#FFFFFF', borderRadius: 14, overflow: 'hidden', marginBottom: 20 },
   menuItem: { flexDirection: 'row', alignItems: 'center', padding: 14, backgroundColor: '#FFFFFF' },

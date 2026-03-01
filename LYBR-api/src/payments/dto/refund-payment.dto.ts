@@ -8,5 +8,5 @@ export class RefundPaymentDto {
   @IsOptional()
   @IsString()
   @MaxLength(500)
-  cancelNote?: string;
+  reason?: string;
 }

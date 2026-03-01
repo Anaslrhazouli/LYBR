@@ -670,7 +670,7 @@ const styles = StyleSheet.create({
   timePickerList: {},
   timePickerItem: { paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: `${colors.border}60` },
   timePickerItemActive: { backgroundColor: `${colors.accent}08` },
-  timePickerItemText: { fontFamily: 'Satoshi-Regular', fontSize: 16, color: colors.dark },
+  timePickerItemText: { fontFamily: 'Satoshi-Medium', fontSize: 16, color: colors.dark },
   timePickerItemTextActive: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.accent },
   // Duration preview
   durationPreview: {
@@ -709,7 +709,7 @@ const styles = StyleSheet.create({
   },
   emptySlots: { alignItems: 'center', paddingVertical: 24 },
   emptySlotsText: { fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.muted, marginTop: 8 },
-  emptySlotsHint: { fontFamily: 'Satoshi-Regular', fontSize: 13, color: colors.subtle, textAlign: 'center', marginTop: 8 },
+  emptySlotsHint: { fontFamily: 'Satoshi-Medium', fontSize: 13, color: colors.subtle, textAlign: 'center', marginTop: 8 },
   allSlotRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -720,7 +720,7 @@ const styles = StyleSheet.create({
   },
   allSlotInfo: {},
   allSlotDate: { fontFamily: 'Satoshi-Bold', fontSize: 13, color: colors.dark, textTransform: 'capitalize' },
-  allSlotTime: { fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.muted, marginTop: 1 },
+  allSlotTime: { fontFamily: 'Satoshi-Medium', fontSize: 12, color: colors.muted, marginTop: 1 },
   allSlotRight: { flexDirection: 'row', alignItems: 'center' },
   voirPlusBtn: {
     alignItems: 'center',

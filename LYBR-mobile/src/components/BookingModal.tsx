@@ -1171,7 +1171,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   priceSummaryLabel: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 11,
     color: colors.muted,
     textTransform: 'uppercase',
@@ -1182,7 +1182,7 @@ const styles = StyleSheet.create({
     color: colors.dark,
   },
   priceSummaryCalc: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 12,
     color: colors.muted,
   },
@@ -1197,7 +1197,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   priceSummaryTotalLabel: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 12,
     color: colors.muted,
   },
@@ -1276,7 +1276,7 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   bookingSummaryLabel: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 14,
     color: colors.muted,
   },
@@ -1311,7 +1311,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   instructionsText: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 13,
     color: colors.info,
     textAlign: 'center',
@@ -1352,7 +1352,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   processingFooterText: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 12,
     color: colors.muted,
   },
@@ -1378,7 +1378,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   successSubtitle: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 15,
     color: colors.muted,
     textAlign: 'center',
@@ -1411,7 +1411,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.muted,
   },
   successEmailNote: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 12,
     color: colors.muted,
     marginTop: 24,

@@ -106,7 +106,7 @@ function BookingsBoard() {
   });
 
   const refundMutation = useMutation({
-    mutationFn: ({ bookingId, cancelNote }) => apiClient.post('/payments/refund', { bookingId, ...(cancelNote && { cancelNote }) }),
+    mutationFn: ({ bookingId, cancelNote }) => apiClient.post('/payments/refund', { bookingId, ...(cancelNote && { reason: cancelNote }) }),
     onMutate: ({ bookingId }) => {
       setRefundError(null);
       setProcessingRefundId(bookingId);

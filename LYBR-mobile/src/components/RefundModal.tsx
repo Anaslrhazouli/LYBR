@@ -409,7 +409,7 @@ const styles = StyleSheet.create({
     color: colors.dark,
   },
   headerSubtitle: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 13,
     color: colors.muted,
     marginTop: 2,
@@ -471,7 +471,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   hostInfoText: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 13,
     color: colors.info,
     lineHeight: 18,
@@ -485,7 +485,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   amountLabel: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 13,
     color: colors.muted,
     marginBottom: 4,
@@ -496,7 +496,7 @@ const styles = StyleSheet.create({
     color: colors.dark,
   },
   hostNote: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 12,
     color: colors.muted,
     textAlign: 'center',
@@ -542,7 +542,7 @@ const styles = StyleSheet.create({
     borderColor: colors.error,
   },
   policyTierText: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 14,
     color: colors.muted,
   },
@@ -573,12 +573,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   summaryLabel: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 14,
     color: colors.muted,
   },
   summaryLabelSmall: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 12,
     color: colors.muted,
   },
@@ -615,7 +615,7 @@ const styles = StyleSheet.create({
   },
   confirmationText: {
     flex: 1,
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 13,
     color: colors.muted,
     lineHeight: 18,
@@ -660,7 +660,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   pastMessage: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 14,
     color: colors.muted,
     textAlign: 'center',

@@ -8,8 +8,10 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
+import { useQuery } from '@tanstack/react-query';
 import { colors } from '../../theme';
 import { useUIStore } from '../../stores/uiStore';
+import { apiClient } from '../../services/api/client';
 import {
   TabDiscover, TabDiscoverOutline,
   TabBookings, TabBookingsOutline,
@@ -29,9 +31,10 @@ interface TabItemProps {
   isFocused: boolean;
   onPress: () => void;
   onLongPress: () => void;
+  badge?: number;
 }
 
-function TabItem({ routeName, isFocused, onPress, onLongPress }: TabItemProps) {
+function TabItem({ routeName, isFocused, onPress, onLongPress, badge }: TabItemProps) {
   const config = TAB_CONFIG[routeName as keyof typeof TAB_CONFIG];
   const Icon = isFocused ? config.active : config.inactive;
 
@@ -57,14 +60,21 @@ function TabItem({ routeName, isFocused, onPress, onLongPress }: TabItemProps) {
       android_ripple={{ color: colors.accentAlpha[10], borderless: true, radius: 40 }}
     >
       <View style={styles.tabContent}>
-        <Animated.View style={animatedIconStyle}>
-          {Icon && (
-            <Icon
-              size={24}
-              color={isFocused ? colors.primary : colors.muted}
-            />
+        <View>
+          <Animated.View style={animatedIconStyle}>
+            {Icon && (
+              <Icon
+                size={24}
+                color={isFocused ? colors.primary : colors.muted}
+              />
+            )}
+          </Animated.View>
+          {badge != null && badge > 0 && (
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>{badge > 99 ? '99+' : badge}</Text>
+            </View>
           )}
-        </Animated.View>
+        </View>
         <Text style={[
           styles.label,
           { color: isFocused ? colors.primary : colors.muted }
@@ -78,6 +88,18 @@ function TabItem({ routeName, isFocused, onPress, onLongPress }: TabItemProps) {
 
 export function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+
+  // Fetch unread notification count for badge
+  const { data: unreadData } = useQuery({
+    queryKey: ['notification-unread-count'],
+    queryFn: async () => {
+      const res = await apiClient.get<{ unreadCount: number }>('/notifications/unread-count');
+      return res.data;
+    },
+    staleTime: 1000 * 30,
+    refetchInterval: 1000 * 30,
+  });
+  const unreadCount = unreadData?.unreadCount ?? 0;
 
   // Pre-emptive hide from store (set BEFORE navigation for instant response)
   const tabBarHidden = useUIStore((s) => s.tabBarHidden);
@@ -166,6 +188,7 @@ export function CustomTabBar({ state, descriptors, navigation }: BottomTabBarPro
               isFocused={isFocused}
               onPress={onPress}
               onLongPress={onLongPress}
+              badge={route.name === 'notifications' ? unreadCount : undefined}
             />
           );
         })}
@@ -216,5 +239,25 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontFamily: 'Satoshi-Medium',
     letterSpacing: 0.2,
+  },
+  badge: {
+    position: 'absolute',
+    top: -4,
+    right: -10,
+    backgroundColor: colors.primary,
+    borderRadius: 10,
+    minWidth: 18,
+    height: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 4,
+    borderWidth: 2,
+    borderColor: colors.surface,
+  },
+  badgeText: {
+    fontFamily: 'Satoshi-Bold',
+    fontSize: 10,
+    color: '#fff',
+    lineHeight: 12,
   },
 });

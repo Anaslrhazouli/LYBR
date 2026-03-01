@@ -61,9 +61,19 @@ export default function LoginScreen() {
       }
     },
     onError: (err: any) => {
-      const message =
-        err.response?.data?.message || 'Connexion échouée. Veuillez réessayer.';
-      setError(Array.isArray(message) ? message[0] : message);
+      const raw = err.response?.data?.message;
+      const code = Array.isArray(raw) ? raw[0] : (raw ?? '');
+      let message: string;
+      if (code === 'INVALID_CREDENTIALS' || err.response?.status === 401) {
+        message = 'Email ou mot de passe incorrect. Veuillez vérifier vos identifiants.';
+      } else if (err.response?.status === 429) {
+        message = 'Trop de tentatives. Veuillez réessayer dans quelques minutes.';
+      } else if (!err.response) {
+        message = 'Impossible de se connecter au serveur. Vérifiez votre connexion internet.';
+      } else {
+        message = 'Connexion échouée. Veuillez réessayer.';
+      }
+      setError(message);
     },
   });
 
@@ -99,7 +109,7 @@ export default function LoginScreen() {
 
             {/* Email Input */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Email Address</Text>
+              <Text style={styles.label}>Adresse e-mail</Text>
               <Controller
                 control={control}
                 name="email"
@@ -275,7 +285,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   subtitle: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 14,
     color: '#6B7280',
     textAlign: 'center',
@@ -309,7 +319,7 @@ const styles = StyleSheet.create({
   },
   textInput: {
     flex: 1,
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 16,
     color: '#000',
     paddingVertical: 16,
@@ -318,7 +328,7 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   errorText: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 12,
     color: '#EF4444',
     marginTop: 6,
@@ -347,7 +357,7 @@ const styles = StyleSheet.create({
     backgroundColor: ACCENT_COLOR,
   },
   rememberMeText: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 14,
     color: '#6B7280',
   },
@@ -374,7 +384,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   linkText: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 14,
     color: '#6B7280',
   },
@@ -398,7 +408,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#E5E7EB',
   },
   dividerText: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 12,
     color: '#9CA3AF',
     paddingHorizontal: 16,
@@ -424,7 +434,7 @@ const styles = StyleSheet.create({
     height: 28,
   },
   terms: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 12,
     color: '#6B7280',
     textAlign: 'center',

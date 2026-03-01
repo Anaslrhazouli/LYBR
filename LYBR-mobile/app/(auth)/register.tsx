@@ -405,7 +405,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   subtitle: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 14,
     color: colors.muted,
     textAlign: 'center',
@@ -466,7 +466,7 @@ const styles = StyleSheet.create({
     color: colors.dark,
   },
   roleDesc: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 10,
     color: colors.muted,
     marginTop: 1,
@@ -513,7 +513,7 @@ const styles = StyleSheet.create({
   },
   textInput: {
     flex: 1,
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 15,
     color: colors.dark,
     paddingVertical: 14,
@@ -522,7 +522,7 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   errorText: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 12,
     color: colors.error,
     marginTop: 4,
@@ -553,7 +553,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.border,
   },
   checkLabel: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 12,
     color: colors.muted,
   },
@@ -594,7 +594,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.border,
   },
   dividerText: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 12,
     color: '#9CA3AF',
     paddingHorizontal: 16,
@@ -624,7 +624,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   linkText: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 14,
     color: colors.muted,
   },

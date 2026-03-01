@@ -472,7 +472,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   cityText: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 13,
     color: colors.muted,
     marginLeft: 4,
@@ -480,7 +480,7 @@ const styles = StyleSheet.create({
 
   /* Description */
   descText: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 13,
     color: colors.muted,
     lineHeight: 19,
@@ -498,7 +498,7 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   statChipText: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 12,
     color: colors.muted,
     marginLeft: 4,
@@ -579,7 +579,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   emptyMsg: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 14,
     color: colors.muted,
     textAlign: 'center',

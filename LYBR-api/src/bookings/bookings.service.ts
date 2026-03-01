@@ -267,7 +267,7 @@ export class BookingsService {
                         type: 'declined',
                         cancelledBy: 'host',
                         timestamp: new Date().toISOString(),
-                        ...(dto.cancelNote && { cancelNote: dto.cancelNote }),
+                        ...(dto.reason && { cancelNote: dto.reason }),
                     },
                 ],
             };

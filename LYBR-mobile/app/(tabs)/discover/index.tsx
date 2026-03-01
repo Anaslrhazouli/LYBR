@@ -195,7 +195,7 @@ function FeaturedStudioCard({ studio, onPress }: { studio: StudioWithSlots; onPr
             <LocationDot size={9} color="rgba(255,255,255,0.8)" />
             <Text
               style={{
-                fontFamily: 'Satoshi-Regular',
+                fontFamily: 'Satoshi-Medium',
                 fontSize: 10,
                 color: 'rgba(255,255,255,0.8)',
                 marginLeft: 3,
@@ -212,7 +212,7 @@ function FeaturedStudioCard({ studio, onPress }: { studio: StudioWithSlots; onPr
       <View style={{ marginTop: 8, paddingHorizontal: 2 }}>
         <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 14, color: colors.accent }}>
           {price} €
-          <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 11, color: colors.muted }}> / hour</Text>
+          <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 11, color: colors.muted }}> / hour</Text>
         </Text>
       </View>
     </Pressable>
@@ -279,7 +279,7 @@ function OtherStudioCard({ studio, onPress }: { studio: StudioWithSlots; onPress
           <LocationDot size={12} color={colors.muted} />
           <Text
             style={{
-              fontFamily: 'Satoshi-Regular',
+              fontFamily: 'Satoshi-Medium',
               fontSize: 13,
               color: colors.muted,
               marginLeft: 5,
@@ -293,7 +293,7 @@ function OtherStudioCard({ studio, onPress }: { studio: StudioWithSlots; onPress
         {/* Price + Rating row */}
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 20, color: colors.accent }}>
-            {price} €<Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 13, color: colors.muted }}>/h</Text>
+            {price} €<Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 13, color: colors.muted }}>/h</Text>
           </Text>
           
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -682,7 +682,7 @@ export default function DiscoverScreen() {
                 flex: 1,
                 paddingVertical: 10,
                 paddingHorizontal: 10,
-                fontFamily: 'Satoshi-Regular',
+                fontFamily: 'Satoshi-Medium',
                 fontSize: 15,
                 color: colors.dark,
               }}
@@ -719,7 +719,7 @@ export default function DiscoverScreen() {
         {/* Active Filters Summary */}
         {hasActiveFilters && (
           <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>
-            <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 13, color: colors.muted, flex: 1 }}>
+            <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 13, color: colors.muted, flex: 1 }}>
               {studioList.length} résultat{studioList.length !== 1 ? 's' : ''}
             </Text>
             <Pressable onPress={clearFilters} style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -783,7 +783,7 @@ export default function DiscoverScreen() {
           </Text>
           <Text
             style={{
-              fontFamily: 'Satoshi-Regular',
+              fontFamily: 'Satoshi-Medium',
               fontSize: 14,
               color: colors.muted,
               textAlign: 'center',
@@ -829,7 +829,7 @@ export default function DiscoverScreen() {
           </Text>
           <Text
             style={{
-              fontFamily: 'Satoshi-Regular',
+              fontFamily: 'Satoshi-Medium',
               fontSize: 14,
               color: colors.muted,
               textAlign: 'center',

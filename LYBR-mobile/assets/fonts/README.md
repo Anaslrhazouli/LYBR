@@ -16,7 +16,7 @@ The LYBR Artist mobile app uses custom fonts:
 
 1. Download the fonts from the links above
 2. Place the following files in this folder:
-   - `Satoshi-Regular.otf`
+   - `Satoshi-Medium.otf`
    - `Satoshi-Medium.otf`
    - `Satoshi-Bold.otf`
    - `KaushanScript-Regular.ttf`
@@ -26,7 +26,7 @@ The LYBR Artist mobile app uses custom fonts:
 ## Font Usage
 
 In your components, use the font family names:
-- `fontFamily: 'Satoshi-Regular'`
+- `fontFamily: 'Satoshi-Medium'`
 - `fontFamily: 'Satoshi-Medium'`
 - `fontFamily: 'Satoshi-Bold'`
 - `fontFamily: 'Poppins-SemiBold'`

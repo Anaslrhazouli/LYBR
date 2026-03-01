@@ -548,7 +548,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 10,
     right: 10,
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 11,
     color: '#fff',
     backgroundColor: 'rgba(0,0,0,0.45)',
@@ -589,7 +589,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#D1D5DB',
   },
   metaText: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 12,
     color: '#9CA3AF',
   },
@@ -659,7 +659,7 @@ const styles = StyleSheet.create({
   emptyContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 40 },
   emptyIcon: { width: 80, height: 80, borderRadius: 40, backgroundColor: `${colors.primary}12`, justifyContent: 'center', alignItems: 'center', marginBottom: 20 },
   emptyTitle: { fontFamily: 'Satoshi-Bold', fontSize: 18, color: colors.dark, textAlign: 'center' },
-  emptyMessage: { fontFamily: 'Satoshi-Regular', fontSize: 14, color: '#9CA3AF', textAlign: 'center', marginTop: 8, lineHeight: 20 },
+  emptyMessage: { fontFamily: 'Satoshi-Medium', fontSize: 14, color: '#9CA3AF', textAlign: 'center', marginTop: 8, lineHeight: 20 },
   retryBtn: { marginTop: 24, backgroundColor: colors.primary, paddingHorizontal: 28, paddingVertical: 12, borderRadius: 12 },
   retryBtnText: { fontFamily: 'Satoshi-Bold', fontSize: 15, color: '#fff' },
 

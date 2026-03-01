@@ -447,7 +447,7 @@ export default function CreateStudioScreen() {
                           onPress={() => selectPlace(s.placeId, s.description)}
                           style={{ paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F0F0F0' }}
                         >
-                          <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 14, color: colors.dark }} numberOfLines={2}>{s.description}</Text>
+                          <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 15, color: colors.dark }} numberOfLines={2}>{s.description}</Text>
                         </TouchableOpacity>
                       ))}
                     </ScrollView>
@@ -674,13 +674,13 @@ const styles = StyleSheet.create({
   stepCircleDone: { backgroundColor: colors.primary, borderColor: colors.primary },
   stepNumber: { fontFamily: 'Satoshi-Bold', fontSize: 12, color: colors.muted },
   stepNumberActive: { color: colors.primary },
-  stepLabel: { fontFamily: 'Satoshi-Regular', fontSize: 10, color: colors.muted, textAlign: 'center', marginTop: 6 },
+  stepLabel: { fontFamily: 'Satoshi-Medium', fontSize: 10, color: colors.muted, textAlign: 'center', marginTop: 6 },
   stepLabelActive: { fontFamily: 'Satoshi-Bold', color: colors.primary },
   // Scroll
   scrollContent: { paddingBottom: 20 },
   stepContent: { padding: 20 },
   stepTitle: { fontFamily: 'Poppins-SemiBold', fontSize: 20, color: colors.dark, marginBottom: 6 },
-  stepSubtitle: { fontFamily: 'Satoshi-Regular', fontSize: 14, color: colors.muted, marginBottom: 24, lineHeight: 20 },
+  stepSubtitle: { fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.muted, marginBottom: 24, lineHeight: 20 },
   // Fields
   field: { marginBottom: 16 },
   fieldLabel: { fontFamily: 'Satoshi-Bold', fontSize: 13, color: colors.dark, marginBottom: 6 },
@@ -691,12 +691,12 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 15,
     color: colors.dark,
   },
   fieldInputMultiline: { minHeight: 100, paddingTop: 12 },
-  fieldHint: { fontFamily: 'Satoshi-Regular', fontSize: 11, color: colors.muted, marginTop: 4, textAlign: 'right' },
+  fieldHint: { fontFamily: 'Satoshi-Medium', fontSize: 11, color: colors.muted, marginTop: 4, textAlign: 'right' },
   // Images - Gallery
   galleryCount: { fontFamily: 'Satoshi-Medium', fontSize: 13, color: colors.muted, marginBottom: 12 },
   imageGrid: { flexDirection: 'row', flexWrap: 'wrap' },
@@ -781,7 +781,7 @@ const styles = StyleSheet.create({
     backgroundColor: `${colors.muted}06`,
   },
   emptyImagesText: { fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.muted, marginTop: 10 },
-  emptyImagesHint: { fontFamily: 'Satoshi-Regular', fontSize: 13, color: colors.subtle, textAlign: 'center', marginTop: 6 },
+  emptyImagesHint: { fontFamily: 'Satoshi-Medium', fontSize: 13, color: colors.subtle, textAlign: 'center', marginTop: 6 },
   // Equipment
   selectedEquipments: {
     backgroundColor: `${colors.primary}08`,

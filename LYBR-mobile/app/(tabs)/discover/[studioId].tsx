@@ -335,7 +335,7 @@ function ReviewCard({ review, showDivider = true }: { review: Review; showDivide
           </View>
 
           {/* Relative date */}
-          <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.subtle, marginTop: 3 }}>
+          <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 12, color: colors.subtle, marginTop: 3 }}>
             {timeAgo}
           </Text>
 
@@ -580,7 +580,7 @@ function ReviewsModal({
                       : <StarOutline key={s} size={14} color={colors.border} />
                   ))}
                 </View>
-                <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.subtle, marginTop: 4 }}>
+                <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 12, color: colors.subtle, marginTop: 4 }}>
                   {reviewCount} avis
                 </Text>
               </View>
@@ -598,7 +598,7 @@ function ReviewsModal({
                       <View style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: `${colors.dark}10`, marginLeft: 10, marginRight: 10, overflow: 'hidden' }}>
                         <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.warning, width: `${pct}%` }} />
                       </View>
-                      <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 11, color: colors.subtle, width: 18 }}>
+                      <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 11, color: colors.subtle, width: 18 }}>
                         {count}
                       </Text>
                     </View>
@@ -751,7 +751,7 @@ function FacilitiesModal({
                     </Text>
                     <Text
                       style={{
-                        fontFamily: 'Satoshi-Regular',
+                        fontFamily: 'Satoshi-Medium',
                         fontSize: 13,
                         color: colors.muted,
                         marginRight: 4,
@@ -781,7 +781,7 @@ function FacilitiesModal({
                           <Check size={14} color={colors.success} />
                           <Text
                             style={{
-                              fontFamily: 'Satoshi-Regular',
+                              fontFamily: 'Satoshi-Medium',
                               fontSize: 14,
                               color: colors.dark,
                             }}
@@ -1130,7 +1130,7 @@ export default function StudioDetailScreen() {
                   <LocationDot size={14} color={colors.dark} />
                   <Text
                     style={{
-                      fontFamily: 'Satoshi-Regular',
+                      fontFamily: 'Satoshi-Medium',
                       fontSize: 14,
                       color: colors.muted,
                     }}
@@ -1303,7 +1303,7 @@ export default function StudioDetailScreen() {
               </Text>
               <Text
                 style={{
-                  fontFamily: 'Satoshi-Regular',
+                  fontFamily: 'Satoshi-Medium',
                   fontSize: 14,
                   color: colors.subtle,
                   lineHeight: 22,
@@ -1358,7 +1358,7 @@ export default function StudioDetailScreen() {
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
               <LocationDot size={16} color={colors.subtle} />
-              <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 14, color: colors.subtle }}>
+              <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.subtle }}>
                 {[studio.address?.street, studio.address?.postalCode, studio.address?.city]
                   .filter(Boolean)
                   .join(', ') || 'Adresse non disponible'}
@@ -1504,7 +1504,7 @@ export default function StudioDetailScreen() {
                         : <StarOutline key={s} size={12} color={colors.border} />
                     ))}
                   </View>
-                  <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 11, color: colors.subtle, marginTop: 4 }}>
+                  <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 11, color: colors.subtle, marginTop: 4 }}>
                     {reviewCount} avis
                   </Text>
                 </View>
@@ -1522,7 +1522,7 @@ export default function StudioDetailScreen() {
                         <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: `${colors.dark}10`, marginLeft: 8, marginRight: 8, overflow: 'hidden' }}>
                           <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.warning, width: `${pct}%` }} />
                         </View>
-                        <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 10, color: colors.subtle, width: 16 }}>
+                        <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 10, color: colors.subtle, width: 16 }}>
                           {count}
                         </Text>
                       </View>
@@ -1572,7 +1572,7 @@ export default function StudioDetailScreen() {
               </Text>
               <Text
                 style={{
-                  fontFamily: 'Satoshi-Regular',
+                  fontFamily: 'Satoshi-Medium',
                   fontSize: 13,
                   color: colors.muted,
                   marginBottom: 16,
@@ -1625,7 +1625,7 @@ export default function StudioDetailScreen() {
         }}
       >
         <View>
-          <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 13, color: colors.subtle }}>
+          <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 13, color: colors.subtle }}>
             Price
           </Text>
           <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 22, color: colors.dark }}>
@@ -1684,7 +1684,7 @@ export default function StudioDetailScreen() {
                 <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.dark }}>
                   Partager le studio
                 </Text>
-                <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.muted, marginTop: 1 }}>
+                <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 12, color: colors.muted, marginTop: 1 }}>
                   Envoyer à un ami
                 </Text>
               </View>
@@ -1712,7 +1712,7 @@ export default function StudioDetailScreen() {
                 <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.dark }}>
                   Copier l'adresse
                 </Text>
-                <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.muted, marginTop: 1 }}>
+                <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 12, color: colors.muted, marginTop: 1 }}>
                   {studio?.address?.city ?? 'Adresse du studio'}
                 </Text>
               </View>
@@ -1740,7 +1740,7 @@ export default function StudioDetailScreen() {
                 <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.muted }}>
                   Ajouter aux favoris
                 </Text>
-                <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.muted, marginTop: 1 }}>
+                <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 12, color: colors.muted, marginTop: 1 }}>
                   Bientôt disponible
                 </Text>
               </View>
@@ -1768,7 +1768,7 @@ export default function StudioDetailScreen() {
                 <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.dark }}>
                   Signaler un problème
                 </Text>
-                <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.muted, marginTop: 1 }}>
+                <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 12, color: colors.muted, marginTop: 1 }}>
                   Contenu inapproprié ou incorrect
                 </Text>
               </View>

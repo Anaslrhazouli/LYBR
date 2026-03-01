@@ -883,7 +883,7 @@ const styles = StyleSheet.create({
   },
   featuredTimeBlock: {},
   featuredTimeLabel: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 10,
     color: 'rgba(255,255,255,0.6)',
     textTransform: 'uppercase',
@@ -1003,7 +1003,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   locationText: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 12,
     color: colors.muted,
   },
@@ -1109,7 +1109,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   emptyMessage: {
-    fontFamily: 'Satoshi-Regular',
+    fontFamily: 'Satoshi-Medium',
     fontSize: 14,
     color: colors.muted,
     textAlign: 'center',

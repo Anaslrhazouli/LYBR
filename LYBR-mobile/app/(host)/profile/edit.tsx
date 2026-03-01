@@ -222,9 +222,9 @@ export default function HostEditProfileScreen() {
                       />
                     </View>
                     {errors.bio && (
-                      <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.error, marginTop: 4 }}>{errors.bio.message}</Text>
+                      <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 12, color: colors.error, marginTop: 4 }}>{errors.bio.message}</Text>
                     )}
-                    <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.muted, marginTop: 4, textAlign: 'right' }}>
+                    <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 12, color: colors.muted, marginTop: 4, textAlign: 'right' }}>
                       {value?.length ?? 0}/500
                     </Text>
                   </View>

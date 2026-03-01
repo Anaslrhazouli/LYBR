@@ -9,5 +9,5 @@ export class UpdateBookingStatusDto {
     @IsOptional()
     @IsString()
     @MaxLength(500)
-    cancelNote?: string;
+    reason?: string;
 }
