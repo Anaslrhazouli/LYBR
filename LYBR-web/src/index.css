@@ -28,7 +28,7 @@
 /* ─── Typography ─── */
 :root {
   --font-sans: "Satoshi", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Boska", ui-serif, Georgia, serif;
+  --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
@@ -199,4 +199,44 @@ body {
 
 .maplibregl-popup-anchor-right .maplibregl-popup-tip {
   border-left-color: #fff !important;
+}
+
+/* ─── Google Places Autocomplete ─── */
+.pac-container {
+  border-radius: 0.75rem;
+  border: 2px solid rgba(41, 35, 92, 0.08);
+  box-shadow: 0 10px 25px rgba(41, 35, 92, 0.1);
+  font-family: 'Satoshi', sans-serif;
+  margin-top: 4px;
+  z-index: 9999;
+  overflow: hidden;
+}
+
+.pac-item {
+  padding: 10px 16px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #29235C;
+  border-top: 1px solid rgba(41, 35, 92, 0.05);
+}
+
+.pac-item:first-child {
+  border-top: none;
+}
+
+.pac-item:hover {
+  background-color: rgba(251, 53, 14, 0.05);
+}
+
+.pac-item-selected {
+  background-color: rgba(251, 53, 14, 0.08);
+}
+
+.pac-icon {
+  display: none;
+}
+
+.pac-item-query {
+  font-weight: 600;
+  color: #29235C;
 }

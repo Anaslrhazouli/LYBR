@@ -21,7 +21,7 @@ export default {
       },
       fontFamily: {
         sans: ['"Satoshi"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['"Kaushan Script"', 'cursive'],
+        display: ['"Poppins"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       borderRadius: {
         '4xl': '2rem',

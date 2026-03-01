@@ -476,12 +476,10 @@
     "pricePerHour": "Prix par heure",
     "eurPerHour": "€ par heure",
     "address": "Adresse",
-    "street": "Rue",
-    "streetPlaceholder": "456 Avenue de la Musique",
+    "searchAddress": "Adresse",
+    "searchAddressPlaceholder": "Commencez à taper l'adresse du studio...",
     "city": "Ville",
     "cityPlaceholder": "Paris",
-    "state": "Région/État",
-    "statePlaceholder": "Île-de-France",
     "zipCode": "Code postal",
     "country": "Pays",
     "countryPlaceholder": "France",
@@ -708,5 +706,13 @@
     "clearAll": "Tout effacer",
     "whatsAvailable": "Disponible",
     "title": "Équipement & Commodités"
+  },
+  "studioGallery": {
+    "addImage": "Ajouter une image",
+    "addFirstImage": "Ajoutez votre première photo",
+    "formats": "JPG, PNG, WebP",
+    "cover": "Couverture",
+    "uploadSuccess": "Image téléchargée avec succès",
+    "uploadFailed": "Échec du téléchargement"
   }
 }

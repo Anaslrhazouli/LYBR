@@ -43,10 +43,6 @@ class AddressDto {
 
   @IsOptional()
   @IsString()
-  state?: string;
-
-  @IsOptional()
-  @IsString()
   zipCode?: string;
 
   @IsOptional()

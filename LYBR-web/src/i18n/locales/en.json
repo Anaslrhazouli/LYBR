@@ -476,12 +476,10 @@
     "pricePerHour": "Price per Hour",
     "eurPerHour": "EUR per hour",
     "address": "Address",
-    "street": "Street",
-    "streetPlaceholder": "456 Music Ave",
+    "searchAddress": "Address",
+    "searchAddressPlaceholder": "Start typing your studio address...",
     "city": "City",
     "cityPlaceholder": "Los Angeles",
-    "state": "State",
-    "statePlaceholder": "CA",
     "zipCode": "Zip Code",
     "country": "Country",
     "countryPlaceholder": "USA",
@@ -708,5 +706,13 @@
     "clearAll": "Clear all",
     "whatsAvailable": "What's Available",
     "title": "Equipment & Amenities"
+  },
+  "studioGallery": {
+    "addImage": "Add image",
+    "addFirstImage": "Add your first photo",
+    "formats": "JPG, PNG, WebP",
+    "cover": "Cover",
+    "uploadSuccess": "Image uploaded successfully",
+    "uploadFailed": "Upload failed"
   }
 }

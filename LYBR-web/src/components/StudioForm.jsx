@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Button, Input, Textarea, Alert, Card } from './ui'
 import { Lightbulb, CheckCircle, Spinner } from './icons'
 import EquipmentSelector from './EquipmentSelector'
+import AddressAutocomplete from './AddressAutocomplete'
 import StudioGalleryEditor from './StudioGalleryEditor'
 import { apiClient } from '../lib/apiClient'
 import { useStudioImageUpload } from '../hooks/useStudioImageUpload'
@@ -26,9 +27,10 @@ function StudioForm({ studio = null, isEdit = false }) {
     priceHour: '',
     street: '',
     city: '',
-    state: '',
     zipCode: '',
     country: '',
+    lat: null,
+    lng: null,
   })
   const [imageUrls, setImageUrls] = useState([])
   const [pendingFiles, setPendingFiles] = useState([])
@@ -50,9 +52,10 @@ function StudioForm({ studio = null, isEdit = false }) {
         priceHour: studio.priceHour?.toString() || '',
         street: address.street || '',
         city: address.city || '',
-        state: address.state || '',
         zipCode: address.zipCode || address.zip || '',
         country: address.country || '',
+        lat: location.lat ?? null,
+        lng: location.lng ?? null,
       })
       setImageUrls(studio.images || [])
       
@@ -136,7 +139,6 @@ function StudioForm({ studio = null, isEdit = false }) {
       address: {
         street: formData.street,
         city: formData.city,
-        state: formData.state,
         zipCode: formData.zipCode,
         country: formData.country
       },
@@ -148,21 +150,10 @@ function StudioForm({ studio = null, isEdit = false }) {
       }))
     }
 
-    // Auto-geocode address to get coordinates for map pins
-    const addressString = [formData.street, formData.city, formData.zipCode, formData.country].filter(Boolean).join(', ')
-    if (addressString) {
-      try {
-        const geoRes = await fetch(
-          `https://api.maptiler.com/geocoding/${encodeURIComponent(addressString)}.json?key=Y8BfEmShFf2LuO7I1ik5&limit=1&country=fr&types=address`
-        )
-        const geoData = await geoRes.json()
-        if (geoData.features?.length > 0) {
-          const [lng, lat] = geoData.features[0].geometry.coordinates
-          studioData.location = { lat, lng, address: addressString }
-        }
-      } catch {
-        // Geocoding failed silently — studio still created without map pin
-      }
+    // Use coordinates from Google Places selection
+    if (formData.lat != null && formData.lng != null) {
+      const addressString = [formData.street, formData.city, formData.zipCode, formData.country].filter(Boolean).join(', ')
+      studioData.location = { lat: formData.lat, lng: formData.lng, address: addressString }
     }
 
     try {
@@ -226,6 +217,19 @@ function StudioForm({ studio = null, isEdit = false }) {
     if (fieldErrors[e.target.name]) {
       setFieldErrors((prev) => ({ ...prev, [e.target.name]: undefined }))
     }
+  }
+
+  const handlePlaceSelect = (placeData) => {
+    setFormData(prev => ({
+      ...prev,
+      street: placeData.street,
+      city: placeData.city,
+      zipCode: placeData.zipCode,
+      country: placeData.country,
+      lat: placeData.lat,
+      lng: placeData.lng,
+    }))
+    setFieldErrors(prev => ({ ...prev, street: undefined, city: undefined }))
   }
 
   const handleEquipmentChange = (val) => {
@@ -307,18 +311,18 @@ function StudioForm({ studio = null, isEdit = false }) {
             {/* Address */}
             <section className="space-y-6">
               <SectionHeader number="2" title={t('studioForm.address')} />
-              
-              <Input
-                label={t('studioForm.street')}
+
+              <AddressAutocomplete
+                label={t('studioForm.searchAddress')}
                 name="street"
-                type="text"
                 value={formData.street}
                 onChange={handleChange}
+                onPlaceSelect={handlePlaceSelect}
                 error={fieldErrors.street}
-                placeholder={t('studioForm.streetPlaceholder')}
+                placeholder={t('studioForm.searchAddressPlaceholder')}
               />
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <Input
                   label={t('studioForm.city')}
                   name="city"
@@ -327,26 +331,17 @@ function StudioForm({ studio = null, isEdit = false }) {
                   onChange={handleChange}
                   error={fieldErrors.city}
                   placeholder={t('studioForm.cityPlaceholder')}
+                  readOnly
                 />
 
-                <Input
-                  label={t('studioForm.state')}
-                  name="state"
-                  type="text"
-                  value={formData.state}
-                  onChange={handleChange}
-                  placeholder={t('studioForm.statePlaceholder')}
-                />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <Input
                   label={t('studioForm.zipCode')}
                   name="zipCode"
                   type="text"
                   value={formData.zipCode}
                   onChange={handleChange}
-                  placeholder="90210"
+                  placeholder="75001"
+                  readOnly
                 />
 
                 <Input
@@ -356,6 +351,7 @@ function StudioForm({ studio = null, isEdit = false }) {
                   value={formData.country}
                   onChange={handleChange}
                   placeholder={t('studioForm.countryPlaceholder')}
+                  readOnly
                 />
               </div>
             </section>
