@@ -122,10 +122,10 @@ function Login({ onSwitchToRegister }) {
           {/* Floating text */}
           <div className="absolute bottom-12 left-10 right-10 space-y-3">
             <h2 className="font-display text-4xl text-white leading-tight">
-              Ton studio t'attend.
+              {t('auth.loginHero')}
             </h2>
             <p className="text-white/60 text-sm max-w-sm">
-              Connecte-toi et réserve ta prochaine session en quelques clics.
+              {t('auth.loginHeroSub')}
             </p>
           </div>
         </div>

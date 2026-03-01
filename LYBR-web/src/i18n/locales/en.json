@@ -65,6 +65,10 @@
     "passwordMismatch": "Passwords do not match",
     "passwordTooWeak": "Password does not meet the requirements",
     "registerSuccess": "Account created successfully!",
+    "loginHero": "Your studio is waiting.",
+    "loginHeroSub": "Sign in and book your next session in a few clicks.",
+    "registerHero": "Create. Record. Share.",
+    "registerHeroSub": "Join the LYBR community and access the best studios in France.",
     "passwordRules": {
       "minLength": "At least 8 characters",
       "uppercase": "At least 1 uppercase letter",
@@ -398,7 +402,8 @@
       "cityPlaceholder": "New York",
       "countryPlaceholder": "USA",
       "failedPassword": "Failed to change password",
-      "passwordMinLength": "Password must be at least 6 characters"
+      "incorrectPassword": "Current password is incorrect",
+      "passwordMinLength": "Password must be at least 8 characters"
     }
   },
   "myStudios": {
@@ -430,6 +435,7 @@
   },
   "common": {
     "loading": "Loading...",
+    "loadingProfile": "Loading your profile...",
     "error": "Error",
     "success": "Success",
     "save": "Save",

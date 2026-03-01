@@ -163,8 +163,8 @@ function StudioDetailPage() {
                 <div className="min-w-0">
                   <p className="text-[10px] text-muted uppercase tracking-wider leading-tight">{t('studio.rating', 'Rating')}</p>
                   <p className="text-sm font-semibold text-dark">
-                    {(studio.reviews.reduce((sum, r) => sum + r.rating, 0) / studio.reviews.length).toFixed(1)}
-                    <span className="text-xs text-muted font-normal ml-1">({studio.reviews.length})</span>
+                    {(studio.reviews?.reduce((sum, r) => sum + r.rating, 0) / (studio.reviews?.length || 1)).toFixed(1)}
+                    <span className="text-xs text-muted font-normal ml-1">({studio.reviews?.length ?? 0})</span>
                   </p>
                 </div>
               </div>

@@ -13,6 +13,10 @@ import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { RequestUser } from '../auth/types/request-user.type';
+import { SaveIbanDto } from './dto/save-iban.dto';
+import { RequestPayoutDto } from './dto/request-payout.dto';
+import { ProcessPayoutDto } from './dto/process-payout.dto';
+import { RejectPayoutDto } from './dto/reject-payout.dto';
 
 @Controller('payouts')
 @UseGuards(JwtAuthGuard)
@@ -27,9 +31,9 @@ export class PayoutsController {
   @Roles(UserRole.host)
   async saveIban(
     @CurrentUser() user: RequestUser,
-    @Body() body: { iban: string; holderName: string },
+    @Body() dto: SaveIbanDto,
   ) {
-    return this.payoutsService.saveIban(user.userId, body.iban, body.holderName);
+    return this.payoutsService.saveIban(user.userId, dto.iban, dto.holderName);
   }
 
   /**
@@ -50,9 +54,9 @@ export class PayoutsController {
   @Roles(UserRole.host)
   async requestPayout(
     @CurrentUser() user: RequestUser,
-    @Body() body: { amount: number },
+    @Body() dto: RequestPayoutDto,
   ) {
-    return this.payoutsService.requestPayout(user.userId, body.amount);
+    return this.payoutsService.requestPayout(user.userId, dto.amount);
   }
 
   // ============ ADMIN ENDPOINTS ============
@@ -75,9 +79,9 @@ export class PayoutsController {
   @Roles(UserRole.admin)
   async processPayout(
     @Param('id') id: string,
-    @Body() body: { adminNote?: string },
+    @Body() dto: ProcessPayoutDto,
   ) {
-    return this.payoutsService.processPayout(id, body.adminNote);
+    return this.payoutsService.processPayout(id, dto.adminNote);
   }
 
   /**
@@ -88,8 +92,8 @@ export class PayoutsController {
   @Roles(UserRole.admin)
   async rejectPayout(
     @Param('id') id: string,
-    @Body() body: { reason: string },
+    @Body() dto: RejectPayoutDto,
   ) {
-    return this.payoutsService.rejectPayout(id, body.reason);
+    return this.payoutsService.rejectPayout(id, dto.reason);
   }
 }

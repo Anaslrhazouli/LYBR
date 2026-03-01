@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { apiClient } from '../lib/apiClient';
 import { ChevronLeft, Lock, Spinner, Check, Camera } from '../components/icons';
 import { useAvatarUpload } from '../hooks/useAvatarUpload';
+import PasswordStrengthChecklist, { isPasswordValid } from '../components/PasswordStrengthChecklist';
 import Logo from '../assets/Logo.png';
 
 const fetchProfile = async () => {
@@ -298,7 +299,15 @@ function PasswordChangeModal({ onClose }) {
       setTimeout(() => onClose(), 2000);
     },
     onError: (error) => {
-      setError(error.response?.data?.message || t('profile.edit.failedPassword'));
+      const raw = error.response?.data?.message;
+      const msg = Array.isArray(raw) ? raw[0] : raw;
+      if (typeof msg === 'string' && msg.includes('incorrect')) {
+        setError(t('profile.edit.incorrectPassword'));
+      } else if (typeof msg === 'string' && msg.includes('uppercase')) {
+        setError(t('auth.passwordTooWeak'));
+      } else {
+        setError(msg || t('profile.edit.failedPassword'));
+      }
     },
   });
 
@@ -311,8 +320,8 @@ function PasswordChangeModal({ onClose }) {
       return;
     }
 
-    if (formData.newPassword.length < 6) {
-      setError(t('profile.edit.passwordMinLength'));
+    if (!isPasswordValid(formData.newPassword)) {
+      setError(t('auth.passwordTooWeak'));
       return;
     }
 
@@ -356,15 +365,18 @@ function PasswordChangeModal({ onClose }) {
                 required
               />
               
-              <Input
-                label={t('profile.edit.newPassword')}
-                type="password"
-                placeholder="••••••••"
-                value={formData.newPassword}
-                onChange={handleChange('newPassword')}
-                required
-              />
-              
+              <div>
+                <Input
+                  label={t('profile.edit.newPassword')}
+                  type="password"
+                  placeholder="••••••••"
+                  value={formData.newPassword}
+                  onChange={handleChange('newPassword')}
+                  required
+                />
+                <PasswordStrengthChecklist password={formData.newPassword} />
+              </div>
+
               <Input
                 label={t('profile.edit.confirmPassword')}
                 type="password"

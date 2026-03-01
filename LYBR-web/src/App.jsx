@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import Login from './components/Login';
@@ -21,6 +22,7 @@ import Logo from './assets/Logo.png';
 
 function App() {
   const { user, status, logout } = useAuth();
+  const { t } = useTranslation();
 
   if (status === 'loading') {
     return (
@@ -31,7 +33,7 @@ function App() {
           className="h-24 w-auto object-contain animate-pulse"
         />
         <span className="text-xs uppercase tracking-widest text-muted">
-          Loading your profile...
+          {t('common.loadingProfile')}
         </span>
       </div>
     );

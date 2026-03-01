@@ -1,6 +1,7 @@
 import {
   Injectable,
   BadRequestException,
+  InternalServerErrorException,
   NotFoundException,
   Logger,
 } from '@nestjs/common';
@@ -30,7 +31,7 @@ export class PaymentsService {
   ) {
     const secretKey = this.configService.get<string>('STRIPE_SECRET_KEY');
     if (!secretKey) {
-      throw new Error('STRIPE_SECRET_KEY is not configured');
+      throw new InternalServerErrorException('STRIPE_SECRET_KEY is not configured');
     }
     // Use account default API version to avoid type literal mismatch
     this.stripe = new Stripe(secretKey);
@@ -727,8 +728,9 @@ export class PaymentsService {
           webhookSecret,
         );
       } else {
-        // For development without webhook secret
-        event = JSON.parse(payload.toString()) as Stripe.Event;
+        throw new BadRequestException(
+          'STRIPE_WEBHOOK_SECRET is not configured — cannot verify webhook signature',
+        );
       }
     } catch (err) {
       this.logger.error(`Webhook signature verification failed: ${err}`);

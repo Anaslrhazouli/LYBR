@@ -65,6 +65,10 @@
     "passwordMismatch": "Les mots de passe ne correspondent pas",
     "passwordTooWeak": "Le mot de passe ne respecte pas les exigences",
     "registerSuccess": "Compte créé avec succès !",
+    "loginHero": "Ton studio t'attend.",
+    "loginHeroSub": "Connecte-toi et réserve ta prochaine session en quelques clics.",
+    "registerHero": "Crée. Enregistre. Partage.",
+    "registerHeroSub": "Rejoins la communauté LYBR et accède aux meilleurs studios de France.",
     "passwordRules": {
       "minLength": "Au moins 8 caractères",
       "uppercase": "Au moins 1 lettre majuscule",
@@ -398,7 +402,8 @@
       "cityPlaceholder": "Paris",
       "countryPlaceholder": "France",
       "failedPassword": "Échec du changement de mot de passe",
-      "passwordMinLength": "Le mot de passe doit contenir au moins 6 caractères"
+      "incorrectPassword": "Le mot de passe actuel est incorrect",
+      "passwordMinLength": "Le mot de passe doit contenir au moins 8 caractères"
     }
   },
   "myStudios": {
@@ -430,6 +435,7 @@
   },
   "common": {
     "loading": "Chargement...",
+    "loadingProfile": "Chargement de votre profil...",
     "error": "Erreur",
     "success": "Succès",
     "save": "Enregistrer",
