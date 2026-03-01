@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { apiClient } from '../lib/apiClient';
 import Logo from '../assets/Logo.png';
 import LogoWhite from '../assets/Logotypes blanc@4x.png';
@@ -285,6 +286,7 @@ function TestimonialSlider() {
    HOME PAGE – Main Component
 ════════════════════════════════════════ */
 export default function HomePage() {
+  const { t } = useTranslation();
   const { data: topRated, isLoading: loadingTopRated } = useQuery({
     queryKey: ['studios', 'top-rated'],
     queryFn: () => apiClient.get('/studios/landing/top-rated').then((r) => r.data),
