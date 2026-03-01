@@ -514,7 +514,7 @@ export class StudiosService {
         studioId,
         start: dto.start,
         end: dto.end,
-        isBooked: dto.isBooked ?? false,
+        isBooked: false,
       },
     });
   }

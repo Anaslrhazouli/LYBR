@@ -42,8 +42,8 @@ const getTranslatedNotification = (notification, t) => {
   if (data) {
     try {
       notifData = typeof data === 'string' ? JSON.parse(data) : data;
-    } catch (e) {
-      console.warn('Failed to parse notification data:', data);
+    } catch {
+      // Malformed notification data — use empty object
     }
   }
   

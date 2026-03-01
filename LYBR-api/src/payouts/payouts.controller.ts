@@ -5,12 +5,14 @@ import {
   Body,
   Param,
   UseGuards,
-  Request,
 } from '@nestjs/common';
+import { UserRole } from '@prisma/client';
 import { PayoutsService } from './payouts.service';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
+import { CurrentUser } from '../common/decorators/current-user.decorator';
+import { RequestUser } from '../auth/types/request-user.type';
 
 @Controller('payouts')
 @UseGuards(JwtAuthGuard)
@@ -22,12 +24,12 @@ export class PayoutsController {
    */
   @Post('iban')
   @UseGuards(RolesGuard)
-  @Roles('host')
+  @Roles(UserRole.host)
   async saveIban(
-    @Request() req,
+    @CurrentUser() user: RequestUser,
     @Body() body: { iban: string; holderName: string },
   ) {
-    return this.payoutsService.saveIban(req.user.userId, body.iban, body.holderName);
+    return this.payoutsService.saveIban(user.userId, body.iban, body.holderName);
   }
 
   /**
@@ -35,9 +37,9 @@ export class PayoutsController {
    */
   @Get('earnings')
   @UseGuards(RolesGuard)
-  @Roles('host')
-  async getEarnings(@Request() req) {
-    return this.payoutsService.getEarnings(req.user.userId);
+  @Roles(UserRole.host)
+  async getEarnings(@CurrentUser() user: RequestUser) {
+    return this.payoutsService.getEarnings(user.userId);
   }
 
   /**
@@ -45,12 +47,12 @@ export class PayoutsController {
    */
   @Post('request')
   @UseGuards(RolesGuard)
-  @Roles('host')
+  @Roles(UserRole.host)
   async requestPayout(
-    @Request() req,
+    @CurrentUser() user: RequestUser,
     @Body() body: { amount: number },
   ) {
-    return this.payoutsService.requestPayout(req.user.userId, body.amount);
+    return this.payoutsService.requestPayout(user.userId, body.amount);
   }
 
   // ============ ADMIN ENDPOINTS ============
@@ -60,7 +62,7 @@ export class PayoutsController {
    */
   @Get('admin/pending')
   @UseGuards(RolesGuard)
-  @Roles('admin')
+  @Roles(UserRole.admin)
   async getPendingPayouts() {
     return this.payoutsService.getPendingPayouts();
   }
@@ -70,7 +72,7 @@ export class PayoutsController {
    */
   @Post('admin/:id/process')
   @UseGuards(RolesGuard)
-  @Roles('admin')
+  @Roles(UserRole.admin)
   async processPayout(
     @Param('id') id: string,
     @Body() body: { adminNote?: string },
@@ -83,7 +85,7 @@ export class PayoutsController {
    */
   @Post('admin/:id/reject')
   @UseGuards(RolesGuard)
-  @Roles('admin')
+  @Roles(UserRole.admin)
   async rejectPayout(
     @Param('id') id: string,
     @Body() body: { reason: string },

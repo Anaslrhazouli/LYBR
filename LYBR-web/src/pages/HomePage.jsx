@@ -660,23 +660,23 @@ export default function HomePage() {
             <div className="flex items-start justify-between mb-8">
               <div>
                 <p className="text-base mb-3" style={{ fontSize: 16, letterSpacing: '0.24px' }}>
-                  Follow Us
+                  {t('footer.followUs')}
                 </p>
                 <div className="flex gap-4">
                   {/* Instagram */}
-                  <a href="#" className="w-[50px] h-[50px] border border-white rounded-lg flex items-center justify-center hover:bg-white/10 transition-colors">
+                  <span className="w-[50px] h-[50px] border border-white rounded-lg flex items-center justify-center hover:bg-white/10 transition-colors cursor-pointer">
                     <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" className="w-6 h-6">
                       <rect x="2" y="2" width="20" height="20" rx="5" />
                       <circle cx="12" cy="12" r="5" />
                       <circle cx="17.5" cy="6.5" r="1.5" fill="white" stroke="none" />
                     </svg>
-                  </a>
+                  </span>
                   {/* TikTok */}
-                  <a href="#" className="w-[50px] h-[50px] border border-white rounded-lg flex items-center justify-center hover:bg-white/10 transition-colors">
+                  <span className="w-[50px] h-[50px] border border-white rounded-lg flex items-center justify-center hover:bg-white/10 transition-colors cursor-pointer">
                     <svg viewBox="0 0 24 24" fill="white" className="w-6 h-6">
                       <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 00-.79-.05A6.34 6.34 0 003.15 15.2a6.34 6.34 0 0010.86 4.48V13.2a8.16 8.16 0 005.58 2.2V12a4.85 4.85 0 01-3.77-1.54V6.69h3.77z" />
                     </svg>
-                  </a>
+                  </span>
                 </div>
               </div>
 
@@ -694,18 +694,18 @@ export default function HomePage() {
               {/* Entreprise */}
               <div>
                 <h4 className="text-lg font-medium text-[#FB350E] mb-3" style={{ fontSize: 18, letterSpacing: '0.27px' }}>
-                  Entreprise
+                  {t('footer.company')}
                 </h4>
                 <ul className="space-y-2">
                   <li>
-                    <a href="#" className="text-base text-white hover:text-[#FB350E] transition-colors" style={{ fontSize: 16, letterSpacing: '0.24px' }}>
-                      Mentions légales
-                    </a>
+                    <span className="text-base text-white hover:text-[#FB350E] transition-colors cursor-pointer" style={{ fontSize: 16, letterSpacing: '0.24px' }}>
+                      {t('footer.legalNotice')}
+                    </span>
                   </li>
                   <li>
-                    <a href="#" className="text-base text-white hover:text-[#FB350E] transition-colors" style={{ fontSize: 16, letterSpacing: '0.24px' }}>
-                      Conditions générales
-                    </a>
+                    <span className="text-base text-white hover:text-[#FB350E] transition-colors cursor-pointer" style={{ fontSize: 16, letterSpacing: '0.24px' }}>
+                      {t('footer.termsConditions')}
+                    </span>
                   </li>
                 </ul>
               </div>
@@ -713,23 +713,23 @@ export default function HomePage() {
               {/* Découvrir */}
               <div>
                 <h4 className="text-lg font-medium text-[#FB350E] mb-3" style={{ fontSize: 18, letterSpacing: '0.27px' }}>
-                  Découvrir
+                  {t('footer.discover')}
                 </h4>
                 <ul className="space-y-2">
                   <li>
                     <Link to="/" className="text-base text-white hover:text-[#FB350E] transition-colors" style={{ fontSize: 16, letterSpacing: '0.24px' }}>
-                      Accueil
+                      {t('footer.home')}
                     </Link>
                   </li>
                   <li>
                     <Link to="/discover" className="text-base text-white hover:text-[#FB350E] transition-colors" style={{ fontSize: 16, letterSpacing: '0.24px' }}>
-                      Rechercher un studio
+                      {t('footer.searchStudio')}
                     </Link>
                   </li>
                   <li>
-                    <a href="#" className="text-base text-white hover:text-[#FB350E] transition-colors" style={{ fontSize: 16, letterSpacing: '0.24px' }}>
-                      Louer un studio
-                    </a>
+                    <span className="text-base text-white hover:text-[#FB350E] transition-colors cursor-pointer" style={{ fontSize: 16, letterSpacing: '0.24px' }}>
+                      {t('footer.rentStudio')}
+                    </span>
                   </li>
                 </ul>
               </div>
@@ -737,23 +737,23 @@ export default function HomePage() {
               {/* Support */}
               <div>
                 <h4 className="text-lg font-medium text-[#FB350E] mb-3" style={{ fontSize: 18, letterSpacing: '0.27px' }}>
-                  Support
+                  {t('footer.support')}
                 </h4>
                 <ul className="space-y-2">
                   <li>
-                    <a href="#" className="text-base text-white hover:text-[#FB350E] transition-colors" style={{ fontSize: 16, letterSpacing: '0.24px' }}>
-                      Guide de réservation
-                    </a>
+                    <span className="text-base text-white hover:text-[#FB350E] transition-colors cursor-pointer" style={{ fontSize: 16, letterSpacing: '0.24px' }}>
+                      {t('footer.bookingGuide')}
+                    </span>
                   </li>
                   <li>
-                    <a href="#" className="text-base text-white hover:text-[#FB350E] transition-colors" style={{ fontSize: 16, letterSpacing: '0.24px' }}>
-                      Comment ça marche
-                    </a>
+                    <span className="text-base text-white hover:text-[#FB350E] transition-colors cursor-pointer" style={{ fontSize: 16, letterSpacing: '0.24px' }}>
+                      {t('footer.howItWorks')}
+                    </span>
                   </li>
                   <li>
-                    <a href="#" className="text-base text-white hover:text-[#FB350E] transition-colors" style={{ fontSize: 16, letterSpacing: '0.24px' }}>
-                      Contacter le support
-                    </a>
+                    <span className="text-base text-white hover:text-[#FB350E] transition-colors cursor-pointer" style={{ fontSize: 16, letterSpacing: '0.24px' }}>
+                      {t('footer.contactSupport')}
+                    </span>
                   </li>
                 </ul>
               </div>

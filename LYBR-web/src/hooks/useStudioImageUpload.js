@@ -81,6 +81,9 @@ export const useStudioImageUpload = () =>
       }
 
       const { data } = supabase.storage.from(STUDIOS_BUCKET).getPublicUrl(objectPath);
+      if (!data?.publicUrl) {
+        throw new Error('Failed to get public URL for uploaded image');
+      }
       return data.publicUrl;
     },
   });

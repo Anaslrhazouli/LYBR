@@ -57,6 +57,7 @@
     "lookingForStudiosDesc": "Découvre et réserve des espaces créatifs",
     "haveStudio": "J'ai un studio à partager",
     "haveStudioDesc": "Liste ton espace et accepte des réservations",
+    "stayConnected": "Rester connecté",
     "loginFailed": "Échec de la connexion",
     "invalidCredentials": "Email ou mot de passe incorrect. Veuillez réessayer.",
     "registrationFailed": "Échec de l'inscription",
@@ -631,6 +632,20 @@
     "deleteSlot": "Êtes-vous sûr de vouloir supprimer ce créneau ?",
     "declineBooking": "Êtes-vous sûr de vouloir refuser cette réservation ?",
     "logout": "Êtes-vous sûr de vouloir vous déconnecter ?"
+  },
+  "footer": {
+    "followUs": "Suivez-nous",
+    "company": "Entreprise",
+    "legalNotice": "Mentions légales",
+    "termsConditions": "Conditions générales",
+    "discover": "Découvrir",
+    "home": "Accueil",
+    "searchStudio": "Rechercher un studio",
+    "rentStudio": "Louer un studio",
+    "support": "Support",
+    "bookingGuide": "Guide de réservation",
+    "howItWorks": "Comment ça marche",
+    "contactSupport": "Contacter le support"
   },
   "equipment": {
     "categories": {

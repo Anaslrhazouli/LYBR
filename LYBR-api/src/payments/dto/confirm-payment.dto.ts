@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsUUID } from 'class-validator';
+import { IsNotEmpty, IsString, IsUUID } from 'class-validator';
 
 export class ConfirmPaymentDto {
   @IsNotEmpty()
@@ -6,5 +6,6 @@ export class ConfirmPaymentDto {
   bookingId: string;
 
   @IsNotEmpty()
+  @IsString()
   paymentIntentId: string;
 }

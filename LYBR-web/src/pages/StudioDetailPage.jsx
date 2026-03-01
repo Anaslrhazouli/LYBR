@@ -53,7 +53,7 @@ function StudioDetailPage() {
     );
   }
 
-  const isHostOwner = user.role === 'host' && studio.hostId === user.id;
+  const isHostOwner = user?.role === 'host' && studio.hostId === user?.id;
 
   const heroImage = studio.images?.[0] ?? null;
   const galleryImages = studio.images?.slice(1) ?? [];

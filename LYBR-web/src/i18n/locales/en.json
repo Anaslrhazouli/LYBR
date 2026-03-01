@@ -57,6 +57,7 @@
     "lookingForStudiosDesc": "Discover and book creative spaces",
     "haveStudio": "I have a studio to share",
     "haveStudioDesc": "List your space and accept bookings",
+    "stayConnected": "Stay connected",
     "loginFailed": "Login failed",
     "invalidCredentials": "Incorrect email or password. Please try again.",
     "registrationFailed": "Registration failed",
@@ -631,6 +632,20 @@
     "deleteSlot": "Are you sure you want to delete this time slot?",
     "declineBooking": "Are you sure you want to decline this booking?",
     "logout": "Are you sure you want to log out?"
+  },
+  "footer": {
+    "followUs": "Follow Us",
+    "company": "Company",
+    "legalNotice": "Legal Notice",
+    "termsConditions": "Terms & Conditions",
+    "discover": "Discover",
+    "home": "Home",
+    "searchStudio": "Search for a studio",
+    "rentStudio": "Rent a studio",
+    "support": "Support",
+    "bookingGuide": "Booking Guide",
+    "howItWorks": "How It Works",
+    "contactSupport": "Contact Support"
   },
   "equipment": {
     "categories": {

@@ -18,6 +18,7 @@ import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import {
   AUTH_COOKIE_NAME,
   AUTH_COOKIE_OPTIONS,
+  REMEMBER_ME_COOKIE_OPTIONS,
 } from './constants/cookie.constants';
 
 @Controller('auth')
@@ -41,7 +42,8 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     const result = await this.authService.login(dto);
-    res.cookie(AUTH_COOKIE_NAME, result.accessToken, AUTH_COOKIE_OPTIONS);
+    const cookieOpts = dto.rememberMe ? REMEMBER_ME_COOKIE_OPTIONS : AUTH_COOKIE_OPTIONS;
+    res.cookie(AUTH_COOKIE_NAME, result.accessToken, cookieOpts);
     return result;
   }
 

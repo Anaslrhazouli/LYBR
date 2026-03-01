@@ -27,7 +27,11 @@ export class NotificationsController {
   ) {
     const notifications = await this.notificationsService.findAllForUser(
       userId,
-      limit ? parseInt(limit, 10) : 50,
+      (() => {
+        if (!limit) return 50;
+        const parsed = parseInt(limit, 10);
+        return !isNaN(parsed) && parsed > 0 ? Math.min(parsed, 100) : 50;
+      })(),
     );
     const unreadCount = await this.notificationsService.getUnreadCount(userId);
 

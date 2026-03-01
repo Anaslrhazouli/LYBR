@@ -8,6 +8,7 @@ import {
   UseGuards,
   RawBodyRequest,
   Query,
+  BadRequestException,
 } from '@nestjs/common';
 import { Request } from 'express';
 import { UserRole } from '@prisma/client';
@@ -137,7 +138,7 @@ export class PaymentsController {
   ) {
     const rawBody = req.rawBody;
     if (!rawBody) {
-      throw new Error('Raw body not available');
+      throw new BadRequestException('Raw body not available');
     }
     return this.paymentsService.handleWebhook(signature, rawBody);
   }

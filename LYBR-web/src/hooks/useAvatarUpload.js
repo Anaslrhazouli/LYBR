@@ -72,6 +72,9 @@ export const useAvatarUpload = () =>
       }
 
       const { data } = supabase.storage.from(AVATARS_BUCKET).getPublicUrl(objectPath);
+      if (!data?.publicUrl) {
+        throw new Error('Failed to get public URL for uploaded avatar');
+      }
       const avatarUrl = data.publicUrl;
 
       await apiClient.put(`/users/${userId}/avatar`, { avatarUrl });

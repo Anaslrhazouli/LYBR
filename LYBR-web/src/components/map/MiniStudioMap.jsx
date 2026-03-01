@@ -6,7 +6,6 @@ import '@maptiler/sdk/dist/maptiler-sdk.css';
 import StudioMarker from './StudioMarker';
 
 const MAPTILER_KEY = 'Y8BfEmShFf2LuO7I1ik5';
-const MAP_STYLE = `https://api.maptiler.com/maps/streets-v2/style.json?key=${MAPTILER_KEY}`;
 
 /**
  * Extract [lng, lat] from studio location JSON.
@@ -38,7 +37,7 @@ function MiniStudioMap({ studio, onClick }) {
 
     const map = new maptilersdk.Map({
       container: containerRef.current,
-      style: MAP_STYLE,
+      style: maptilersdk.MapStyle.STREETS,
       center: lngLat,
       zoom: 14,
       interactive: false,

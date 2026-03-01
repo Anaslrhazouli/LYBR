@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsDate, IsBoolean, IsOptional } from 'class-validator';
+import { IsDate } from 'class-validator';
 
 export class CreateSlotDto {
   @Type(() => Date)
@@ -9,8 +9,4 @@ export class CreateSlotDto {
   @Type(() => Date)
   @IsDate()
   end!: Date;
-
-  @IsOptional()
-  @IsBoolean()
-  isBooked?: boolean;
 }

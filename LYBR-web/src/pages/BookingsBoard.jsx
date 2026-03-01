@@ -198,8 +198,7 @@ function BookingsBoard() {
             bookings={allBookingsData?.data || []} 
             userRole={user.role}
             onBookingClick={(booking) => {
-              // Could open a modal or navigate to booking details
-              console.log('Booking clicked:', booking);
+              navigate(`/bookings/${booking.id}`);
             }}
           />
         )

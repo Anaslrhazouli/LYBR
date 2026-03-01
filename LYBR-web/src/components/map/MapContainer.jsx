@@ -6,7 +6,6 @@ import StudioMarker from './StudioMarker';
 import StudioPopup from './StudioPopup';
 
 const MAPTILER_KEY = 'Y8BfEmShFf2LuO7I1ik5';
-const MAP_STYLE = `https://api.maptiler.com/maps/streets-v2/style.json?key=${MAPTILER_KEY}`;
 
 // Lyon center
 const DEFAULT_CENTER = [4.8357, 45.7640];
@@ -45,7 +44,7 @@ function MapContainer({ studios = [], onNavigate, initialSelectedId }) {
 
     map.current = new maptilersdk.Map({
       container: mapContainer.current,
-      style: MAP_STYLE,
+      style: maptilersdk.MapStyle.STREETS,
       center: DEFAULT_CENTER,
       zoom: DEFAULT_ZOOM,
       navigationControl: 'top-right',

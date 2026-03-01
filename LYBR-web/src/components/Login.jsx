@@ -12,6 +12,7 @@ function Login({ onSwitchToRegister }) {
   const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
@@ -22,7 +23,7 @@ function Login({ onSwitchToRegister }) {
     setLoading(true);
 
     try {
-      await apiClient.post('/auth/login', { email, password });
+      await apiClient.post('/auth/login', { email, password, rememberMe });
       await login();
     } catch (err) {
       const raw = err.response?.data?.message || err.message || '';
@@ -66,6 +67,16 @@ function Login({ onSwitchToRegister }) {
               required
               placeholder="••••••••"
             />
+
+            <label className="flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary accent-primary"
+              />
+              <span className="text-sm text-muted">{t('auth.stayConnected')}</span>
+            </label>
 
             {error && <Alert variant="error">{error}</Alert>}
 

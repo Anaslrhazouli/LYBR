@@ -448,7 +448,7 @@ export function BookingWithPaymentModal({ slot, studio, onClose, onSuccess }) {
       setPaymentIntentId(paymentSession.paymentIntentId);
       setStep('payment');
     } catch (error) {
-      console.error('Failed to create payment session:', error);
+      setConfirmError(error?.response?.data?.message || error.message || t('common.error'));
     }
   };
 
@@ -469,13 +469,12 @@ export function BookingWithPaymentModal({ slot, studio, onClose, onSuccess }) {
         onClose();
       }, 5000);
     } catch (error) {
-      console.error('Failed to confirm booking:', error);
       setConfirmError(error?.response?.data?.message || error.message || t('common.error'));
     }
   };
 
-  const handlePaymentError = (error) => {
-    console.error('Payment failed:', error);
+  const handlePaymentError = () => {
+    // Payment errors are displayed by the Stripe card element
   };
 
   const retryConfirm = async () => {
@@ -489,8 +488,8 @@ export function BookingWithPaymentModal({ slot, studio, onClose, onSuccess }) {
         await apiClient.post('/payments/cancel-intent', {
           paymentIntentId,
         });
-      } catch (err) {
-        console.warn('Failed to cancel payment intent', err);
+      } catch {
+        // Best-effort cancellation — ignore failures
       }
     }
   };

@@ -9,6 +9,7 @@ import * as bcrypt from 'bcrypt';
 import { UsersService } from '../users/users.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import type { StringValue } from 'ms';
 import { JwtPayload } from './types/jwt-payload.type';
 import { RequestUser } from './types/request-user.type';
 
@@ -56,9 +57,11 @@ export class AuthService {
       throw new UnauthorizedException('INVALID_CREDENTIALS');
     }
 
+    const expiresIn: StringValue | undefined = dto.rememberMe ? ('30d' as StringValue) : undefined;
+
     return {
       user: this.usersService.toPublicUser(user),
-      accessToken: this.createAccessToken(user.id, user.email, user.role),
+      accessToken: this.createAccessToken(user.id, user.email, user.role, expiresIn),
     };
   }
 
@@ -75,8 +78,11 @@ export class AuthService {
     userId: string,
     email: string,
     role: UserRole,
+    expiresIn?: StringValue,
   ): string {
     const payload: JwtPayload = { sub: userId, email, role };
-    return this.jwtService.sign(payload);
+    return expiresIn
+      ? this.jwtService.sign(payload, { expiresIn })
+      : this.jwtService.sign(payload);
   }
 }
