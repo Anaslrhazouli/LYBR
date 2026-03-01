@@ -24,6 +24,12 @@ export default function DiscoverLayout() {
           animation: 'slide_from_bottom',
         }}
       />
+      <Stack.Screen 
+        name="search" 
+        options={{
+          animation: 'slide_from_bottom',
+        }}
+      />
     </Stack>
   );
 }

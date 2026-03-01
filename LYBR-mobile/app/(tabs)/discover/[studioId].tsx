@@ -50,6 +50,7 @@ import {
   CircleExclamation,
 } from '../../../src/components/icons';
 import { BookingModal } from '../../../src/components/BookingModal';
+import { addRecentlyViewedStudio } from '../../../src/services/searchStorage';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 const IMAGE_HEIGHT = SCREEN_WIDTH;
@@ -836,6 +837,20 @@ export default function StudioDetailScreen() {
     },
     enabled: !!studioId,
   });
+
+  // Track recently viewed
+  useEffect(() => {
+    if (studio) {
+      addRecentlyViewedStudio({
+        id: studio.id,
+        name: studio.name,
+        city: studio.address?.city ?? 'Lieu non défini',
+        image: studio.images?.[0] ?? null,
+        priceHour: studio.priceHour ?? 0,
+        rating: studio.averageRating ?? (studio.reviews?.length ? studio.reviews.reduce((sum, r) => sum + r.rating, 0) / studio.reviews.length : 0),
+      });
+    }
+  }, [studio?.id]);
 
   const groupedEquipment = useMemo(() => {
     if (!studio?.equipments) return {};

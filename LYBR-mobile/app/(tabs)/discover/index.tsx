@@ -3,7 +3,6 @@ import {
   View,
   Text,
   RefreshControl,
-  TextInput,
   Pressable,
   Image,
   Dimensions,
@@ -23,6 +22,7 @@ import { Search, Star, LocationDot, Filter, Xmark, ChevronRight, ChevronDown, Ch
 import FilterModal from '../../../src/components/FilterModal';
 import type { FilterState } from '../../../src/components/FilterModal';
 import { useUIStore } from '../../../src/stores/uiStore';
+import { addRecentlyViewedStudio } from '../../../src/services/searchStorage';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const FEATURED_CARD_WIDTH = SCREEN_WIDTH * 0.42;
@@ -429,16 +429,13 @@ function FilterChip({
 
 export default function DiscoverScreen() {
   const router = useRouter();
-  const [searchQuery, setSearchQuery] = useState('');
   const [refreshing, setRefreshing] = useState(false);
-  const [showSearch, setShowSearch] = useState(false);
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
   const [maxPrice, setMaxPrice] = useState<number>(9999);
   const [minPrice, setMinPrice] = useState<number>(0);
   const [selectedEquipments, setSelectedEquipments] = useState<string[]>([]);
   const [minRating, setMinRating] = useState<number | null>(null);
-  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [showSkeleton, setShowSkeleton] = useState(true);
 
   // Minimum 1s skeleton for polished loading
@@ -446,33 +443,6 @@ export default function DiscoverScreen() {
     const timer = setTimeout(() => setShowSkeleton(false), 1000);
     return () => clearTimeout(timer);
   }, []);
-
-  // Animation for search bar
-  const searchAnim = useRef(new Animated.Value(0)).current;
-
-  // Toggle search bar with animation
-  const toggleSearch = () => {
-    const toValue = showSearch ? 0 : 1;
-    setShowSearch(!showSearch);
-    Animated.spring(searchAnim, {
-      toValue,
-      useNativeDriver: false,
-      tension: 100,
-      friction: 10,
-    }).start();
-    
-    if (showSearch) {
-      setSearchQuery('');
-    }
-  };
-
-  // Debounce search
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(searchQuery);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [searchQuery]);
 
   // Fetch filter options
   const { data: filterOptions } = useQuery({
@@ -506,12 +476,9 @@ export default function DiscoverScreen() {
     error,
     refetch,
   } = useQuery({
-    queryKey: ['studios', debouncedSearch, selectedCity, minPrice, maxPrice, selectedEquipments, minRating],
+    queryKey: ['studios', selectedCity, minPrice, maxPrice, selectedEquipments, minRating],
     queryFn: async () => {
       const params = new URLSearchParams();
-      if (debouncedSearch.trim()) {
-        params.append('search', debouncedSearch.trim());
-      }
       if (selectedCity) {
         params.append('city', selectedCity);
       }
@@ -561,12 +528,28 @@ export default function DiscoverScreen() {
   );
 
   const handleStudioPress = (studioId: string) => {
+    // Track recently viewed
+    const studio = studioList.find(s => s.id === studioId);
+    if (studio) {
+      addRecentlyViewedStudio({
+        id: studio.id,
+        name: studio.name,
+        city: studio.address?.city ?? 'Lieu non défini',
+        image: studio.images?.[0] ?? null,
+        priceHour: studio.priceHour ?? 0,
+        rating: studio.rating ?? 0,
+      });
+    }
     hideTabBar();
     router.push(`/(tabs)/discover/${studioId}`);
   };
 
+  const handleSearchPress = () => {
+    hideTabBar();
+    router.push('/(tabs)/discover/search');
+  };
+
   const clearFilters = () => {
-    setSearchQuery('');
     setSelectedCity(null);
     setMinPrice(filterOptions?.priceRange?.min ?? 0);
     setMaxPrice(filterOptions?.priceRange?.max ?? 9999);
@@ -576,7 +559,7 @@ export default function DiscoverScreen() {
 
   const priceRange = filterOptions?.priceRange ?? { min: 0, max: 500 };
   const hasModalFilters = selectedCity !== null || (filterOptions && (maxPrice < filterOptions.priceRange.max || minPrice > filterOptions.priceRange.min)) || selectedEquipments.length > 0 || minRating !== null;
-  const hasActiveFilters = searchQuery.length > 0 || hasModalFilters;
+  const hasActiveFilters = hasModalFilters;
   const studioList = useMemo(() => {
     let list = studios ?? [];
     // Client-side rating filter (not supported by backend)
@@ -596,17 +579,6 @@ export default function DiscoverScreen() {
   // Other studios: all studios not in featured section
   const featuredIds = new Set(ratedStudios.map(s => s.id));
   const otherStudios = studioList.filter(s => !featuredIds.has(s.id));
-
-  // Search bar animated height
-  const searchBarHeight = searchAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, 64],
-  });
-
-  const searchBarOpacity = searchAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, 1],
-  });
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
@@ -648,23 +620,19 @@ export default function DiscoverScreen() {
 
             {/* Search Button */}
             <Pressable
-              onPress={toggleSearch}
+              onPress={handleSearchPress}
               style={{
                 width: 40,
                 height: 40,
                 borderRadius: 20,
-                backgroundColor: showSearch ? colors.primary : colors.surface,
+                backgroundColor: colors.surface,
                 borderWidth: 1.5,
-                borderColor: showSearch ? colors.primary : colors.border,
+                borderColor: colors.border,
                 justifyContent: 'center',
                 alignItems: 'center',
               }}
             >
-              {showSearch ? (
-                <Xmark size={18} color="#fff" />
-              ) : (
-                <Search size={18} color={colors.dark} />
-              )}
+              <Search size={18} color={colors.dark} />
             </Pressable>
 
             {/* Filter Button */}
@@ -705,49 +673,7 @@ export default function DiscoverScreen() {
           </View>
         </View>
 
-        {/* Animated Search Bar */}
-        <Animated.View
-          style={{
-            height: searchBarHeight,
-            opacity: searchBarOpacity,
-            overflow: 'hidden',
-            marginTop: 12,
-          }}
-        >
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              backgroundColor: colors.surface,
-              borderRadius: 14,
-              paddingHorizontal: 14,
-              borderWidth: 1.5,
-              borderColor: colors.border,
-              height: 48,
-            }}
-          >
-            <Search size={18} color={colors.muted} />
-            <TextInput
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              placeholder="Rechercher studios, villes..."
-              placeholderTextColor={colors.muted}
-              style={{
-                flex: 1,
-                paddingVertical: 10,
-                paddingHorizontal: 10,
-                fontFamily: 'Satoshi-Medium',
-                fontSize: 15,
-                color: colors.dark,
-              }}
-            />
-            {searchQuery.length > 0 && (
-              <Pressable onPress={() => setSearchQuery('')} style={{ padding: 4 }}>
-                <Xmark size={16} color={colors.muted} />
-              </Pressable>
-            )}
-          </View>
-        </Animated.View>
+
 
         {/* Active Filters Summary */}
         {hasActiveFilters && (
