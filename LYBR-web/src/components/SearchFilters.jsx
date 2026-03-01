@@ -176,7 +176,7 @@ function SearchFilters({ filters, onFiltersChange }) {
               <div className="space-y-4">
                 {options.equipmentOptions.map((category) => (
                   <div key={category.category}>
-                    <p className="text-sm text-muted mb-2">{category.category}</p>
+                    <p className="text-sm text-muted mb-2">{t(`equipment.categories.${category.category}`)}</p>
                     <div className="flex flex-wrap gap-2">
                       {category.items.map((item) => {
                         const isSelected = filters.equipments?.includes(item);
@@ -191,7 +191,7 @@ function SearchFilters({ filters, onFiltersChange }) {
                                 : 'bg-dark/5 text-dark/70 hover:bg-dark/10'
                             }`}
                           >
-                            {item}
+                            {t(`equipment.items.${item}`)}
                           </button>
                         );
                       })}
@@ -231,7 +231,7 @@ function SearchFilters({ filters, onFiltersChange }) {
           )}
           {filters.city && (
             <FilterPill
-              label={`City: ${filters.city}`}
+              label={`${t('discover.city')}: ${filters.city}`}
               onRemove={() => handleFilterChange('city', '')}
             />
           )}
@@ -244,7 +244,7 @@ function SearchFilters({ filters, onFiltersChange }) {
           {filters.equipments?.map((eq) => (
             <FilterPill
               key={eq}
-              label={eq}
+              label={t(`equipment.items.${eq}`)}
               onRemove={() => handleEquipmentToggle(eq)}
             />
           ))}
@@ -286,7 +286,7 @@ function PriceRangeSlider({ min, max, valueMin, valueMax, onChange }) {
     <div className="space-y-3">
       <div className="flex items-center justify-between text-sm">
         <span className="font-semibold text-dark">{localMin}€/h</span>
-        <span className="text-muted">to</span>
+        <span className="text-muted">—</span>
         <span className="font-semibold text-dark">{localMax}€/h</span>
       </div>
       

@@ -596,16 +596,12 @@ export class PaymentsService {
 
       // Notify host about new confirmed booking
       if (studio.hostId) {
-        const artist = await this.prisma.user.findUnique({
-          where: { id: artistId },
-          select: { name: true },
-        });
-        await this.notificationsService.notifyBookingRequest(
+        await this.notificationsService.notifyBookingConfirmed(
           studio.hostId,
-          artist?.name || 'Artist',
           studio.name,
           booking.id,
           studio.id,
+          startTime.toISOString().split('T')[0],
         );
       }
 
@@ -692,12 +688,12 @@ export class PaymentsService {
 
     // Notify host about new confirmed booking
     if (booking.hostId) {
-      await this.notificationsService.notifyBookingRequest(
+      await this.notificationsService.notifyBookingConfirmed(
         booking.hostId,
-        booking.artist.name,
         booking.studio.name,
         booking.id,
         booking.studioId,
+        booking.slotStart.toISOString().split('T')[0],
       );
     }
 
@@ -918,12 +914,12 @@ export class PaymentsService {
 
     // Notify host about new confirmed booking
     if (booking.hostId) {
-      await this.notificationsService.notifyBookingRequest(
+      await this.notificationsService.notifyBookingConfirmed(
         booking.hostId,
-        booking.artist.name,
         booking.studio.name,
         booking.id,
         booking.studioId,
+        booking.slotStart.toISOString().split('T')[0],
       );
     }
 

@@ -5,30 +5,44 @@ import { useTranslation } from 'react-i18next';
 import { formatDistanceToNow } from 'date-fns';
 import { getDateLocale } from '../i18n';
 import { apiClient } from '../lib/apiClient';
-import { 
-  Bell, 
-  CalendarPlus, 
-  CheckCircle, 
-  CircleXmark, 
-  Star, 
-  Clock 
+import {
+  Bell,
+  CalendarPlus,
+  CheckCircle,
+  CircleXmark,
+  Star,
+  Clock
 } from './icons';
 
-const notificationIcons = {
-  booking_request: <CalendarPlus className="w-5 h-5" />,
-  booking_confirmed: <CheckCircle className="w-5 h-5" />,
-  booking_cancelled: <CircleXmark className="w-5 h-5" />,
-  review_received: <Star className="w-5 h-5" />,
-  slot_reminder: <Clock className="w-5 h-5" />,
+const notificationConfig = {
+  booking_request: {
+    icon: <CalendarPlus className="w-4.5 h-4.5" />,
+    bg: 'bg-accent/15',
+    text: 'text-charcoal',
+  },
+  booking_confirmed: {
+    icon: <CheckCircle className="w-4.5 h-4.5" />,
+    bg: 'bg-success/15',
+    text: 'text-success',
+  },
+  booking_cancelled: {
+    icon: <CircleXmark className="w-4.5 h-4.5" />,
+    bg: 'bg-coral/15',
+    text: 'text-coral',
+  },
+  review_received: {
+    icon: <Star className="w-4.5 h-4.5" />,
+    bg: 'bg-warning/15',
+    text: 'text-warning',
+  },
+  slot_reminder: {
+    icon: <Clock className="w-4.5 h-4.5" />,
+    bg: 'bg-muted/15',
+    text: 'text-muted',
+  },
 };
 
-const notificationColors = {
-  booking_request: 'bg-blue-100 text-blue-600',
-  booking_confirmed: 'bg-green-100 text-green-600',
-  booking_cancelled: 'bg-red-100 text-red-600',
-  review_received: 'bg-yellow-100 text-yellow-600',
-  slot_reminder: 'bg-purple-100 text-purple-600',
-};
+const defaultConfig = { icon: <Bell className="w-4.5 h-4.5" />, bg: 'bg-muted/10', text: 'text-muted' };
 
 /**
  * Translate notification title and message using i18n
@@ -36,7 +50,7 @@ const notificationColors = {
  */
 const getTranslatedNotification = (notification, t) => {
   const { type, title: rawTitle, message: rawMessage, data } = notification;
-  
+
   // Parse data - handle string, object, or null
   let notifData = {};
   if (data) {
@@ -46,18 +60,18 @@ const getTranslatedNotification = (notification, t) => {
       // Malformed notification data — use empty object
     }
   }
-  
+
   // Check if this is a new notification with translation keys
   const isTranslationKey = rawTitle?.startsWith('notifications.');
-  
+
   if (!isTranslationKey) {
     // Old notification with hardcoded text - return as-is
     return { title: rawTitle, message: rawMessage };
   }
-  
+
   // Get translated title
   const title = t(`notifications.types.${type}.title`);
-  
+
   // Get translated message (handle cancelled special case)
   let message;
   if (type === 'booking_cancelled' && notifData.cancelledBy) {
@@ -65,7 +79,7 @@ const getTranslatedNotification = (notification, t) => {
   } else {
     message = t(`notifications.types.${type}.message`, notifData);
   }
-  
+
   return { title, message };
 };
 
@@ -118,10 +132,6 @@ export function NotificationBell() {
 
   /**
    * Handle notification click - navigate to relevant page
-   * - review_received: Go to studio page
-   * - booking_confirmed: Go to bookings calendar with date
-   * - booking_request: Go to bookings page (host)
-   * - booking_cancelled: Go to bookings page
    */
   const handleNotificationClick = (notification) => {
     if (!notification.read) {
@@ -129,38 +139,24 @@ export function NotificationBell() {
     }
     setIsOpen(false);
 
-    // Parse notification data
     const notifData = notification.data || {};
-    
+
     switch (notification.type) {
       case 'review_received':
-        // Navigate to studio page
         if (notifData.studioId) {
           navigate(`/studios/${notifData.studioId}`);
         }
         break;
-        
       case 'booking_confirmed':
-        // Navigate to bookings calendar with the booking date
         if (notifData.bookingDate) {
           navigate(`/bookings?view=calendar&date=${notifData.bookingDate}`);
         } else {
           navigate('/bookings?view=calendar');
         }
         break;
-        
       case 'booking_request':
-        // Host: Go to bookings page to manage
-        navigate('/bookings');
-        break;
-        
       case 'booking_cancelled':
-        // Go to bookings page
-        navigate('/bookings');
-        break;
-        
       default:
-        // Default: go to bookings
         navigate('/bookings');
     }
   };
@@ -174,10 +170,9 @@ export function NotificationBell() {
         aria-label={t('notifications.title')}
       >
         <Bell className="w-6 h-6 text-dark" />
-        
-        {/* Badge */}
+
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold text-white bg-accent rounded-full">
+          <span className="absolute -top-0.5 -right-0.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-charcoal bg-accent rounded-full ring-2 ring-surface">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}
@@ -185,83 +180,91 @@ export function NotificationBell() {
 
       {/* Dropdown */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-dark/10 overflow-hidden z-50"
-          style={{ animation: 'fadeIn 150ms ease-out' }}
+        <div
+          className="absolute right-0 mt-3 w-[22rem] bg-surface-raised rounded-2xl shadow-xl shadow-charcoal/10 border border-charcoal/8 overflow-hidden z-50 animate-fade-up"
         >
           {/* Header */}
-          <div className="px-4 py-3 bg-dark/5 border-b border-dark/10 flex items-center justify-between">
-            <h3 className="font-semibold text-dark">{t('notifications.title')}</h3>
+          <div className="px-5 py-4 flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <h3 className="font-semibold text-ink text-[15px]">{t('notifications.title')}</h3>
+              {unreadCount > 0 && (
+                <span className="text-[11px] font-bold text-charcoal bg-accent px-2 py-0.5 rounded-full">
+                  {unreadCount}
+                </span>
+              )}
+            </div>
             {unreadCount > 0 && (
               <button
                 onClick={() => markAllAsReadMutation.mutate()}
-                className="text-xs text-primary hover:underline"
+                className="text-xs font-medium text-muted hover:text-coral transition-colors"
               >
                 {t('notifications.markAllRead')}
               </button>
             )}
           </div>
 
+          {/* Divider */}
+          <div className="h-px bg-charcoal/6 mx-5" />
+
           {/* Notifications List */}
-          <div className="max-h-96 overflow-y-auto">
+          <div className="max-h-[26rem] overflow-y-auto py-2">
             {isLoading ? (
-              <div className="p-8 text-center text-dark/50">
-                <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
+              <div className="p-10 flex flex-col items-center gap-3">
+                <div className="w-5 h-5 border-2 border-coral border-t-transparent rounded-full animate-spin" />
               </div>
             ) : notifications.length === 0 ? (
-              <div className="p-8 text-center text-dark/50">
-                <Bell className="w-12 h-12 mx-auto mb-3 text-dark/20" />
-                <p>{t('notifications.empty')}</p>
+              <div className="px-5 py-12 flex flex-col items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-charcoal/5 flex items-center justify-center">
+                  <Bell className="w-6 h-6 text-muted/50" />
+                </div>
+                <p className="text-sm text-muted">{t('notifications.empty')}</p>
               </div>
             ) : (
               notifications.map((notification) => {
                 const { title, message } = getTranslatedNotification(notification, t);
+                const config = notificationConfig[notification.type] || defaultConfig;
+                const isUnread = !notification.read;
+
                 return (
-                  <div
+                  <button
                     key={notification.id}
                     onClick={() => handleNotificationClick(notification)}
-                    className={`px-4 py-3 border-b border-dark/5 cursor-pointer transition-colors hover:bg-dark/5 ${
-                      !notification.read ? 'bg-accent/5' : ''
+                    className={`w-full text-left px-5 py-3 transition-colors hover:bg-charcoal/4 group ${
+                      isUnread ? 'bg-accent/5' : ''
                     }`}
                   >
-                    <div className="flex gap-3">
+                    <div className="flex gap-3.5">
                       {/* Icon */}
-                      <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${notificationColors[notification.type] || 'bg-dark/10 text-dark'}`}>
-                        {notificationIcons[notification.type] || notificationIcons.booking_request}
+                      <div className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center ${config.bg} ${config.text}`}>
+                        {config.icon}
                       </div>
 
                       {/* Content */}
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-start justify-between gap-2">
-                          <p className={`text-sm ${!notification.read ? 'font-semibold text-dark' : 'text-dark/80'}`}>
+                        <div className="flex items-center gap-2">
+                          <p className={`text-[13px] leading-snug ${isUnread ? 'font-semibold text-ink' : 'font-medium text-ink/70'}`}>
                             {title}
                           </p>
-                          {!notification.read && (
-                            <span className="flex-shrink-0 w-2 h-2 mt-1.5 bg-accent rounded-full" />
+                          {isUnread && (
+                            <span className="flex-shrink-0 w-1.5 h-1.5 bg-coral rounded-full" />
                           )}
                         </div>
-                        <p className="text-sm text-dark/60 truncate">{message}</p>
-                        <p className="text-xs text-dark/40 mt-1">
-                          {formatDistanceToNow(new Date(notification.createdAt), { 
-                            addSuffix: true, 
-                            locale: getDateLocale() 
+                        <p className="text-xs text-muted truncate mt-0.5 leading-relaxed">{message}</p>
+                        <p className="text-[11px] text-muted/60 mt-1">
+                          {formatDistanceToNow(new Date(notification.createdAt), {
+                            addSuffix: true,
+                            locale: getDateLocale()
                           })}
                         </p>
                       </div>
                     </div>
-                  </div>
+                  </button>
                 );
               })
             )}
           </div>
         </div>
       )}
-
-      <style>{`
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(-10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
     </div>
   );
 }
