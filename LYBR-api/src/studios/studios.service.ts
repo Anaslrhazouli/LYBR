@@ -91,10 +91,18 @@ export class StudiosService {
 
     // Search filter (name, description, or city)
     if (filters?.search) {
+      // JSON string_contains is case-sensitive in PostgreSQL,
+      // so use raw SQL for case-insensitive city matching
+      const cityMatches = await this.prisma.$queryRaw<{ id: string }[]>`
+        SELECT id FROM "Studio"
+        WHERE LOWER("address"->>'city') LIKE ${`%${filters.search.toLowerCase()}%`}
+      `;
+      const cityMatchIds = cityMatches.map((r) => r.id);
+
       where.OR = [
         { name: { contains: filters.search, mode: 'insensitive' } },
         { description: { contains: filters.search, mode: 'insensitive' } },
-        { address: { path: ['city'], string_contains: filters.search } },
+        ...(cityMatchIds.length > 0 ? [{ id: { in: cityMatchIds } }] : []),
       ];
     }
 
