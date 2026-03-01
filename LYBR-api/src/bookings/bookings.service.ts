@@ -267,6 +267,7 @@ export class BookingsService {
                         type: 'declined',
                         cancelledBy: 'host',
                         timestamp: new Date().toISOString(),
+                        ...(dto.reason && { cancelNote: dto.reason }),
                     },
                 ],
             };
@@ -300,6 +301,36 @@ export class BookingsService {
         }
 
         return updatedBooking;
+    }
+
+    async checkOverlap(userId: string, start: string, end: string) {
+        const startDate = new Date(start);
+        const endDate = new Date(end);
+
+        const overlapping = await this.prisma.booking.findFirst({
+            where: {
+                artistId: userId,
+                status: { in: [BookingStatus.pending, BookingStatus.confirmed] },
+                AND: [
+                    { slotStart: { lt: endDate } },
+                    { slotEnd: { gt: startDate } },
+                ],
+            },
+            include: {
+                studio: { select: { name: true } },
+            },
+        });
+
+        return {
+            hasOverlap: !!overlapping,
+            ...(overlapping && {
+                overlappingBooking: {
+                    studioName: overlapping.studio.name,
+                    slotStart: overlapping.slotStart,
+                    slotEnd: overlapping.slotEnd,
+                },
+            }),
+        };
     }
 
     async findOne(userId: string, role: UserRole, bookingId: string) {

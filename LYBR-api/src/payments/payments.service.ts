@@ -1089,10 +1089,11 @@ export class PaymentsService {
             {
               type: 'refund',
               timestamp: new Date().toISOString(),
-              amount: refundAmount,
+              amount: refundAmount / 100, // Store in euros (consistent with booking.amount)
               percentage: refundPercentage,
               cancelledBy: isHost ? 'host' : 'artist',
               reason: refundReason,
+              ...(dto.reason && { cancelNote: dto.reason }),
             },
           ],
         },

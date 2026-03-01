@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { getDateLocale } from '../i18n';
 import { apiClient } from '../lib/apiClient';
 import { useAuth } from '../context/AuthContext';
-import { Button, Card } from '../components/ui';
+import { Button, Card, ConfirmDialog } from '../components/ui';
 import {
   ArrowLeft,
   CalendarDays,
@@ -67,6 +67,7 @@ function BookingDetailPage() {
   const [refundBooking, setRefundBooking] = useState(null);
   const [refundError, setRefundError] = useState(null);
   const [reviewBooking, setReviewBooking] = useState(null);
+  const [showDeclineConfirm, setShowDeclineConfirm] = useState(false);
 
   const { data: booking, isLoading, isError } = useQuery({
     queryKey: ['booking', bookingId],
@@ -87,7 +88,7 @@ function BookingDetailPage() {
   });
 
   const refundMutation = useMutation({
-    mutationFn: (id) => apiClient.post('/payments/refund', { bookingId: id }),
+    mutationFn: ({ id, reason }) => apiClient.post('/payments/refund', { bookingId: id, ...(reason && { reason }) }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['booking', bookingId] });
       queryClient.invalidateQueries({ queryKey: ['bookings'] });
@@ -157,6 +158,14 @@ function BookingDetailPage() {
   const declineEvent = [...events].reverse().find((e) => e.type === 'declined');
   const hasRefundInfo =
     booking.status === 'cancelled' || booking.status === 'refunded';
+
+  // cancelNote = new format, reason = old format (filter out auto-generated strings)
+  const isAutoReason = (r) => !r || /^(Host cancelled|Artist cancelled)/.test(r);
+  const cancellationReason =
+    refundEvent?.cancelNote || declineEvent?.cancelNote
+    || (!isAutoReason(refundEvent?.reason) ? refundEvent.reason : null)
+    || (!isAutoReason(declineEvent?.reason) ? declineEvent.reason : null)
+    || null;
 
   let refundTitle = '';
   let refundSubtitle = '';
@@ -355,6 +364,16 @@ function BookingDetailPage() {
                   {refundSubtitle && (
                     <p className="text-sm text-muted mt-1">{refundSubtitle}</p>
                   )}
+                  {cancellationReason && (
+                    <div className="mt-3 p-3 rounded-xl bg-white/60 border border-ink/5">
+                      <p className="text-[10px] uppercase tracking-widest text-muted font-semibold mb-1">
+                        {t('bookings.detail.reason')}
+                      </p>
+                      <p className="text-sm text-dark/80 italic">
+                        « {cancellationReason} »
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -520,11 +539,7 @@ function BookingDetailPage() {
                   variant="secondary"
                   size="md"
                   className="flex-1 rounded-xl! normal-case! tracking-normal! border-coral! text-coral! hover:bg-coral/10!"
-                  onClick={() => {
-                    if (window.confirm(t('bookings.detail.declineConfirm'))) {
-                      statusMutation.mutate({ status: 'cancelled' });
-                    }
-                  }}
+                  onClick={() => setShowDeclineConfirm(true)}
                   disabled={statusMutation.isPending}
                 >
                   <CircleXmark className="w-4 h-4 mr-2" />
@@ -577,7 +592,7 @@ function BookingDetailPage() {
         }}
         booking={refundBooking}
         userRole={user.role}
-        onConfirm={() => refundMutation.mutate(booking.id)}
+        onConfirm={(id, reason) => refundMutation.mutate({ id: booking.id, reason })}
         isProcessing={refundMutation.isPending}
         error={refundError}
       />
@@ -594,6 +609,17 @@ function BookingDetailPage() {
           }}
         />
       )}
+
+      <ConfirmDialog
+        isOpen={showDeclineConfirm}
+        onClose={() => setShowDeclineConfirm(false)}
+        onConfirm={() => {
+          statusMutation.mutate({ status: 'cancelled' });
+          setShowDeclineConfirm(false);
+        }}
+        title={t('confirm.declineBooking')}
+        isProcessing={statusMutation.isPending}
+      />
     </section>
   );
 }

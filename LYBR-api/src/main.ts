@@ -1,6 +1,7 @@
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
+import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
@@ -8,6 +9,8 @@ async function bootstrap() {
     rawBody: true, // Enable raw body for Stripe webhooks
   });
   const config = app.get(ConfigService);
+
+  app.use(cookieParser());
 
   app.enableCors({
     origin: config.get<string>('FRONTEND_URL')?.split(',') ?? [

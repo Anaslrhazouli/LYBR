@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Card } from './ui';
 import {
   Microphone,
@@ -78,6 +79,7 @@ const CATEGORY_LABELS = {
  * @param {Array} equipments - Array of equipment objects { id, name, category, quantity }
  */
 function EquipmentDisplay({ equipments }) {
+  const { t } = useTranslation();
   // Group equipment by category
   const grouped = equipments.reduce((acc, item) => {
     const cat = item.category || 'Other';
@@ -91,8 +93,8 @@ function EquipmentDisplay({ equipments }) {
   return (
     <Card>
       <Card.Header>
-        <p className="text-xs uppercase tracking-widest text-primary">What's Available</p>
-        <h2 className="font-display text-2xl text-dark">Equipment & Amenities</h2>
+        <p className="text-xs uppercase tracking-widest text-primary">{t('equipment.whatsAvailable')}</p>
+        <h2 className="font-display text-2xl text-dark">{t('equipment.title')}</h2>
       </Card.Header>
       <Card.Body className="space-y-6">
         {categories.map((cat) => {
@@ -104,7 +106,7 @@ function EquipmentDisplay({ equipments }) {
               <div className="flex items-center gap-2 mb-3">
                 <CatIcon className="w-4 h-4 text-primary" />
                 <h3 className="text-sm font-semibold text-dark uppercase tracking-wide">
-                  {catInfo.label}
+                  {t(`equipment.categoryLabels.${cat}`)}
                 </h3>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -119,7 +121,7 @@ function EquipmentDisplay({ equipments }) {
                         <ItemIcon className="w-4 h-4 text-primary" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-dark truncate">{item.name}</p>
+                        <p className="text-sm font-medium text-dark truncate">{t(`equipment.items.${item.name}`)}</p>
                         {item.quantity > 1 && (
                           <p className="text-xs text-muted">×{item.quantity}</p>
                         )}

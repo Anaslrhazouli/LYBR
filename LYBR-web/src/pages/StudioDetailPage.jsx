@@ -2,12 +2,12 @@ import { useMemo, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { format, isSameDay, parseISO } from 'date-fns';
+import { format, isSameDay, parseISO, addDays } from 'date-fns';
 import { useTranslation } from 'react-i18next';
 import { getDateLocale } from '../i18n';
 import { apiClient } from '../lib/apiClient';
 import { useAuth } from '../context/AuthContext';
-import { Button, Card, Alert, Input, Select } from '../components/ui';
+import { Button, Card, Alert, Input, Select, ConfirmDialog } from '../components/ui';
 import { MusicNote, Star, StarOutline, StarRating, Pen, Share, Heart, LocationDot, User, Xmark, ChevronLeft, ChevronRight, ChevronDown, CalendarDays, Clock } from '../components/icons';
 import BookingWithPaymentModal from '../components/BookingWithPaymentModal';
 import EquipmentDisplay from '../components/EquipmentDisplay';
@@ -81,7 +81,7 @@ function StudioDetailPage() {
             <button 
               onClick={() => navigate(`/studios/${studioId}/edit`)}
               className="w-10 h-10 rounded-xl bg-white/90 backdrop-blur-sm border border-dark/10 flex items-center justify-center hover:bg-white transition-colors group"
-              title="Edit Studio"
+              title={t('studio.editStudio')}
             >
               <Pen className="w-5 h-5 text-dark group-hover:text-primary transition-colors" />
             </button>
@@ -89,8 +89,12 @@ function StudioDetailPage() {
           <button className="w-10 h-10 rounded-xl bg-white/90 backdrop-blur-sm border border-dark/10 flex items-center justify-center hover:bg-white transition-colors">
             <Share className="w-5 h-5 text-dark" />
           </button>
-          <button className="w-10 h-10 rounded-xl bg-primary/90 backdrop-blur-sm border border-primary flex items-center justify-center hover:bg-primary transition-colors">
-            <Heart className="w-5 h-5 text-white" />
+          <button
+            className="w-10 h-10 rounded-xl bg-dark/10 backdrop-blur-sm border border-dark/10 flex items-center justify-center cursor-not-allowed opacity-60"
+            disabled
+            title={t('common.comingSoon')}
+          >
+            <Heart className="w-5 h-5 text-muted" />
           </button>
         </div>
 
@@ -228,7 +232,7 @@ function StudioDetailPage() {
           )}
 
           {/* Reviews Section */}
-          <ReviewsSection reviews={studio.reviews} />
+          <ReviewsSection reviews={studio.reviews} isHostOwner={isHostOwner} />
         </div>
 
         {/* Right: Booking Widget (for artists) or Quick Info (for hosts) */}
@@ -274,7 +278,7 @@ function StudioDetailPage() {
    ───────────────────────────────────────────────────────────────────────────── */
 const REVIEWS_PREVIEW_COUNT = 4;
 
-function ReviewsSection({ reviews }) {
+function ReviewsSection({ reviews, isHostOwner }) {
   const { t } = useTranslation();
   const [showAll, setShowAll] = useState(false);
 
@@ -399,7 +403,7 @@ function ReviewsSection({ reviews }) {
         <div className="py-10 text-center rounded-2xl bg-white shadow-sm">
           <StarOutline className="w-10 h-10 text-dark/15 mx-auto mb-3" />
           <p className="text-muted font-medium">{t('studio.noReviews')}</p>
-          <p className="text-xs text-muted/70 mt-1">{t('studio.firstReview')}</p>
+          <p className="text-xs text-muted/70 mt-1">{isHostOwner ? t('studio.noReviewsHost') : t('studio.firstReview')}</p>
         </div>
       )}
     </div>
@@ -708,14 +712,22 @@ const generateTimeOptions = () => {
 
 const TIME_OPTIONS = generateTimeOptions();
 
+const getSmartDefaults = () => {
+  const now = new Date();
+  const nextHour = now.getHours() + 1;
+  if (nextHour >= 24) {
+    return { date: format(addDays(now, 1), 'yyyy-MM-dd'), startTime: '09:00', endTime: '11:00' };
+  }
+  const start = `${String(nextHour).padStart(2, '0')}:00`;
+  const endHour = Math.min(nextHour + 2, 23);
+  const end = `${String(endHour).padStart(2, '0')}:00`;
+  return { date: format(now, 'yyyy-MM-dd'), startTime: start, endTime: end };
+};
+
 function SlotManager({ studioId }) {
   const queryClient = useQueryClient();
   const { t } = useTranslation();
-  const [form, setForm] = useState({
-    date: format(new Date(), 'yyyy-MM-dd'),
-    startTime: '09:00',
-    endTime: '11:00',
-  });
+  const [form, setForm] = useState(getSmartDefaults);
   const [error, setError] = useState(null);
 
   const createSlot = useMutation({
@@ -725,7 +737,12 @@ function SlotManager({ studioId }) {
       queryClient.invalidateQueries({ queryKey: ['studio', studioId] });
     },
     onError: (err) => {
-      setError(err.response?.data?.message ?? t('studio.unableToCreateSlot'));
+      const msg = err.response?.data?.message;
+      const errorMap = {
+        'This time slot overlaps with an existing slot': t('studio.slotOverlap'),
+        'SLOT_IN_PAST': t('studio.slotInPast'),
+      };
+      setError(errorMap[msg] || t('studio.unableToCreateSlot'));
     },
   });
 
@@ -739,12 +756,17 @@ function SlotManager({ studioId }) {
   const handleSubmit = (event) => {
     event.preventDefault();
     setError(null);
-    
+
     // Combine date + time into proper ISO strings (respecting user's local timezone)
-    const startDateTime = new Date(`${form.date}T${form.startTime}:00`).toISOString();
-    const endDateTime = new Date(`${form.date}T${form.endTime}:00`).toISOString();
-    
-    createSlot.mutate({ start: startDateTime, end: endDateTime });
+    const startDateTime = new Date(`${form.date}T${form.startTime}:00`);
+    const endDateTime = new Date(`${form.date}T${form.endTime}:00`);
+
+    if (startDateTime <= new Date()) {
+      setError(t('studio.slotInPast'));
+      return;
+    }
+
+    createSlot.mutate({ start: startDateTime.toISOString(), end: endDateTime.toISOString() });
   };
 
   // Filter end times to only show times after start time
@@ -854,6 +876,7 @@ function SlotManager({ studioId }) {
 function SlotList({ studioId, onDelete, isDeleting }) {
   const queryClient = useQueryClient();
   const { t } = useTranslation();
+  const [confirmDeleteSlotId, setConfirmDeleteSlotId] = useState(null);
   const studio = queryClient.getQueryData(['studio', studioId]);
 
   if (!studio?.slots?.length) {
@@ -861,29 +884,57 @@ function SlotList({ studioId, onDelete, isDeleting }) {
   }
 
   return (
-    <ul className="divide-y divide-dark/5">
-      {studio.slots.map((slot) => (
-        <li key={slot.id} className="flex flex-wrap items-center justify-between gap-4 py-3">
-          <p className="text-sm text-dark">
-            {format(new Date(slot.start), 'MMM d · h:mm a', { locale: getDateLocale() })} → {format(new Date(slot.end), 'h:mm a', { locale: getDateLocale() })}
-          </p>
-          <div className="flex items-center gap-3 text-xs">
-            <span className={slot.isBooked ? 'text-success font-medium' : 'text-muted'}>
-              {slot.isBooked ? t('studio.booked') : t('studio.open')}
-            </span>
-            {!slot.isBooked && (
-              <button
-                onClick={() => onDelete(slot.id)}
-                disabled={isDeleting}
-                className="text-primary hover:text-primary/80 disabled:opacity-50"
-              >
-                {t('common.delete')}
-              </button>
-            )}
+    <>
+    <div className="space-y-2">
+      {studio.slots.map((slot) => {
+        const start = new Date(slot.start);
+        const end = new Date(slot.end);
+        const booked = slot.isBooked;
+        return (
+          <div key={slot.id} className={`flex items-center gap-3 p-3 rounded-xl border ${booked ? 'bg-success/5 border-success/15' : 'bg-primary/5 border-primary/10'}`}>
+            <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${booked ? 'bg-success/10' : 'bg-primary/10'}`}>
+              <CalendarDays className={`w-[18px] h-[18px] ${booked ? 'text-success' : 'text-primary'}`} />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-[13px] font-semibold text-dark capitalize leading-tight">
+                {format(start, 'EEEE, d MMM', { locale: getDateLocale() })}
+              </p>
+              <div className="flex items-center gap-1.5 mt-1">
+                <Clock className="w-3 h-3 text-muted/50" />
+                <span className="text-xs text-muted">
+                  {format(start, 'HH:mm')} – {format(end, 'HH:mm')}
+                </span>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${booked ? 'bg-success/15 text-success' : 'bg-primary/10 text-primary/80'}`}>
+                {booked ? t('studio.booked') : t('studio.open')}
+              </span>
+              {!booked && (
+                <button
+                  onClick={() => setConfirmDeleteSlotId(slot.id)}
+                  disabled={isDeleting}
+                  className="w-7 h-7 rounded-lg flex items-center justify-center text-muted/40 hover:text-coral hover:bg-coral/10 transition-colors disabled:opacity-50"
+                >
+                  <Xmark className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
           </div>
-        </li>
-      ))}
-    </ul>
+        );
+      })}
+    </div>
+    <ConfirmDialog
+      isOpen={!!confirmDeleteSlotId}
+      onClose={() => setConfirmDeleteSlotId(null)}
+      onConfirm={() => {
+        onDelete(confirmDeleteSlotId);
+        setConfirmDeleteSlotId(null);
+      }}
+      title={t('confirm.deleteSlot')}
+      isProcessing={isDeleting}
+    />
+    </>
   );
 }
 

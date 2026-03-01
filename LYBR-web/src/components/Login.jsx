@@ -22,15 +22,14 @@ function Login({ onSwitchToRegister }) {
     setLoading(true);
 
     try {
-      const { data } = await apiClient.post('/auth/login', { email, password });
-      if (!data?.accessToken) {
-        throw new Error('Missing access token in response');
-      }
-      login(data.accessToken);
+      await apiClient.post('/auth/login', { email, password });
+      await login();
     } catch (err) {
-      const message =
-        err.response?.data?.message || err.message || t('auth.loginFailed');
-      setError(Array.isArray(message) ? message.join(', ') : message);
+      const raw = err.response?.data?.message || err.message || '';
+      const message = raw === 'INVALID_CREDENTIALS'
+        ? t('auth.invalidCredentials')
+        : Array.isArray(raw) ? raw.join(', ') : (raw || t('auth.loginFailed'));
+      setError(message);
     } finally {
       setLoading(false);
     }

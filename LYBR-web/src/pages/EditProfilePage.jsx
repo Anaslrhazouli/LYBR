@@ -62,7 +62,7 @@ function EditProfilePage() {
     onError: (error) => {
       setFeedback({
         type: 'error',
-        message: error.response?.data?.message || 'Failed to update profile',
+        message: error.response?.data?.message || t('profile.edit.failedUpdate'),
       });
     },
   });
@@ -106,11 +106,11 @@ function EditProfilePage() {
       setFormData((prev) => ({ ...prev, avatarUrl }));
       await refreshUser?.();
       queryClient.invalidateQueries({ queryKey: ['profile'] });
-      setFeedback({ type: 'success', message: 'Avatar uploaded successfully' });
+      setFeedback({ type: 'success', message: t('profile.edit.avatarUploaded') });
     } catch (error) {
       setFeedback({
         type: 'error',
-        message: error.message || 'Failed to upload avatar',
+        message: error.message || t('profile.edit.failedUploadAvatar'),
       });
     }
   };
@@ -159,7 +159,7 @@ function EditProfilePage() {
             {formData.avatarUrl ? (
               <img
                 src={formData.avatarUrl}
-                alt="Preview"
+                alt={t('profile.edit.avatarPreview')}
                 className="w-24 h-24 rounded-full object-cover ring-4 ring-primary/10"
                 onError={(e) => {
                   e.target.style.display = 'none';
@@ -188,14 +188,14 @@ function EditProfilePage() {
               )}
             </button>
           </div>
-          <p className="text-xs text-muted">{t('profile.edit.clickToUpload', 'Click to upload')}</p>
+          <p className="text-xs text-muted">{t('profile.edit.clickToUpload')}</p>
         </div>
 
         {/* Name & Email */}
         <div className="space-y-4">
           <Input
             label={t('profile.edit.name')}
-            placeholder="Your name"
+            placeholder={t('profile.edit.namePlaceholder')}
             value={formData.name}
             onChange={handleChange('name')}
             required
@@ -204,7 +204,7 @@ function EditProfilePage() {
           <Input
             label={t('profile.edit.email')}
             type="email"
-            placeholder="your@email.com"
+            placeholder={t('profile.edit.emailPlaceholder')}
             value={formData.email}
             onChange={handleChange('email')}
             required
@@ -224,13 +224,13 @@ function EditProfilePage() {
         <div className="grid grid-cols-2 gap-4">
           <Input
             label={t('profile.edit.city')}
-            placeholder="New York"
+            placeholder={t('profile.edit.cityPlaceholder')}
             value={formData.city}
             onChange={handleChange('city')}
           />
           <Input
             label={t('profile.edit.country')}
-            placeholder="USA"
+            placeholder={t('profile.edit.countryPlaceholder')}
             value={formData.country}
             onChange={handleChange('country')}
           />
@@ -298,7 +298,7 @@ function PasswordChangeModal({ onClose }) {
       setTimeout(() => onClose(), 2000);
     },
     onError: (error) => {
-      setError(error.response?.data?.message || 'Failed to change password');
+      setError(error.response?.data?.message || t('profile.edit.failedPassword'));
     },
   });
 
@@ -312,7 +312,7 @@ function PasswordChangeModal({ onClose }) {
     }
 
     if (formData.newPassword.length < 6) {
-      setError('Password must be at least 6 characters');
+      setError(t('profile.edit.passwordMinLength'));
       return;
     }
 

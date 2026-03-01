@@ -58,7 +58,18 @@
     "haveStudio": "I have a studio to share",
     "haveStudioDesc": "List your space and accept bookings",
     "loginFailed": "Login failed",
-    "registrationFailed": "Registration failed"
+    "invalidCredentials": "Incorrect email or password. Please try again.",
+    "registrationFailed": "Registration failed",
+    "confirmPassword": "Confirm Password",
+    "passwordMismatch": "Passwords do not match",
+    "passwordTooWeak": "Password does not meet the requirements",
+    "registerSuccess": "Account created successfully!",
+    "passwordRules": {
+      "minLength": "At least 8 characters",
+      "uppercase": "At least 1 uppercase letter",
+      "number": "At least 1 number",
+      "specialChar": "At least 1 special character (!@#$...)"
+    }
   },
   "discover": {
     "title": "Discover Studios",
@@ -100,6 +111,7 @@
     "reviewsCount": "reviews",
     "noReviews": "No reviews yet",
     "firstReview": "Be the first to share your experience!",
+    "noReviewsHost": "No reviews yet.",
     "whatArtistsSay": "What Artists Say",
     "viewAllReviews": "View all {count} reviews",
     "showLessReviews": "Show less",
@@ -168,6 +180,8 @@
     "addAvailabilitySlot": "Add Availability Slot",
     "currentSlots": "Current Slots",
     "unableToCreateSlot": "Unable to create slot",
+    "slotInPast": "This time slot is in the past.",
+    "slotOverlap": "This time slot overlaps with an existing slot.",
     "yourStudioManage": "This is your studio. Manage slots below.",
     "loginToBook": "Login as an artist to book this studio.",
     "tips": "Tips for a Great Listing",
@@ -217,6 +231,10 @@
     "next": "Next",
     "listView": "List",
     "calendarView": "Calendar",
+    "confirmDecline": "Confirm",
+    "cancellationReason": "Reason for cancellation",
+    "cancellationReasonPlaceholder": "Please explain why you're cancelling...",
+    "cancellationReasonRequired": "A reason is required",
     "detail": {
       "loading": "Loading...",
       "notFound": "Booking not found",
@@ -259,7 +277,8 @@
       "bookingRefunded": "Booking refunded",
       "bookingCancelled": "Booking cancelled",
       "cancelledByOwner": "Cancelled by the owner",
-      "artistFullRefund": "The artist has been fully refunded"
+      "artistFullRefund": "The artist has been fully refunded",
+      "reason": "Reason"
     }
   },
   "calendar": {
@@ -306,7 +325,8 @@
     "success": "Booking Requested!",
     "successMessage": "The host will confirm shortly.",
     "close": "Close",
-    "selectTime": "Select Time"
+    "selectTime": "Select Time",
+    "overlapWarning": "Warning: you already have a booking at this time."
   },
   "review": {
     "title": "Leave a Review",
@@ -366,7 +386,18 @@
       "updatePassword": "Update Password",
       "updating": "Updating...",
       "passwordSuccess": "Password changed successfully!",
-      "passwordMismatch": "Passwords do not match"
+      "passwordMismatch": "Passwords do not match",
+      "clickToUpload": "Click to upload",
+      "avatarUploaded": "Avatar uploaded successfully",
+      "failedUpdate": "Failed to update profile",
+      "failedUploadAvatar": "Failed to upload avatar",
+      "avatarPreview": "Avatar preview",
+      "namePlaceholder": "Your name",
+      "emailPlaceholder": "your@email.com",
+      "cityPlaceholder": "New York",
+      "countryPlaceholder": "USA",
+      "failedPassword": "Failed to change password",
+      "passwordMinLength": "Password must be at least 6 characters"
     }
   },
   "myStudios": {
@@ -383,7 +414,8 @@
     "delete": "Delete",
     "bookings": "bookings",
     "pendingRequests": "pending requests",
-    "noBookingsYet": "No bookings for this studio yet."
+    "noBookingsYet": "No bookings for this studio yet.",
+    "cannotDelete": "Cannot delete this studio: there are active bookings. Please cancel them first."
   },
   "slots": {
     "title": "Availability Slots",
@@ -415,7 +447,9 @@
     "passwordUpdated": "Your password has been updated.",
     "page": "Page",
     "update": "Update",
-    "create": "Create"
+    "create": "Create",
+    "comingSoon": "Coming soon",
+    "areYouSure": "Are you sure?"
   },
   "language": {
     "en": "English",
@@ -463,7 +497,12 @@
     "tipsTitle": "Tips for a Great Listing",
     "tip1": "Use high-quality photos that showcase your space",
     "tip2": "Be specific about equipment and amenities in your description",
-    "tip3": "Price competitively for your area and studio type"
+    "tip3": "Price competitively for your area and studio type",
+    "nameRequired": "Studio name is required",
+    "priceRequired": "Price per hour is required",
+    "streetRequired": "Street address is required",
+    "cityRequired": "City is required",
+    "equipmentRequired": "Please select at least one piece of equipment."
   },
   "payment": {
     "title": "Payment",
@@ -586,5 +625,67 @@
     "listView": "List View",
     "mapPreviewTitle": "Explore the Map",
     "mapPreviewDesc": "Discover studios near you on an interactive map"
+  },
+  "confirm": {
+    "deleteStudio": "Are you sure you want to delete this studio?",
+    "deleteSlot": "Are you sure you want to delete this time slot?",
+    "declineBooking": "Are you sure you want to decline this booking?",
+    "logout": "Are you sure you want to log out?"
+  },
+  "equipment": {
+    "categories": {
+      "Recording": "Recording",
+      "Instruments": "Instruments",
+      "Software & DAW": "Software & DAW",
+      "Amenities": "Amenities"
+    },
+    "categoryLabels": {
+      "Recording": "Recording Gear",
+      "Instruments": "Instruments",
+      "Software & DAW": "Software & DAW",
+      "Amenities": "Amenities"
+    },
+    "items": {
+      "Microphone (Condenser)": "Condenser Microphone",
+      "Microphone (Dynamic)": "Dynamic Microphone",
+      "Audio Interface": "Audio Interface",
+      "Preamp": "Preamp",
+      "Mixing Console": "Mixing Console",
+      "Studio Monitors": "Studio Monitors",
+      "Headphones": "Headphones",
+      "Pop Filter": "Pop Filter",
+      "Shock Mount": "Shock Mount",
+      "Acoustic Panels": "Acoustic Panels",
+      "Piano/Keyboard": "Piano / Keyboard",
+      "Electric Guitar": "Electric Guitar",
+      "Acoustic Guitar": "Acoustic Guitar",
+      "Bass Guitar": "Bass Guitar",
+      "Drum Kit": "Drum Kit",
+      "Synthesizer": "Synthesizer",
+      "MIDI Controller": "MIDI Controller",
+      "Violin": "Violin",
+      "Trumpet": "Trumpet",
+      "Saxophone": "Saxophone",
+      "Pro Tools": "Pro Tools",
+      "Logic Pro": "Logic Pro",
+      "Ableton Live": "Ableton Live",
+      "FL Studio": "FL Studio",
+      "Cubase": "Cubase",
+      "Studio One": "Studio One",
+      "Plugin Collection": "Plugin Collection",
+      "Air Conditioning": "Air Conditioning",
+      "WiFi": "WiFi",
+      "Lounge Area": "Lounge Area",
+      "Kitchenette": "Kitchenette",
+      "Parking": "Parking",
+      "Wheelchair Access": "Wheelchair Access",
+      "24/7 Access": "24/7 Access",
+      "Security": "Security"
+    },
+    "qty": "Qty:",
+    "selectedCount": "Selected Equipment ({{count}})",
+    "clearAll": "Clear all",
+    "whatsAvailable": "What's Available",
+    "title": "Equipment & Amenities"
   }
 }

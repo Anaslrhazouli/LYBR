@@ -132,7 +132,7 @@ function MapPage() {
         {/* Filter panel (slides down) */}
         {showFilters && (
           <div className="mx-4 mt-3 md:mx-6 animate-fade-up">
-            <div className="bg-surface/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-dark/10 p-4 max-w-xl">
+            <div className="bg-surface/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-dark/10 p-4 max-w-xl max-h-[60vh] overflow-y-auto">
               <SearchFilters filters={filters} onFiltersChange={setFilters} />
             </div>
           </div>

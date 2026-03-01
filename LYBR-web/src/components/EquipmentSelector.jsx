@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Microphone,
   MixerSliders,
@@ -81,6 +82,7 @@ const EQUIPMENT_CATEGORIES = {
  * @param {Function} onChange - Callback when selection changes
  */
 function EquipmentSelector({ selected = [], onChange }) {
+  const { t } = useTranslation();
   const [activeCategory, setActiveCategory] = useState('Recording');
 
   const isSelected = (name) => selected.some(e => e.name === name);
@@ -118,7 +120,7 @@ function EquipmentSelector({ selected = [], onChange }) {
                   : 'bg-dark/5 text-dark/70 hover:bg-dark/10'
               }`}
             >
-              {cat}
+              {t(`equipment.categories.${cat}`)}
               {count > 0 && (
                 <span className="ml-1.5 bg-primary text-white text-xs px-1.5 py-0.5 rounded-full">
                   {count}
@@ -156,7 +158,7 @@ function EquipmentSelector({ selected = [], onChange }) {
                   <span className={`text-sm font-medium leading-tight ${
                     isActive ? 'text-dark' : 'text-dark/70'
                   }`}>
-                    {item.name}
+                    {t(`equipment.items.${item.name}`)}
                   </span>
                 </div>
                 
@@ -171,7 +173,7 @@ function EquipmentSelector({ selected = [], onChange }) {
               {/* Quantity Selector (only when selected) */}
               {isActive && (
                 <div className="px-4 pb-3 flex items-center gap-2">
-                  <span className="text-xs text-dark/50">Qty:</span>
+                  <span className="text-xs text-dark/50">{t('equipment.qty')}</span>
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
@@ -209,14 +211,14 @@ function EquipmentSelector({ selected = [], onChange }) {
         <div className="mt-4 p-4 rounded-xl bg-dark/5 border border-dark/10">
           <div className="flex items-center justify-between mb-3">
             <span className="text-sm font-semibold text-dark">
-              Selected Equipment ({selected.length})
+              {t('equipment.selectedCount', { count: selected.length })}
             </span>
             <button
               type="button"
               onClick={() => onChange([])}
               className="text-xs text-primary hover:text-primary/80"
             >
-              Clear all
+              {t('equipment.clearAll')}
             </button>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -225,7 +227,7 @@ function EquipmentSelector({ selected = [], onChange }) {
                 key={item.name}
                 className="inline-flex items-center gap-1 px-3 py-1 bg-surface-raised rounded-full text-sm border border-dark/10"
               >
-                {item.name}
+                {t(`equipment.items.${item.name}`)}
                 {item.quantity > 1 && (
                   <span className="text-xs text-dark/50">×{item.quantity}</span>
                 )}

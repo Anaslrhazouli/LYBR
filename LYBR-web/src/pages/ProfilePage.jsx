@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { format } from 'date-fns';
+import { getDateLocale } from '../i18n';
 import { Button } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { apiClient } from '../lib/apiClient';
@@ -92,7 +93,7 @@ function ProfilePage() {
           )}
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-dark/5 text-sm text-muted">
             <CalendarDays className="w-4 h-4" />
-            {t('profile.joined')} {format(new Date(profile.createdAt), 'MMM yyyy')}
+            {t('profile.joined')} {format(new Date(profile.createdAt), 'MMM yyyy', { locale: getDateLocale() })}
           </span>
         </div>
 

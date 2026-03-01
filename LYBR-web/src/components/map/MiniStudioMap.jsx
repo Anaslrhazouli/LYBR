@@ -1,5 +1,6 @@
 import { useRef, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { useTranslation } from 'react-i18next';
 import * as maptilersdk from '@maptiler/sdk';
 import '@maptiler/sdk/dist/maptiler-sdk.css';
 import StudioMarker from './StudioMarker';
@@ -23,6 +24,7 @@ function getLngLat(location) {
  * Clicking the map navigates to the full map page.
  */
 function MiniStudioMap({ studio, onClick }) {
+  const { t } = useTranslation();
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const [ready, setReady] = useState(false);
@@ -89,7 +91,7 @@ function MiniStudioMap({ studio, onClick }) {
       {/* Hover overlay */}
       <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/10 transition-colors flex items-center justify-center pointer-events-none">
         <span className="opacity-0 group-hover:opacity-100 transition-opacity text-sm font-semibold text-primary bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg">
-          View on map →
+          {t('map.viewOnMap')} →
         </span>
       </div>
 

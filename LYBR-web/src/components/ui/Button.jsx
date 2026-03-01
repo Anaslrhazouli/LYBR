@@ -16,7 +16,7 @@ export function Button({
     accent:
       'bg-accent text-white hover:bg-accent/90 active:scale-[0.97]',
     danger:
-      'bg-accent text-white hover:bg-accent/90 active:scale-[0.97]',
+      'bg-coral text-white hover:bg-coral/90 active:scale-[0.97]',
     ghost:
       'bg-transparent text-muted hover:text-primary',
   };

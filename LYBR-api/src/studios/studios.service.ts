@@ -4,7 +4,7 @@ import {
   ForbiddenException,
   BadRequestException,
 } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { BookingStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateStudioDto } from './dto/create-studio.dto';
 import { UpdateStudioDto } from './dto/update-studio.dto';
@@ -23,7 +23,7 @@ export class StudiosService {
   async create(hostId: string, dto: CreateStudioDto) {
     const address =
       dto.address !== undefined
-        ? (dto.address as Prisma.InputJsonValue)
+        ? ({ ...dto.address } as Prisma.InputJsonValue)
         : undefined;
     const location =
       dto.location !== undefined
@@ -268,6 +268,19 @@ export class StudiosService {
       );
     }
 
+    const activeBooking = await this.prisma.booking.findFirst({
+      where: {
+        studioId: id,
+        status: { in: [BookingStatus.pending, BookingStatus.confirmed] },
+        slotEnd: { gt: new Date() },
+      },
+      select: { id: true },
+    });
+
+    if (activeBooking) {
+      throw new BadRequestException('STUDIO_HAS_ACTIVE_BOOKINGS');
+    }
+
     return this.prisma.studio.delete({
       where: { id },
     });
@@ -466,6 +479,10 @@ export class StudiosService {
     // Validate dates
     if (dto.start >= dto.end) {
       throw new BadRequestException('Start date must be before end date');
+    }
+
+    if (dto.start <= new Date()) {
+      throw new BadRequestException('SLOT_IN_PAST');
     }
 
     // Check for overlapping slots

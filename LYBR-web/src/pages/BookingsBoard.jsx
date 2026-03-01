@@ -6,7 +6,7 @@ import { format, formatDistanceToNow, isToday, isTomorrow, isPast } from 'date-f
 import { getDateLocale } from '../i18n';
 import { apiClient } from '../lib/apiClient';
 import { useAuth } from '../context/AuthContext';
-import { Alert, Button, Select } from '../components/ui';
+import { Alert, Button, Select, ConfirmDialog } from '../components/ui';
 import { MusicNote, Star, List, CalendarDays, User as UserIcon, Clock } from '../components/icons';
 import ReviewModal from '../components/ReviewModal';
 import RefundModal from '../components/RefundModal';
@@ -75,6 +75,7 @@ function BookingsBoard() {
   const [refundBooking, setRefundBooking] = useState(null);
   const [refundError, setRefundError] = useState(null);
   const [processingRefundId, setProcessingRefundId] = useState(null);
+  const [confirmDeclineId, setConfirmDeclineId] = useState(null);
   const queryClient = useQueryClient();
 
   // List view query (paginated)
@@ -105,8 +106,8 @@ function BookingsBoard() {
   });
 
   const refundMutation = useMutation({
-    mutationFn: (bookingId) => apiClient.post('/payments/refund', { bookingId }),
-    onMutate: (bookingId) => {
+    mutationFn: ({ bookingId, reason }) => apiClient.post('/payments/refund', { bookingId, ...(reason && { reason }) }),
+    onMutate: ({ bookingId }) => {
       setRefundError(null);
       setProcessingRefundId(bookingId);
     },
@@ -393,9 +394,7 @@ function BookingsBoard() {
                         size="sm"
                         variant="secondary"
                         className="border-coral text-coral hover:bg-coral/10 rounded-lg! text-xs! flex-1"
-                        onClick={() =>
-                          statusMutation.mutate({ bookingId: booking.id, status: 'cancelled' })
-                        }
+                        onClick={() => setConfirmDeclineId(booking.id)}
                         disabled={statusMutation.isPending}
                       >
                         {t('bookings.decline')}
@@ -513,9 +512,20 @@ function BookingsBoard() {
         }}
         booking={refundBooking}
         userRole={user.role}
-        onConfirm={(bookingId) => refundMutation.mutate(bookingId)}
+        onConfirm={(bookingId, reason) => refundMutation.mutate({ bookingId, reason })}
         isProcessing={refundMutation.isPending}
         error={refundError}
+      />
+
+      <ConfirmDialog
+        isOpen={!!confirmDeclineId}
+        onClose={() => setConfirmDeclineId(null)}
+        onConfirm={() => {
+          statusMutation.mutate({ bookingId: confirmDeclineId, status: 'cancelled' });
+          setConfirmDeclineId(null);
+        }}
+        title={t('confirm.declineBooking')}
+        isProcessing={statusMutation.isPending}
       />
     </section>
   );

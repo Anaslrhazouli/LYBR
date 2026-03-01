@@ -5,13 +5,14 @@ import LanguageSwitcher from './LanguageSwitcher';
 import NotificationBell from './NotificationBell';
 import Logo from '../assets/Logo.png';
 import { SignOut, Menu, Xmark, Plus, MapLocationDot } from './icons';
-import { Button } from './ui';
+import { Button, ConfirmDialog } from './ui';
 
 function Navbar({ user, onLogout }) {
   const location = useLocation();
   const { t } = useTranslation();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   // Handle scroll effect
   useEffect(() => {
@@ -134,7 +135,7 @@ function Navbar({ user, onLogout }) {
                     </div>
                   </Link>
                   <button
-                    onClick={onLogout}
+                    onClick={() => setShowLogoutConfirm(true)}
                     className="p-2 text-muted hover:text-error transition-colors rounded-full hover:bg-error/5"
                     title={t('nav.signOut')}
                   >
@@ -228,7 +229,7 @@ function Navbar({ user, onLogout }) {
                   <span className="text-muted text-sm">{t('settings.language', 'Language')}</span>
                   <LanguageSwitcher />
                 </div>
-                <Button variant="secondary" className="w-full justify-center" onClick={onLogout}>
+                <Button variant="secondary" className="w-full justify-center" onClick={() => setShowLogoutConfirm(true)}>
                   <SignOut className="w-4 h-4 mr-2" />
                   {t('nav.signOut')}
                 </Button>
@@ -236,6 +237,15 @@ function Navbar({ user, onLogout }) {
           </div>
         )}
       </div>
+      <ConfirmDialog
+        isOpen={showLogoutConfirm}
+        onClose={() => setShowLogoutConfirm(false)}
+        onConfirm={() => {
+          setShowLogoutConfirm(false);
+          onLogout();
+        }}
+        title={t('confirm.logout')}
+      />
     </>
   );
 }

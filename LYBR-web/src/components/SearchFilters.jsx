@@ -210,7 +210,7 @@ function SearchFilters({ filters, onFiltersChange }) {
                 className="text-sm text-muted hover:text-primary transition-colors flex items-center gap-2"
               >
                 <Xmark className="w-4 h-4" />
-                Clear all filters
+                {t('discover.clearFilters')}
               </button>
             </div>
           )}

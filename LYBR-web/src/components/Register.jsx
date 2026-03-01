@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Button, Input, Alert } from './ui';
 import { Microphone, MixerSliders, Check } from './icons';
 import { apiClient } from '../lib/apiClient';
+import { useToast } from '../context/ToastContext';
+import PasswordStrengthChecklist, { isPasswordValid } from './PasswordStrengthChecklist';
 import Logo from '../assets/Logo.png';
 
 const REGISTER_IMAGE =
@@ -10,11 +12,13 @@ const REGISTER_IMAGE =
 
 function Register({ onRegistered, onSwitchToLogin }) {
   const { t } = useTranslation();
+  const { addToast } = useToast();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
     password: '',
+    confirmPassword: '',
     role: '',
   });
   const [error, setError] = useState('');
@@ -29,12 +33,22 @@ function Register({ onRegistered, onSwitchToLogin }) {
       return;
     }
 
+    if (!isPasswordValid(formData.password)) {
+      setError(t('auth.passwordTooWeak'));
+      return;
+    }
+
+    if (formData.password !== formData.confirmPassword) {
+      setError(t('auth.passwordMismatch'));
+      return;
+    }
+
     setLoading(true);
 
     try {
-      const payload = { ...formData };
-      if (!payload.phone) delete payload.phone;
+      const { confirmPassword, ...payload } = formData;
       await apiClient.post('/auth/register', payload);
+      addToast({ message: t('auth.registerSuccess') });
       onRegistered?.();
     } catch (err) {
       const message =
@@ -95,6 +109,7 @@ function Register({ onRegistered, onSwitchToLogin }) {
                 type="tel"
                 value={formData.phone}
                 onChange={handleChange}
+                required
                 placeholder={t('auth.phonePlaceholder')}
               />
             </div>
@@ -109,14 +124,32 @@ function Register({ onRegistered, onSwitchToLogin }) {
               placeholder="you@example.com"
             />
 
+            <div>
+              <Input
+                label={t('auth.password')}
+                name="password"
+                type="password"
+                value={formData.password}
+                onChange={handleChange}
+                required
+                placeholder="••••••••"
+              />
+              <PasswordStrengthChecklist password={formData.password} />
+            </div>
+
             <Input
-              label={t('auth.password')}
-              name="password"
+              label={t('auth.confirmPassword')}
+              name="confirmPassword"
               type="password"
-              value={formData.password}
+              value={formData.confirmPassword}
               onChange={handleChange}
               required
               placeholder="••••••••"
+              error={
+                formData.confirmPassword && formData.password !== formData.confirmPassword
+                  ? t('auth.passwordMismatch')
+                  : undefined
+              }
             />
 
             {/* Role Selection */}

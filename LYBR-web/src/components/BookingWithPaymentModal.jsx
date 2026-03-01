@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { format, addMinutes, differenceInMinutes } from 'date-fns';
 import { useTranslation } from 'react-i18next';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { loadStripe } from '@stripe/stripe-js';
 import {
   Elements,
@@ -27,6 +27,7 @@ import {
   ArrowLeft,
   Lock,
   User,
+  AlertTriangle,
 } from './icons';
 
 // Initialize Stripe
@@ -403,6 +404,18 @@ export function BookingWithPaymentModal({ slot, studio, onClose, onSuccess }) {
     return { start, end, hours, price };
   }, [startIndex, endIndex, timeSlots, slotStart, slotEnd, studio?.priceHour]);
 
+  // Check for overlapping bookings
+  const { data: overlapData } = useQuery({
+    queryKey: ['booking-overlap', booking?.start?.toISOString(), booking?.end?.toISOString()],
+    queryFn: async () => {
+      const res = await apiClient.get('/bookings/check-overlap', {
+        params: { start: booking.start.toISOString(), end: booking.end.toISOString() },
+      });
+      return res.data;
+    },
+    enabled: !!booking?.start && !!booking?.end && step === 'select',
+  });
+
   // Create payment session mutation (no booking created yet)
   const createPaymentSessionMutation = useMutation({
     mutationFn: async (data) => {
@@ -729,6 +742,18 @@ export function BookingWithPaymentModal({ slot, studio, onClose, onSuccess }) {
                     <span className="text-2xl font-bold text-dark">
                       {formatPrice(booking.price)}
                     </span>
+                  </div>
+                </div>
+              )}
+
+              {/* Overlap Warning */}
+              {overlapData?.hasOverlap && (
+                <div className="mx-6 mb-4 p-3 rounded-xl bg-warning/10 border border-warning/30">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-7 h-7 rounded-lg bg-warning/20 flex items-center justify-center shrink-0">
+                      <AlertTriangle className="w-3.5 h-3.5 text-warning" />
+                    </div>
+                    <span className="text-xs font-medium text-dark/80">{t('booking.overlapWarning')}</span>
                   </div>
                 </div>
               )}

@@ -1,0 +1,31 @@
+I gave the webapp to a friend of mine to test it, and he gave me this things as feedback, some of theme are critical, so we need to fix them now...
+
+1/ at the first, when I tried to create an account, the app accepted to create me an account, without giving a phone number, and with a weak password |> to fix that make the phone number required, and add a password check [ retype the password, 8 characters minimum, one number minimum, one capital letter minimum, one special letter minimum, and add the check in real time when the user type, it check them below the password input ] 
+
+2/ after creating my account, there is no confirmation, it just takes me to login page [ I need a popup or a notification, to let me know that the account is successfully created. 
+
+3/ in the map view of studios, when i open filters, i can't scroll the container so the filters are cropped
+
+4/ in the studio detail page, there is a button share and a button hear, but for now the favorite list is not yet implemented
+
+5/ the equipments are in English and the app is in French, and in the part 'Où nous trouver' there is a View on map. and the app is in French also, so translations need to be fixed
+
+6/ when i ask for a refund, i have the  amount is x10, like i paid 240.00 € and i got 50% refund and it's 12000.00 €
+
+7/ there is a blend of English and French, in the profile there is Click to upload and upload successful, and Inscrit Feb 2026, needs to be all French and when i switch all English 
+ 
+8/ it's possible to reserve 2 studios in the same time same day, it's not a problem itself but it will be good, if we can say that to the user in the first page of modal Réserver une Session, you write a notification to tell him you have an other booking in the same time...
+
+9/ I created an account of host, and i try to create a studio, i didn't write the name, and he took me to the top, but didn't tell me what's wrong, do error management better, and i created a studio without giving an address, this should be impossible, and i can mark an address that don't exist, [I need to setup google Places but we will do it later so i can got the longitude and latitude better for localization of studio ]
+
+10/ and i can create a studio with 0 equipment, this should not be possible, a minimum of equipment is needed
+
+11/ for creating a slot, it gives today's date, with 9am, and i am at 11pm, so it's impossible to be created, but there is no error message, and it is created in the database because I clicked 2nd time and it told me this time slot overlaps with an existing slot, but it's not showed, this is a problem, to fix it needs to detect the time of the user, and set it the starting time of the slot in the next hour of the host, unless its 23h, need to be tomorrow, and do a better error management to show the users in French or English...
+
+12/ when there is no reviews its marked be the first that shares his experience[Sois le premier à partager ton expérience !], in artist part its good, but host should see something like no review yet [fr/en] 
+
+13/ in the deleting studios or slot, there is no confirmations... its bad because the user can delete by fault, so to fix that, find wherever u find a delete button or a risky button, and add an adapted popup of confirm. for logout also...
+
+14/ I can delete my studio and there are bookings in it, this we have to manage it, we can't delete it if there is bookings, so say the to host, and he needs to cancel all bookings... or no booking to be deleted. and in canceling a booking, it will be good to say why, it's more professional, and show that on the artist booking detail page...
+
+15/ the access token is stored in the local storage, this is so risky... fix that

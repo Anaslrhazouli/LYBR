@@ -36,6 +36,7 @@ function StudioForm({ studio = null, isEdit = false }) {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
   const [galleryFeedback, setGalleryFeedback] = useState(null)
+  const [fieldErrors, setFieldErrors] = useState({})
 
   // Populate form when studio data is provided (edit mode)
   useEffect(() => {
@@ -98,10 +99,35 @@ function StudioForm({ studio = null, isEdit = false }) {
     uploadImageMutation.isPending ||
     syncImagesMutation.isPending
 
+  const validate = () => {
+    const errors = {}
+    if (!formData.name.trim()) errors.name = t('studioForm.nameRequired')
+    if (!formData.priceHour || parseFloat(formData.priceHour) <= 0) errors.priceHour = t('studioForm.priceRequired')
+    if (!formData.street.trim()) errors.street = t('studioForm.streetRequired')
+    if (!formData.city.trim()) errors.city = t('studioForm.cityRequired')
+    if (equipment.length < 1) errors.equipment = t('studioForm.equipmentRequired')
+    return errors
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
     setSuccess(false)
+
+    const errors = validate()
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors)
+      const firstKey = Object.keys(errors)[0]
+      const el = firstKey === 'equipment'
+        ? document.querySelector('[data-field="equipment"]')
+        : document.querySelector(`[name="${firstKey}"]`)
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        if (el.focus) el.focus()
+      }
+      return
+    }
+    setFieldErrors({})
 
     const studioData = {
       name: formData.name,
@@ -197,6 +223,16 @@ function StudioForm({ studio = null, isEdit = false }) {
       ...formData,
       [e.target.name]: e.target.value
     })
+    if (fieldErrors[e.target.name]) {
+      setFieldErrors((prev) => ({ ...prev, [e.target.name]: undefined }))
+    }
+  }
+
+  const handleEquipmentChange = (val) => {
+    setEquipment(val)
+    if (fieldErrors.equipment) {
+      setFieldErrors((prev) => ({ ...prev, equipment: undefined }))
+    }
   }
 
   // Section header component
@@ -240,7 +276,7 @@ function StudioForm({ studio = null, isEdit = false }) {
                 type="text"
                 value={formData.name}
                 onChange={handleChange}
-                required
+                error={fieldErrors.name}
                 placeholder={t('studioForm.studioNamePlaceholder')}
               />
 
@@ -261,7 +297,7 @@ function StudioForm({ studio = null, isEdit = false }) {
                   step="0.01"
                   value={formData.priceHour}
                   onChange={handleChange}
-                  required
+                  error={fieldErrors.priceHour}
                   placeholder="60"
                 />
                 <p className="text-xs text-muted mt-1.5 ml-1">{t('studioForm.eurPerHour')}</p>
@@ -278,6 +314,7 @@ function StudioForm({ studio = null, isEdit = false }) {
                 type="text"
                 value={formData.street}
                 onChange={handleChange}
+                error={fieldErrors.street}
                 placeholder={t('studioForm.streetPlaceholder')}
               />
 
@@ -288,6 +325,7 @@ function StudioForm({ studio = null, isEdit = false }) {
                   type="text"
                   value={formData.city}
                   onChange={handleChange}
+                  error={fieldErrors.city}
                   placeholder={t('studioForm.cityPlaceholder')}
                 />
 
@@ -342,10 +380,15 @@ function StudioForm({ studio = null, isEdit = false }) {
               <SectionHeader number="4" title={t('studioForm.equipmentAmenities')} />
               <p className="text-sm text-muted -mt-2">{t('studioForm.equipmentDescription')}</p>
               
-              <EquipmentSelector
-                selected={equipment}
-                onChange={setEquipment}
-              />
+              <div data-field="equipment">
+                <EquipmentSelector
+                  selected={equipment}
+                  onChange={handleEquipmentChange}
+                />
+              </div>
+              {fieldErrors.equipment && (
+                <span className="text-xs text-coral -mt-4">{fieldErrors.equipment}</span>
+              )}
             </section>
 
             {/* Feedback */}

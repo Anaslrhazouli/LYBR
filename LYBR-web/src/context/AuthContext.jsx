@@ -1,83 +1,72 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { apiClient, setAuthToken } from '../lib/apiClient';
+import { createContext, useContext, useCallback, useEffect, useMemo, useState } from 'react';
+import { apiClient } from '../lib/apiClient';
 import { queryClient } from '../lib/queryClient';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [token, setToken] = useState(localStorage.getItem('token'));
   const [user, setUser] = useState(null);
-  const [status, setStatus] = useState(token ? 'loading' : 'idle');
+  const [status, setStatus] = useState('loading');
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    if (!token) {
-      setAuthToken(null);
+  const fetchUser = useCallback(async () => {
+    try {
+      const res = await apiClient.get('/auth/me');
+      setUser(res.data);
+      setStatus('authenticated');
+      setError(null);
+      queryClient.clear();
+    } catch {
       setUser(null);
       setStatus('idle');
-      return;
     }
-    setAuthToken(token);
-    setStatus('loading');
-    apiClient
-      .get('/auth/me')
-      .then((res) => {
-        setUser(res.data);
-        setStatus('authenticated');
-        setError(null);
-        // Clear cache when user changes to ensure fresh data
-        queryClient.clear();
-      })
-      .catch(() => {
-        localStorage.removeItem('token');
-        setAuthToken(null);
-        setToken(null);
-        setUser(null);
-        setStatus('idle');
-        setError('Session expired, please sign in again.');
-      });
-  }, [token]);
+  }, []);
 
-  const login = (accessToken) => {
-    // Clear any stale data from previous user
-    queryClient.clear();
-    setToken(accessToken);
-    setAuthToken(accessToken);
-    localStorage.setItem('token', accessToken);
-  };
-
-  const logout = () => {
-    // Clear all cached data when logging out
-    queryClient.clear();
-    setToken(null);
-    setAuthToken(null);
-    setUser(null);
+  // On mount: clean up legacy localStorage token and check cookie
+  useEffect(() => {
     localStorage.removeItem('token');
-    setStatus('idle');
-  };
+    fetchUser();
+  }, [fetchUser]);
 
-  const refreshUser = async () => {
-    if (!token) return;
+  const login = useCallback(async () => {
+    // After POST /auth/login succeeds (cookie is set by server),
+    // fetch user profile to populate context
+    queryClient.clear();
+    setStatus('loading');
+    await fetchUser();
+  }, [fetchUser]);
+
+  const logout = useCallback(async () => {
+    try {
+      await apiClient.post('/auth/logout');
+    } catch {
+      // Ignore errors — clear local state regardless
+    }
+    queryClient.clear();
+    setUser(null);
+    setStatus('idle');
+  }, []);
+
+  const refreshUser = useCallback(async () => {
     try {
       const res = await apiClient.get('/auth/me');
       setUser(res.data);
     } catch {
-      // Ignore errors, user data will stay as is
+      // Ignore
     }
-  };
+  }, []);
 
   const value = useMemo(
     () => ({
-      token,
       user,
       status,
       error,
       login,
       logout,
       refreshUser,
-      refresh: () => setToken((prev) => prev && `${prev}`),
+      refresh: fetchUser,
     }),
-    [token, user, status, error],
+    [user, status, error, login, logout, refreshUser, fetchUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

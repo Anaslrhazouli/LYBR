@@ -1,7 +1,9 @@
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
+  ArrayMinSize,
   IsArray,
+  IsNotEmpty,
   IsNumber,
   IsObject,
   IsOptional,
@@ -30,6 +32,28 @@ class EquipmentDto {
   quantity?: number;
 }
 
+class AddressDto {
+  @IsString()
+  @IsNotEmpty()
+  street!: string;
+
+  @IsString()
+  @IsNotEmpty()
+  city!: string;
+
+  @IsOptional()
+  @IsString()
+  state?: string;
+
+  @IsOptional()
+  @IsString()
+  zipCode?: string;
+
+  @IsOptional()
+  @IsString()
+  country?: string;
+}
+
 export class CreateStudioDto {
   @IsString()
   @MinLength(2)
@@ -41,14 +65,14 @@ export class CreateStudioDto {
   @MaxLength(500)
   description?: string;
 
-  @IsOptional()
+  @IsNotEmpty()
   @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
-  priceHour?: number;
+  priceHour!: number;
 
-  @IsOptional()
-  @IsObject()
-  address?: Record<string, unknown>;
+  @ValidateNested()
+  @Type(() => AddressDto)
+  address!: AddressDto;
 
   @IsOptional()
   @IsObject()
@@ -60,10 +84,10 @@ export class CreateStudioDto {
   @IsString({ each: true })
   images?: string[];
 
-  @IsOptional()
   @IsArray()
+  @ArrayMinSize(1)
   @ArrayMaxSize(50)
   @ValidateNested({ each: true })
   @Type(() => EquipmentDto)
-  equipments?: EquipmentDto[];
+  equipments!: EquipmentDto[];
 }

@@ -58,7 +58,18 @@
     "haveStudio": "J'ai un studio à partager",
     "haveStudioDesc": "Liste ton espace et accepte des réservations",
     "loginFailed": "Échec de la connexion",
-    "registrationFailed": "Échec de l'inscription"
+    "invalidCredentials": "Email ou mot de passe incorrect. Veuillez réessayer.",
+    "registrationFailed": "Échec de l'inscription",
+    "confirmPassword": "Confirmer le mot de passe",
+    "passwordMismatch": "Les mots de passe ne correspondent pas",
+    "passwordTooWeak": "Le mot de passe ne respecte pas les exigences",
+    "registerSuccess": "Compte créé avec succès !",
+    "passwordRules": {
+      "minLength": "Au moins 8 caractères",
+      "uppercase": "Au moins 1 lettre majuscule",
+      "number": "Au moins 1 chiffre",
+      "specialChar": "Au moins 1 caractère spécial (!@#$...)"
+    }
   },
   "discover": {
     "title": "Découvrir les Studios",
@@ -100,6 +111,7 @@
     "reviewsCount": "avis",
     "noReviews": "Aucun avis",
     "firstReview": "Sois le premier à partager ton expérience !",
+    "noReviewsHost": "Aucun avis pour le moment.",
     "whatArtistsSay": "Ce que les artistes disent",
     "viewAllReviews": "Voir les {count} avis",
     "showLessReviews": "Afficher moins",
@@ -168,6 +180,8 @@
     "addAvailabilitySlot": "Ajouter un créneau de disponibilité",
     "currentSlots": "Créneaux actuels",
     "unableToCreateSlot": "Impossible de créer le créneau",
+    "slotInPast": "Ce créneau est dans le passé.",
+    "slotOverlap": "Ce créneau chevauche un créneau existant.",
     "yourStudioManage": "C'est ton studio. Gère les créneaux ci-dessous.",
     "loginToBook": "Connecte-toi en tant qu'artiste pour réserver ce studio.",
     "tips": "Conseils pour une Bonne Annonce",
@@ -217,6 +231,10 @@
     "next": "Suiv",
     "listView": "Liste",
     "calendarView": "Calendrier",
+    "confirmDecline": "Confirmer",
+    "cancellationReason": "Motif de l'annulation",
+    "cancellationReasonPlaceholder": "Veuillez expliquer pourquoi vous annulez...",
+    "cancellationReasonRequired": "Un motif est requis",
     "detail": {
       "loading": "Chargement...",
       "notFound": "Réservation introuvable",
@@ -259,7 +277,8 @@
       "bookingRefunded": "Réservation remboursée",
       "bookingCancelled": "Réservation annulée",
       "cancelledByOwner": "Annulée par le propriétaire",
-      "artistFullRefund": "L'artiste a été remboursé intégralement"
+      "artistFullRefund": "L'artiste a été remboursé intégralement",
+      "reason": "Motif"
     }
   },
   "calendar": {
@@ -306,7 +325,8 @@
     "success": "Réservation Demandée !",
     "successMessage": "L'hôte va confirmer sous peu.",
     "close": "Fermer",
-    "selectTime": "Choisir l'Heure"
+    "selectTime": "Choisir l'Heure",
+    "overlapWarning": "Attention : vous avez déjà une réservation à ce créneau."
   },
   "review": {
     "title": "Laisser un Avis",
@@ -366,7 +386,18 @@
       "updatePassword": "Mettre à jour",
       "updating": "Mise à jour...",
       "passwordSuccess": "Mot de passe modifié !",
-      "passwordMismatch": "Les mots de passe ne correspondent pas"
+      "passwordMismatch": "Les mots de passe ne correspondent pas",
+      "clickToUpload": "Cliquer pour importer",
+      "avatarUploaded": "Avatar importé avec succès",
+      "failedUpdate": "Échec de la mise à jour du profil",
+      "failedUploadAvatar": "Échec de l'importation de l'avatar",
+      "avatarPreview": "Aperçu de l'avatar",
+      "namePlaceholder": "Ton nom",
+      "emailPlaceholder": "ton@email.com",
+      "cityPlaceholder": "Paris",
+      "countryPlaceholder": "France",
+      "failedPassword": "Échec du changement de mot de passe",
+      "passwordMinLength": "Le mot de passe doit contenir au moins 6 caractères"
     }
   },
   "myStudios": {
@@ -383,7 +414,8 @@
     "delete": "Supprimer",
     "bookings": "réservations",
     "pendingRequests": "demandes en attente",
-    "noBookingsYet": "Aucune réservation pour ce studio."
+    "noBookingsYet": "Aucune réservation pour ce studio.",
+    "cannotDelete": "Impossible de supprimer ce studio : il y a des réservations actives. Veuillez d'abord les annuler."
   },
   "slots": {
     "title": "Créneaux de Disponibilité",
@@ -415,7 +447,9 @@
     "passwordUpdated": "Ton mot de passe a été mis à jour.",
     "page": "Page",
     "update": "Mettre à jour",
-    "create": "Créer"
+    "create": "Créer",
+    "comingSoon": "Bientôt disponible",
+    "areYouSure": "Êtes-vous sûr ?"
   },
   "language": {
     "en": "English",
@@ -463,7 +497,12 @@
     "tipsTitle": "Conseils pour une annonce réussie",
     "tip1": "Utilisez des photos de haute qualité qui mettent en valeur votre espace",
     "tip2": "Soyez précis sur l'équipement et les commodités dans votre description",
-    "tip3": "Fixez un prix compétitif pour votre zone et votre type de studio"
+    "tip3": "Fixez un prix compétitif pour votre zone et votre type de studio",
+    "nameRequired": "Le nom du studio est requis",
+    "priceRequired": "Le prix par heure est requis",
+    "streetRequired": "L'adresse est requise",
+    "cityRequired": "La ville est requise",
+    "equipmentRequired": "Veuillez sélectionner au moins un équipement."
   },
   "payment": {
     "title": "Paiement",
@@ -586,5 +625,67 @@
     "listView": "Vue liste",
     "mapPreviewTitle": "Explorer la carte",
     "mapPreviewDesc": "Découvre les studios autour de toi sur une carte interactive"
+  },
+  "confirm": {
+    "deleteStudio": "Êtes-vous sûr de vouloir supprimer ce studio ?",
+    "deleteSlot": "Êtes-vous sûr de vouloir supprimer ce créneau ?",
+    "declineBooking": "Êtes-vous sûr de vouloir refuser cette réservation ?",
+    "logout": "Êtes-vous sûr de vouloir vous déconnecter ?"
+  },
+  "equipment": {
+    "categories": {
+      "Recording": "Enregistrement",
+      "Instruments": "Instruments",
+      "Software & DAW": "Logiciels & DAW",
+      "Amenities": "Commodités"
+    },
+    "categoryLabels": {
+      "Recording": "Matériel d'Enregistrement",
+      "Instruments": "Instruments",
+      "Software & DAW": "Logiciels & DAW",
+      "Amenities": "Commodités"
+    },
+    "items": {
+      "Microphone (Condenser)": "Microphone à Condensateur",
+      "Microphone (Dynamic)": "Microphone Dynamique",
+      "Audio Interface": "Interface Audio",
+      "Preamp": "Préamplificateur",
+      "Mixing Console": "Console de Mixage",
+      "Studio Monitors": "Moniteurs de Studio",
+      "Headphones": "Casque Audio",
+      "Pop Filter": "Filtre Anti-Pop",
+      "Shock Mount": "Suspension Antichoc",
+      "Acoustic Panels": "Panneaux Acoustiques",
+      "Piano/Keyboard": "Piano / Clavier",
+      "Electric Guitar": "Guitare Électrique",
+      "Acoustic Guitar": "Guitare Acoustique",
+      "Bass Guitar": "Guitare Basse",
+      "Drum Kit": "Batterie",
+      "Synthesizer": "Synthétiseur",
+      "MIDI Controller": "Contrôleur MIDI",
+      "Violin": "Violon",
+      "Trumpet": "Trompette",
+      "Saxophone": "Saxophone",
+      "Pro Tools": "Pro Tools",
+      "Logic Pro": "Logic Pro",
+      "Ableton Live": "Ableton Live",
+      "FL Studio": "FL Studio",
+      "Cubase": "Cubase",
+      "Studio One": "Studio One",
+      "Plugin Collection": "Collection de Plugins",
+      "Air Conditioning": "Climatisation",
+      "WiFi": "WiFi",
+      "Lounge Area": "Espace Détente",
+      "Kitchenette": "Kitchenette",
+      "Parking": "Parking",
+      "Wheelchair Access": "Accès PMR",
+      "24/7 Access": "Accès 24h/24",
+      "Security": "Sécurité"
+    },
+    "qty": "Qté :",
+    "selectedCount": "Équipement Sélectionné ({{count}})",
+    "clearAll": "Tout effacer",
+    "whatsAvailable": "Disponible",
+    "title": "Équipement & Commodités"
   }
 }

@@ -105,12 +105,12 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=xxx
 - Role-based routing (host -> My Studios, artist -> Discover)
 - Pull-to-refresh on all list screens
 - LYBR LogoMark branding across tab headers
+- Image picker for avatar upload
 
 ### Pending
 - [ ] Push notifications (Expo Push token registration)
 - [ ] Full i18n implementation (translation files)
 - [ ] Offline support with MMKV caching
-- [ ] Image picker for avatar upload
 - [ ] Native Stripe SDK (requires EAS builds)
 
 ## Design System

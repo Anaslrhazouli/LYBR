@@ -48,6 +48,15 @@ export class BookingsController {
         return this.bookingsService.findAll(user.userId, user.role, query);
     }
 
+    @Get('check-overlap')
+    checkOverlap(
+        @CurrentUser() user: RequestUser,
+        @Query('start') start: string,
+        @Query('end') end: string,
+    ) {
+        return this.bookingsService.checkOverlap(user.userId, start, end);
+    }
+
     @Get(':id')
     findOne(@CurrentUser() user: RequestUser, @Param('id') id: string) {
         return this.bookingsService.findOne(user.userId, user.role, id);
