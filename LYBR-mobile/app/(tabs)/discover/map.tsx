@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -18,6 +18,8 @@ import * as Location from 'expo-location';
 import { apiClient } from '../../../src/services/api/client';
 import { colors } from '../../../src/theme';
 import { ArrowLeft, Filter, Star, LocationDot } from '../../../src/components/icons';
+import FilterModal from '../../../src/components/FilterModal';
+import type { FilterState, FilterOptions } from '../../../src/components/FilterModal';
 import type { Studio } from '../../../src/types';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -149,7 +151,7 @@ function StudioCard({
 
           <Text style={styles.cardPrice}>
             {price} €
-            <Text style={styles.cardPriceUnit}>/ hour</Text>
+            <Text style={styles.cardPriceUnit}>/ heure</Text>
           </Text>
         </View>
       </View>
@@ -169,9 +171,39 @@ export default function MapScreen() {
   const mapRef = useRef<MapView>(null);
   const [selectedStudio, setSelectedStudio] = useState<StudioWithLocation | null>(null);
   const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [showFilterModal, setShowFilterModal] = useState(false);
+  const [selectedCity, setSelectedCity] = useState<string | null>(null);
+  const [maxPrice, setMaxPrice] = useState(9999);
+  const [minPrice, setMinPrice] = useState(0);
+  const [selectedEquipments, setSelectedEquipments] = useState<string[]>([]);
+  const [minRating, setMinRating] = useState<number | null>(null);
   const cardAnim = useRef(new RNAnimated.Value(0)).current;
   const markerPressedRef = useRef(false);
   const hasAutoSelected = useRef(false);
+
+  // Fetch filter options
+  const { data: filterOptions } = useQuery({
+    queryKey: ['filter-options'],
+    queryFn: async () => {
+      try {
+        const response = await apiClient.get<FilterOptions>('/studios/filters/options');
+        return response.data;
+      } catch {
+        return { cities: [], priceRange: { min: 0, max: 500 }, equipmentOptions: [] } as FilterOptions;
+      }
+    },
+    staleTime: 1000 * 60 * 5,
+  });
+
+  // Sync price defaults with priceRange from API
+  useEffect(() => {
+    if (filterOptions?.priceRange?.max && maxPrice === 9999) {
+      setMaxPrice(filterOptions.priceRange.max);
+    }
+    if (filterOptions?.priceRange?.min !== undefined && minPrice === 0) {
+      setMinPrice(filterOptions.priceRange.min);
+    }
+  }, [filterOptions]);
 
   // Request user location
   useEffect(() => {
@@ -190,15 +222,39 @@ export default function MapScreen() {
   }, []);
 
   const { data: studios = [], isLoading } = useQuery({
-    queryKey: ['studios'],
+    queryKey: ['studios-map', selectedCity, minPrice, maxPrice, selectedEquipments, minRating],
     queryFn: async () => {
-      const { data } = await apiClient.get<StudioWithLocation[]>('/studios');
+      const params = new URLSearchParams();
+      if (selectedCity) {
+        params.append('city', selectedCity);
+      }
+      if (filterOptions && maxPrice < filterOptions.priceRange.max) {
+        params.append('maxPrice', String(maxPrice));
+      }
+      if (filterOptions && minPrice > filterOptions.priceRange.min) {
+        params.append('minPrice', String(minPrice));
+      }
+      if (selectedEquipments.length > 0) {
+        params.append('equipments', selectedEquipments.join(','));
+      }
+      const url = params.toString() ? `/studios?${params.toString()}` : '/studios';
+      const { data } = await apiClient.get<StudioWithLocation[]>(url);
       return data;
     },
     staleTime: 1000 * 60 * 2,
   });
 
-  const studiosWithCoords = studios
+  // Client-side rating filter
+  const filteredStudios = useMemo(() => {
+    if (minRating === null) return studios;
+    return studios.filter((s) => (s.rating ?? 0) >= minRating);
+  }, [studios, minRating]);
+
+  const hasModalFilters = selectedCity !== null || (filterOptions && (maxPrice < filterOptions.priceRange.max || minPrice > filterOptions.priceRange.min)) || selectedEquipments.length > 0 || minRating !== null;
+  const priceRange = filterOptions?.priceRange ?? { min: 0, max: 500 };
+  const cities = filterOptions?.cities ?? [];
+
+  const studiosWithCoords = filteredStudios
     .map((s) => ({ studio: s, coords: getCoords(s.location) }))
     .filter((x): x is { studio: StudioWithLocation; coords: { latitude: number; longitude: number } } => x.coords !== null);
 
@@ -322,8 +378,14 @@ export default function MapScreen() {
             <Text style={styles.headerTitle}>Studios à proximité</Text>
           </View>
 
-          <Pressable style={styles.headerPill}>
-            <Filter size={16} color={colors.dark} />
+          <Pressable
+            onPress={() => setShowFilterModal(true)}
+            style={[
+              styles.headerPill,
+              hasModalFilters && { backgroundColor: colors.primary, borderWidth: 0 },
+            ]}
+          >
+            <Filter size={16} color={hasModalFilters ? '#fff' : colors.dark} />
           </Pressable>
         </View>
       </View>
@@ -357,6 +419,29 @@ export default function MapScreen() {
           <StudioCard studio={selectedStudio} onBook={handleBook} />
         </RNAnimated.View>
       )}
+
+      {/* Filter Modal */}
+      <FilterModal
+        visible={showFilterModal}
+        onClose={() => setShowFilterModal(false)}
+        onApply={(filters) => {
+          setSelectedCity(filters.city);
+          setMinPrice(filters.minPrice);
+          setMaxPrice(filters.maxPrice);
+          setSelectedEquipments(filters.equipments);
+          setMinRating(filters.minRating);
+        }}
+        cities={cities}
+        equipmentCategories={filterOptions?.equipmentOptions ?? []}
+        priceRange={priceRange}
+        currentFilters={{
+          city: selectedCity,
+          minPrice,
+          maxPrice,
+          equipments: selectedEquipments,
+          minRating,
+        }}
+      />
     </View>
   );
 }

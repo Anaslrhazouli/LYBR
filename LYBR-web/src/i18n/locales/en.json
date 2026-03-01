@@ -87,6 +87,7 @@
     "priceRange": "Price Range",
     "perHour": "/hr",
     "equipment": "Equipment",
+    "minRating": "Minimum Rating",
     "studiosFound": "{{count}} studio found",
     "studiosFound_plural": "{{count}} studios found",
     "noStudiosFound": "No studios found",

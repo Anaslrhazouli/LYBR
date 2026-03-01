@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button } from './ui';
 import { apiClient } from '../lib/apiClient';
-import { Search, Xmark, Filter } from './icons';
+import { Search, Xmark, Filter, Star } from './icons';
 
 const fetchFilterOptions = async () => {
   const { data } = await apiClient.get('/studios/filters/options');
@@ -59,8 +59,13 @@ function SearchFilters({ filters, onFiltersChange }) {
     onFiltersChange({ ...filters, minPrice, maxPrice });
   }, [filters, onFiltersChange]);
 
+  const handleRatingChange = useCallback((value) => {
+    const newValue = filters.minRating === value ? '' : value;
+    onFiltersChange({ ...filters, minRating: newValue });
+  }, [filters, onFiltersChange]);
+
   const clearFilters = () => {
-    const empty = { search: '', city: '', minPrice: '', maxPrice: '', equipments: [] };
+    const empty = { search: '', city: '', minPrice: '', maxPrice: '', equipments: [], minRating: '' };
     setSearchValue('');
     onFiltersChange(empty);
   };
@@ -70,7 +75,8 @@ function SearchFilters({ filters, onFiltersChange }) {
     filters.city || 
     filters.minPrice || 
     filters.maxPrice || 
-    (filters.equipments?.length > 0);
+    (filters.equipments?.length > 0) ||
+    filters.minRating;
 
   const priceMin = options?.priceRange?.min || 0;
   const priceMax = options?.priceRange?.max || 500;
@@ -202,6 +208,33 @@ function SearchFilters({ filters, onFiltersChange }) {
             </div>
           )}
 
+          {/* Rating Section */}
+          <div className="space-y-3">
+            <label className="text-xs font-semibold uppercase tracking-widest text-dark">
+              {t('discover.minRating')}
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {[4.8, 4.5, 4.0, 3.5, 3.0].map((value) => {
+                const isSelected = filters.minRating === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => handleRatingChange(value)}
+                    className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-all ${
+                      isSelected
+                        ? 'bg-amber-100 text-amber-700 ring-2 ring-amber-400'
+                        : 'bg-dark/5 text-dark/70 hover:bg-dark/10'
+                    }`}
+                  >
+                    <Star className={`w-3.5 h-3.5 ${isSelected ? 'text-amber-500' : 'text-dark/30'}`} />
+                    {value}+
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {/* Clear Filters */}
           {hasActiveFilters && (
             <div className="pt-4 border-t border-dark/10">
@@ -248,6 +281,12 @@ function SearchFilters({ filters, onFiltersChange }) {
               onRemove={() => handleEquipmentToggle(eq)}
             />
           ))}
+          {filters.minRating && (
+            <FilterPill
+              label={`★ ${filters.minRating}+`}
+              onRemove={() => handleFilterChange('minRating', '')}
+            />
+          )}
         </div>
       )}
     </div>

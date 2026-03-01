@@ -87,6 +87,7 @@
     "priceRange": "Fourchette de prix",
     "perHour": "/h",
     "equipment": "Équipement",
+    "minRating": "Note minimum",
     "studiosFound": "{{count}} studio trouvé",
     "studiosFound_plural": "{{count}} studios trouvés",
     "noStudiosFound": "Aucun studio trouvé",

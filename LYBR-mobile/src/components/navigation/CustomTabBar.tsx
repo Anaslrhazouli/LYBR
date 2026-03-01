@@ -65,7 +65,7 @@ function TabItem({ routeName, isFocused, onPress, onLongPress, badge }: TabItemP
             {Icon && (
               <Icon
                 size={24}
-                color={isFocused ? colors.primary : colors.muted}
+                color={isFocused ? colors.accent : colors.muted}
               />
             )}
           </Animated.View>
@@ -77,7 +77,7 @@ function TabItem({ routeName, isFocused, onPress, onLongPress, badge }: TabItemP
         </View>
         <Text style={[
           styles.label,
-          { color: isFocused ? colors.primary : colors.muted }
+          { color: isFocused ? colors.accent : colors.muted }
         ]}>
           {config.label}
         </Text>

@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import {
   View,
   Text,
@@ -19,7 +19,9 @@ import { colors } from '../../../src/theme';
 import type { Studio } from '../../../src/types';
 import { Skeleton } from '../../../src/components/ui/Skeleton';
 import { Logo } from '../../../src/components/ui/Logo';
-import { Search, Star, LocationDot, Filter, Xmark, ChevronRight, MapLocationDot } from '../../../src/components/icons';
+import { Search, Star, LocationDot, Filter, Xmark, ChevronRight, ChevronDown, ChevronUp, MapLocationDot } from '../../../src/components/icons';
+import FilterModal from '../../../src/components/FilterModal';
+import type { FilterState } from '../../../src/components/FilterModal';
 import { useUIStore } from '../../../src/stores/uiStore';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -38,7 +40,7 @@ interface StudioWithSlots extends Omit<Studio, 'slots'> {
 interface FilterOptions {
   cities: string[];
   priceRange: { min: number; max: number };
-  equipments: string[];
+  equipmentOptions: { category: string; items: string[] }[];
 }
 
 // Get available slots count
@@ -212,7 +214,7 @@ function FeaturedStudioCard({ studio, onPress }: { studio: StudioWithSlots; onPr
       <View style={{ marginTop: 8, paddingHorizontal: 2 }}>
         <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 14, color: colors.accent }}>
           {price} €
-          <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 11, color: colors.muted }}> / hour</Text>
+          <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 11, color: colors.muted }}> / heure</Text>
         </Text>
       </View>
     </Pressable>
@@ -232,20 +234,21 @@ function OtherStudioCard({ studio, onPress }: { studio: StudioWithSlots; onPress
       onPress={onPress}
       style={{
         flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: colors.surface,
         borderRadius: 16,
         marginBottom: 14,
-        padding: 14,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.12,
-        shadowRadius: 16,
-        elevation: 6,
+        padding: 10,
+        shadowColor: colors.dark,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.05,
+        shadowRadius: 8,
+        elevation: 2,
+        borderWidth: 1,
+        borderColor: colors.border,
       }}
     >
       {/* Image - Left side */}
-      <View style={{ width: 100, height: 100, borderRadius: 14, overflow: 'hidden', backgroundColor: colors.light }}>
+      <View style={{ width: 110, height: 110, borderRadius: 12, overflow: 'hidden', backgroundColor: colors.light }}>
         {imageUrl ? (
           <Image
             source={{ uri: imageUrl }}
@@ -260,61 +263,65 @@ function OtherStudioCard({ studio, onPress }: { studio: StudioWithSlots; onPress
       </View>
 
       {/* Content - Right side */}
-      <View style={{ flex: 1, marginLeft: 16, justifyContent: 'center', paddingVertical: 4 }}>
-        {/* Studio Name */}
-        <Text
-          style={{
-            fontFamily: 'Satoshi-Bold',
-            fontSize: 17,
-            color: colors.dark,
-            marginBottom: 4,
-          }}
-          numberOfLines={1}
-        >
-          {studio.name}
-        </Text>
+      <View style={{ flex: 1, marginLeft: 14, justifyContent: 'space-between', paddingVertical: 4 }}>
         
-        {/* Location */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10 }}>
-          <LocationDot size={12} color={colors.muted} />
-          <Text
-            style={{
-              fontFamily: 'Satoshi-Medium',
-              fontSize: 13,
-              color: colors.muted,
-              marginLeft: 5,
-            }}
-            numberOfLines={1}
-          >
-            {city}
-          </Text>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <View style={{ flex: 1, paddingRight: 8 }}>
+            <Text
+              style={{
+                fontFamily: 'Satoshi-Bold',
+                fontSize: 18,
+                color: colors.dark,
+                marginBottom: 4,
+              }}
+              numberOfLines={2}
+            >
+              {studio.name}
+            </Text>
+            
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <LocationDot size={12} color={colors.muted} />
+              <Text
+                style={{
+                  fontFamily: 'Satoshi-Medium',
+                  fontSize: 13,
+                  color: colors.muted,
+                  marginLeft: 5,
+                }}
+                numberOfLines={1}
+              >
+                {city}
+              </Text>
+            </View>
+          </View>
+
+          {/* Rating Top Right */}
+          {rating > 0 && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: `${colors.warning}15`, paddingHorizontal: 6, paddingVertical: 4, borderRadius: 8 }}>
+              <Star size={11} color={colors.warning} />
+              <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 12, color: colors.dark, marginLeft: 4 }}>
+                {rating.toFixed(1)}
+              </Text>
+            </View>
+          )}
         </View>
 
-        {/* Price + Rating row */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 20, color: colors.accent }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+          {/* Price Dark Blue */}
+          <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 18, color: colors.dark }}>
             {price} €<Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 13, color: colors.muted }}>/h</Text>
           </Text>
           
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            {rating > 0 && (
-              <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: `${colors.warning}15`, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 }}>
-                <Star size={12} color={colors.warning} />
-                <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 13, color: colors.dark, marginLeft: 4 }}>
-                  {rating.toFixed(1)}
-                </Text>
-              </View>
-            )}
-            
-            {slotsCount > 0 && (
-              <View style={{ backgroundColor: `${colors.success}15`, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 }}>
-                <Text style={{ color: colors.success, fontSize: 11, fontFamily: 'Satoshi-Bold' }}>
-                  {slotsCount} dispo
-                </Text>
-              </View>
-            )}
-          </View>
+          {/* Slots Bottom Right */}
+          {slotsCount > 0 && (
+            <View style={{ backgroundColor: `${colors.success}15`, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 }}>
+              <Text style={{ color: colors.success, fontSize: 11, fontFamily: 'Satoshi-Bold' }}>
+                {slotsCount} dispo
+              </Text>
+            </View>
+          )}
         </View>
+
       </View>
     </Pressable>
   );
@@ -356,24 +363,27 @@ function OtherStudioSkeleton() {
     <View
       style={{
         flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: colors.surface,
         borderRadius: 16,
         marginBottom: 14,
-        padding: 14,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.08,
-        shadowRadius: 16,
-        elevation: 4,
+        padding: 10,
+        shadowColor: colors.dark,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.05,
+        shadowRadius: 8,
+        elevation: 2,
+        borderWidth: 1,
+        borderColor: colors.border,
       }}
     >
-      <Skeleton width={100} height={100} borderRadius={14} />
-      <View style={{ flex: 1, marginLeft: 16, justifyContent: 'center' }}>
-        <Skeleton width="80%" height={18} borderRadius={4} />
-        <Skeleton width="50%" height={14} borderRadius={4} style={{ marginTop: 8 }} />
+      <Skeleton width={110} height={110} borderRadius={12} />
+      <View style={{ flex: 1, marginLeft: 14, justifyContent: 'space-between', paddingVertical: 4 }}>
+        <View>
+          <Skeleton width="80%" height={18} borderRadius={4} />
+          <Skeleton width="50%" height={14} borderRadius={4} style={{ marginTop: 8 }} />
+        </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12 }}>
-          <Skeleton width={70} height={22} borderRadius={4} />
+          <Skeleton width={60} height={22} borderRadius={4} />
           <Skeleton width={50} height={22} borderRadius={8} />
         </View>
       </View>
@@ -395,11 +405,11 @@ function FilterChip({
     <Pressable
       onPress={onPress}
       style={{
-        paddingHorizontal: 14,
+        paddingHorizontal: 16,
         paddingVertical: 8,
-        borderRadius: 20,
+        borderRadius: 12,
         backgroundColor: selected ? colors.primary : colors.surface,
-        borderWidth: 1.5,
+        borderWidth: 1,
         borderColor: selected ? colors.primary : colors.border,
         marginRight: 8,
       }}
@@ -407,7 +417,7 @@ function FilterChip({
       <Text
         style={{
           fontFamily: 'Satoshi-Medium',
-          fontSize: 13,
+          fontSize: 14,
           color: selected ? '#fff' : colors.dark,
         }}
       >
@@ -422,8 +432,12 @@ export default function DiscoverScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
-  const [showFilters, setShowFilters] = useState(false);
+  const [showFilterModal, setShowFilterModal] = useState(false);
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
+  const [maxPrice, setMaxPrice] = useState<number>(9999);
+  const [minPrice, setMinPrice] = useState<number>(0);
+  const [selectedEquipments, setSelectedEquipments] = useState<string[]>([]);
+  const [minRating, setMinRating] = useState<number | null>(null);
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [showSkeleton, setShowSkeleton] = useState(true);
 
@@ -449,7 +463,6 @@ export default function DiscoverScreen() {
     
     if (showSearch) {
       setSearchQuery('');
-      setShowFilters(false);
     }
   };
 
@@ -469,11 +482,21 @@ export default function DiscoverScreen() {
         const response = await apiClient.get<FilterOptions>('/studios/filters/options');
         return response.data;
       } catch {
-        return { cities: [], priceRange: { min: 0, max: 500 }, equipments: [] };
+        return { cities: [], priceRange: { min: 0, max: 500 }, equipmentOptions: [] };
       }
     },
     staleTime: 1000 * 60 * 5,
   });
+
+  // Sync price defaults with priceRange from API
+  useEffect(() => {
+    if (filterOptions?.priceRange?.max && maxPrice === 9999) {
+      setMaxPrice(filterOptions.priceRange.max);
+    }
+    if (filterOptions?.priceRange?.min !== undefined && minPrice === 0) {
+      setMinPrice(filterOptions.priceRange.min);
+    }
+  }, [filterOptions]);
 
   // Fetch studios
   const {
@@ -483,7 +506,7 @@ export default function DiscoverScreen() {
     error,
     refetch,
   } = useQuery({
-    queryKey: ['studios', debouncedSearch, selectedCity],
+    queryKey: ['studios', debouncedSearch, selectedCity, minPrice, maxPrice, selectedEquipments, minRating],
     queryFn: async () => {
       const params = new URLSearchParams();
       if (debouncedSearch.trim()) {
@@ -491,6 +514,15 @@ export default function DiscoverScreen() {
       }
       if (selectedCity) {
         params.append('city', selectedCity);
+      }
+      if (filterOptions && maxPrice < filterOptions.priceRange.max) {
+        params.append('maxPrice', String(maxPrice));
+      }
+      if (filterOptions && minPrice > filterOptions.priceRange.min) {
+        params.append('minPrice', String(minPrice));
+      }
+      if (selectedEquipments.length > 0) {
+        params.append('equipments', selectedEquipments.join(','));
       }
 
       const url = params.toString() ? `/studios?${params.toString()}` : '/studios';
@@ -536,11 +568,23 @@ export default function DiscoverScreen() {
   const clearFilters = () => {
     setSearchQuery('');
     setSelectedCity(null);
-    setShowFilters(false);
+    setMinPrice(filterOptions?.priceRange?.min ?? 0);
+    setMaxPrice(filterOptions?.priceRange?.max ?? 9999);
+    setSelectedEquipments([]);
+    setMinRating(null);
   };
 
-  const hasActiveFilters = searchQuery.length > 0 || selectedCity !== null;
-  const studioList = studios ?? [];
+  const priceRange = filterOptions?.priceRange ?? { min: 0, max: 500 };
+  const hasModalFilters = selectedCity !== null || (filterOptions && (maxPrice < filterOptions.priceRange.max || minPrice > filterOptions.priceRange.min)) || selectedEquipments.length > 0 || minRating !== null;
+  const hasActiveFilters = searchQuery.length > 0 || hasModalFilters;
+  const studioList = useMemo(() => {
+    let list = studios ?? [];
+    // Client-side rating filter (not supported by backend)
+    if (minRating !== null) {
+      list = list.filter((s) => (s.rating ?? 0) >= minRating);
+    }
+    return list;
+  }, [studios, minRating]);
   const cities = filterOptions?.cities ?? [];
 
   // Featured: only rated studios, sorted by rating (top 4)
@@ -625,28 +669,38 @@ export default function DiscoverScreen() {
 
             {/* Filter Button */}
             <Pressable
-              onPress={() => {
-                if (!showSearch) setShowSearch(true);
-                setShowFilters(!showFilters);
-                Animated.spring(searchAnim, {
-                  toValue: 1,
-                  useNativeDriver: false,
-                  tension: 100,
-                  friction: 10,
-                }).start();
-              }}
+              onPress={() => setShowFilterModal(true)}
               style={{
                 width: 40,
                 height: 40,
                 borderRadius: 20,
-                backgroundColor: hasActiveFilters ? colors.primary : colors.surface,
+                backgroundColor: hasModalFilters ? colors.primary : colors.surface,
                 borderWidth: 1.5,
-                borderColor: hasActiveFilters ? colors.primary : colors.border,
+                borderColor: hasModalFilters ? colors.primary : colors.border,
                 justifyContent: 'center',
                 alignItems: 'center',
               }}
             >
-              <Filter size={18} color={hasActiveFilters ? '#fff' : colors.dark} />
+              <Filter size={18} color={hasModalFilters ? '#fff' : colors.dark} />
+              {hasModalFilters && (
+                <View style={{
+                  position: 'absolute',
+                  top: -2,
+                  right: -2,
+                  width: 16,
+                  height: 16,
+                  borderRadius: 8,
+                  backgroundColor: colors.accent,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  borderWidth: 2,
+                  borderColor: colors.surface,
+                }}>
+                  <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 9, color: '#fff' }}>
+                    {[selectedCity !== null, filterOptions && (maxPrice < filterOptions.priceRange.max || minPrice > filterOptions.priceRange.min), selectedEquipments.length > 0, minRating !== null].filter(Boolean).length}
+                  </Text>
+                </View>
+              )}
             </Pressable>
           </View>
         </View>
@@ -694,27 +748,6 @@ export default function DiscoverScreen() {
             )}
           </View>
         </Animated.View>
-
-        {/* City Filters */}
-        {showFilters && showSearch && cities.length > 0 && (
-          <View style={{ marginTop: 12 }}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              <FilterChip
-                label="Toutes"
-                selected={selectedCity === null}
-                onPress={() => setSelectedCity(null)}
-              />
-              {cities.map((city) => (
-                <FilterChip
-                  key={city}
-                  label={city}
-                  selected={selectedCity === city}
-                  onPress={() => setSelectedCity(city)}
-                />
-              ))}
-            </ScrollView>
-          </View>
-        )}
 
         {/* Active Filters Summary */}
         {hasActiveFilters && (
@@ -871,8 +904,8 @@ export default function DiscoverScreen() {
             />
           }
         >
-          {/* Top Rated Studios - Horizontal Carousel */}
-          {ratedStudios.length > 0 && (
+          {/* Top Rated Studios - Horizontal Carousel (hidden when city filter active) */}
+          {ratedStudios.length > 0 && !selectedCity && (
             <View style={{ marginTop: 16 }}>
               <View style={{ paddingHorizontal: 20 }}>
                 <SectionHeader title="Les mieux notés" />
@@ -894,37 +927,119 @@ export default function DiscoverScreen() {
             </View>
           )}
 
-          {/* Other Studios - List */}
-          {otherStudios.length > 0 && (
-            <View style={{ paddingHorizontal: 20, marginTop: 28, paddingBottom: 100 }}>
-              <SectionHeader title="Autres studios près de vous" />
-              {otherStudios.map((studio) => (
-                <OtherStudioCard
-                  key={studio.id}
-                  studio={studio}
-                  onPress={() => handleStudioPress(studio.id)}
-                />
-              ))}
+          {/* Studios List — when city filter is active show ALL results, otherwise only non-featured */}
+          {(selectedCity ? studioList.length > 0 : otherStudios.length > 0) && (
+            <View style={{ paddingHorizontal: 0, marginTop: selectedCity ? 16 : 28, paddingBottom: 100 }}>
+              <View style={{ paddingHorizontal: 20 }}>
+                <SectionHeader title={selectedCity ? `Studios à ${selectedCity}` : 'Autres studios près de vous'} />
+              </View>
+
+              {/* City Filter Chips */}
+              {cities.length > 0 && (
+                <View style={{ marginBottom: 16 }}>
+                  <ScrollView 
+                    horizontal 
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ paddingHorizontal: 20 }}
+                  >
+                    <FilterChip
+                      label="Tous"
+                      selected={selectedCity === null}
+                      onPress={() => setSelectedCity(null)}
+                    />
+                    {cities.map((city) => (
+                      <FilterChip
+                        key={city}
+                        label={city}
+                        selected={selectedCity === city}
+                        onPress={() => setSelectedCity(city)}
+                      />
+                    ))}
+                  </ScrollView>
+                </View>
+              )}
+
+              <View style={{ paddingHorizontal: 20 }}>
+                {(selectedCity ? studioList : otherStudios).map((studio) => (
+                  <OtherStudioCard
+                    key={studio.id}
+                    studio={studio}
+                    onPress={() => handleStudioPress(studio.id)}
+                  />
+                ))}
+              </View>
             </View>
           )}
 
           {/* If no rated studios, show all in list format */}
           {ratedStudios.length === 0 && studioList.length > 0 && (
-            <View style={{ paddingHorizontal: 20, marginTop: 16, paddingBottom: 100 }}>
-              <SectionHeader title="Tous les studios" />
-              {studioList.map((studio) => (
-                <OtherStudioCard
-                  key={studio.id}
-                  studio={studio}
-                  onPress={() => handleStudioPress(studio.id)}
-                />
-              ))}
+            <View style={{ paddingHorizontal: 0, marginTop: 16, paddingBottom: 100 }}>
+              <View style={{ paddingHorizontal: 20 }}>
+                <SectionHeader title="Tous les studios" />
+              </View>
+
+              {/* City Filter Chips */}
+              {cities.length > 0 && (
+                <View style={{ marginBottom: 16 }}>
+                  <ScrollView 
+                    horizontal 
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ paddingHorizontal: 20 }}
+                  >
+                    <FilterChip
+                      label="Tous"
+                      selected={selectedCity === null}
+                      onPress={() => setSelectedCity(null)}
+                    />
+                    {cities.map((city) => (
+                      <FilterChip
+                        key={city}
+                        label={city}
+                        selected={selectedCity === city}
+                        onPress={() => setSelectedCity(city)}
+                      />
+                    ))}
+                  </ScrollView>
+                </View>
+              )}
+
+              <View style={{ paddingHorizontal: 20 }}>
+                {studioList.map((studio) => (
+                  <OtherStudioCard
+                    key={studio.id}
+                    studio={studio}
+                    onPress={() => handleStudioPress(studio.id)}
+                  />
+                ))}
+              </View>
             </View>
           )}
         </ScrollView>
       )}
         </Animated.View>
       )}
+      {/* Filter Modal */}
+      <FilterModal
+        visible={showFilterModal}
+        onClose={() => setShowFilterModal(false)}
+        onApply={(filters) => {
+          setSelectedCity(filters.city);
+          setMinPrice(filters.minPrice);
+          setMaxPrice(filters.maxPrice);
+          setSelectedEquipments(filters.equipments);
+          setMinRating(filters.minRating);
+        }}
+        cities={cities}
+        equipmentCategories={filterOptions?.equipmentOptions ?? []}
+        priceRange={priceRange}
+        currentFilters={{
+          city: selectedCity,
+          minPrice,
+          maxPrice,
+          equipments: selectedEquipments,
+          minRating,
+        }}
+      />
     </SafeAreaView>
   );
 }

@@ -33,6 +33,7 @@ function DiscoverStudios() {
     minPrice: '',
     maxPrice: '',
     equipments: [],
+    minRating: '',
   });
 
   // Create a stable query key from filters
@@ -46,11 +47,17 @@ function DiscoverStudios() {
     }];
   }, [filters.search, filters.city, filters.minPrice, filters.maxPrice, filters.equipments]);
 
-  const { data = [], isLoading, isFetching } = useQuery({
+  const { data: rawData = [], isLoading, isFetching } = useQuery({
     queryKey,
     queryFn: () => fetchStudios(filters),
-    keepPreviousData: true, // Keep showing old results while fetching new ones
+    keepPreviousData: true,
   });
+
+  // Client-side rating filter (not supported by backend)
+  const data = useMemo(() => {
+    if (!filters.minRating) return rawData;
+    return rawData.filter((s) => (s.rating ?? 0) >= filters.minRating);
+  }, [rawData, filters.minRating]);
 
   return (
     <section className="animate-fade-up space-y-8">
