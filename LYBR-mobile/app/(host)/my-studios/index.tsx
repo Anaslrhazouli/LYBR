@@ -203,7 +203,15 @@ export default function MyStudiosScreen() {
       queryClient.invalidateQueries({ queryKey: ['host-studios'] });
     },
     onError: (error: any) => {
-      RNAlert.alert('Erreur', error.response?.data?.message ?? 'Impossible de supprimer le studio');
+      const msg = error.response?.data?.message;
+      if (msg === 'STUDIO_HAS_ACTIVE_BOOKINGS') {
+        RNAlert.alert(
+          'Suppression impossible',
+          'Ce studio a des réservations actives. Veuillez d\'abord les annuler avant de supprimer le studio.',
+        );
+      } else {
+        RNAlert.alert('Erreur', msg ?? 'Impossible de supprimer le studio');
+      }
     },
   });
 

@@ -122,9 +122,46 @@ export default function CreateStudioScreen() {
   // Step 2: Address
   const [street, setStreet] = useState('');
   const [city, setCity] = useState('');
-  const [state, setState] = useState('');
   const [zipCode, setZipCode] = useState('');
   const [country, setCountry] = useState('France');
+  const [addressSuggestions, setAddressSuggestions] = useState<Array<{ placeId: string; description: string }>>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const addressTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const GOOGLE_PLACES_KEY = process.env.EXPO_PUBLIC_GOOGLE_PLACES_API_KEY ?? '';
+
+  const searchPlaces = (text: string) => {
+    setStreet(text);
+    if (addressTimeoutRef.current) clearTimeout(addressTimeoutRef.current);
+    if (text.length < 3) { setAddressSuggestions([]); setShowSuggestions(false); return; }
+    addressTimeoutRef.current = setTimeout(async () => {
+      try {
+        const url = `https://maps.googleapis.com/maps/api/place/autocomplete/json?input=${encodeURIComponent(text)}&types=address&components=country:fr&location=45.75,4.85&radius=20000&language=fr&key=${GOOGLE_PLACES_KEY}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.predictions) {
+          setAddressSuggestions(data.predictions.map((p: any) => ({ placeId: p.place_id, description: p.description })));
+          setShowSuggestions(true);
+        }
+      } catch { /* ignore */ }
+    }, 300);
+  };
+
+  const selectPlace = async (placeId: string, description: string) => {
+    setShowSuggestions(false);
+    setStreet(description.split(',')[0] ?? description);
+    try {
+      const url = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${placeId}&fields=address_components&language=fr&key=${GOOGLE_PLACES_KEY}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      const components = data.result?.address_components ?? [];
+      for (const c of components) {
+        if (c.types.includes('locality')) setCity(c.long_name);
+        if (c.types.includes('postal_code')) setZipCode(c.long_name);
+        if (c.types.includes('country')) setCountry(c.long_name);
+      }
+    } catch { /* ignore */ }
+  };
 
   // Step 3: Images
   const [images, setImages] = useState<LocalImage[]>([]);
@@ -163,7 +200,6 @@ export default function CreateStudioScreen() {
       const addr = s.address ?? {};
       setStreet(addr.street ?? '');
       setCity(addr.city ?? '');
-      setState(addr.state ?? '');
       setZipCode(addr.zipCode ?? '');
       setCountry(addr.country ?? 'France');
       setImages((s.images ?? []).map((url: string) => ({ uri: url, uploaded: true, remoteUrl: url })));
@@ -249,7 +285,6 @@ export default function CreateStudioScreen() {
         address: {
           street: street.trim() || undefined,
           city: city.trim() || undefined,
-          state: state.trim() || undefined,
           zipCode: zipCode.trim() || undefined,
           country: country.trim() || undefined,
         },
@@ -284,6 +319,27 @@ export default function CreateStudioScreen() {
     if (step === 0) {
       if (!name.trim() || name.trim().length < 2) {
         RNAlert.alert('Erreur', 'Le nom du studio doit contenir au moins 2 caractères');
+        return false;
+      }
+      if (!priceHour || isNaN(parseFloat(priceHour)) || parseFloat(priceHour) <= 0) {
+        RNAlert.alert('Erreur', 'Veuillez indiquer un prix par heure valide');
+        return false;
+      }
+    }
+    if (step === 1) {
+      if (!street.trim()) {
+        RNAlert.alert('Erreur', 'Veuillez indiquer l\'adresse du studio');
+        return false;
+      }
+      if (!city.trim()) {
+        RNAlert.alert('Erreur', 'Veuillez indiquer la ville');
+        return false;
+      }
+    }
+    // Step 2 (images) is optional
+    if (step === 3) {
+      if (equipments.length === 0) {
+        RNAlert.alert('Erreur', 'Veuillez sélectionner au moins un équipement');
         return false;
       }
     }
@@ -370,29 +426,45 @@ export default function CreateStudioScreen() {
           {step === 1 && (
             <View style={styles.stepContent}>
               <Text style={styles.stepTitle}>Adresse</Text>
-              <Text style={styles.stepSubtitle}>L'adresse de votre studio pour les artistes</Text>
+              <Text style={styles.stepSubtitle}>Commencez à taper pour rechercher l'adresse</Text>
 
               <View style={styles.field}>
-                <Text style={styles.fieldLabel}>Rue</Text>
-                <TextInput value={street} onChangeText={setStreet} placeholder="Ex: 12 rue de la Paix" placeholderTextColor={colors.muted} style={styles.fieldInput} />
+                <Text style={styles.fieldLabel}>Adresse</Text>
+                <TextInput
+                  value={street}
+                  onChangeText={searchPlaces}
+                  placeholder="Ex: 12 rue de la Paix, Lyon"
+                  placeholderTextColor={colors.muted}
+                  style={styles.fieldInput}
+                  onFocus={() => { if (addressSuggestions.length > 0) setShowSuggestions(true); }}
+                />
+                {showSuggestions && addressSuggestions.length > 0 && (
+                  <View style={{ backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: colors.border, marginTop: 4, maxHeight: 200, overflow: 'hidden' }}>
+                    <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled">
+                      {addressSuggestions.map((s) => (
+                        <TouchableOpacity
+                          key={s.placeId}
+                          onPress={() => selectPlace(s.placeId, s.description)}
+                          style={{ paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#F0F0F0' }}
+                        >
+                          <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 14, color: colors.dark }} numberOfLines={2}>{s.description}</Text>
+                        </TouchableOpacity>
+                      ))}
+                    </ScrollView>
+                  </View>
+                )}
               </View>
               <View style={styles.field}>
                 <Text style={styles.fieldLabel}>Ville</Text>
-                <TextInput value={city} onChangeText={setCity} placeholder="Ex: Paris" placeholderTextColor={colors.muted} style={styles.fieldInput} />
+                <TextInput value={city} onChangeText={setCity} placeholder="Rempli automatiquement" placeholderTextColor={colors.muted} style={[styles.fieldInput, city ? { backgroundColor: `${colors.success}08` } : undefined]} editable={!city} />
               </View>
-              <View style={{ flexDirection: 'row' }}>
-                <View style={[styles.field, { flex: 1 }]}>
-                  <Text style={styles.fieldLabel}>Région</Text>
-                  <TextInput value={state} onChangeText={setState} placeholder="Ex: Île-de-France" placeholderTextColor={colors.muted} style={styles.fieldInput} />
-                </View>
-                <View style={[styles.field, { flex: 1, marginLeft: 12 }]}>
-                  <Text style={styles.fieldLabel}>Code postal</Text>
-                  <TextInput value={zipCode} onChangeText={setZipCode} placeholder="75001" placeholderTextColor={colors.muted} style={styles.fieldInput} keyboardType="numeric" />
-                </View>
+              <View style={styles.field}>
+                <Text style={styles.fieldLabel}>Code postal</Text>
+                <TextInput value={zipCode} onChangeText={setZipCode} placeholder="Rempli automatiquement" placeholderTextColor={colors.muted} style={[styles.fieldInput, zipCode ? { backgroundColor: `${colors.success}08` } : undefined]} keyboardType="numeric" editable={!zipCode} />
               </View>
               <View style={styles.field}>
                 <Text style={styles.fieldLabel}>Pays</Text>
-                <TextInput value={country} onChangeText={setCountry} placeholder="France" placeholderTextColor={colors.muted} style={styles.fieldInput} />
+                <TextInput value={country} onChangeText={setCountry} placeholder="France" placeholderTextColor={colors.muted} style={[styles.fieldInput, { backgroundColor: `${colors.success}08` }]} editable={false} />
               </View>
             </View>
           )}
@@ -403,35 +475,55 @@ export default function CreateStudioScreen() {
               <Text style={styles.stepTitle}>Photos du studio</Text>
               <Text style={styles.stepSubtitle}>Ajoutez jusqu'à 15 photos (la 1ère sera la photo principale)</Text>
 
-              <TouchableOpacity onPress={handlePickImages} activeOpacity={0.8} style={styles.addImageBtn}>
-                <Camera size={22} color={colors.primary} />
-                <Text style={styles.addImageBtnText}>Ajouter des photos ({images.length}/15)</Text>
-              </TouchableOpacity>
-
               {images.length > 0 && (
-                <View style={styles.imageGrid}>
-                  {images.map((img, i) => (
-                    <View key={i} style={styles.imageThumb}>
-                      <Image source={{ uri: img.uri }} style={styles.imageThumbImg} resizeMode="cover" />
-                      {i === 0 && (
-                        <View style={styles.mainPhotoLabel}>
-                          <Text style={styles.mainPhotoLabelText}>Principale</Text>
+                <>
+                  <Text style={styles.galleryCount}>{images.length} photo{images.length > 1 ? 's' : ''}</Text>
+                  <View style={styles.imageGrid}>
+                    {images.map((img, i) => {
+                      const isCover = i === 0;
+                      const thumbW = isCover ? THUMB_SIZE * 2 + 8 : THUMB_SIZE;
+                      const thumbH = isCover ? THUMB_SIZE * 1.3 : THUMB_SIZE;
+                      return (
+                        <View key={i} style={[styles.imageThumb, { width: thumbW, height: thumbH }]}>
+                          <Image source={{ uri: img.uri }} style={styles.imageThumbImg} resizeMode="cover" />
+                          {/* Bottom gradient */}
+                          <View style={styles.imageGradient} />
+                          {/* Image number */}
+                          <Text style={styles.imageNumber}>{i + 1}</Text>
+                          {/* Cover badge */}
+                          {isCover && (
+                            <View style={styles.coverBadge}>
+                              <Text style={styles.coverBadgeText}>Principale</Text>
+                            </View>
+                          )}
+                          {/* Delete button */}
+                          <TouchableOpacity onPress={() => handleRemoveImage(i)} style={styles.removeImageBtn}>
+                            <Xmark size={12} color={colors.error} />
+                          </TouchableOpacity>
                         </View>
-                      )}
-                      <TouchableOpacity onPress={() => handleRemoveImage(i)} style={styles.removeImageBtn}>
-                        <Xmark size={12} color="#fff" />
+                      );
+                    })}
+                    {/* Add tile (inline) */}
+                    {images.length < 15 && (
+                      <TouchableOpacity onPress={handlePickImages} activeOpacity={0.8} style={[styles.addImageTile, { width: THUMB_SIZE, height: THUMB_SIZE }]}>
+                        <View style={styles.addTileIconCircle}>
+                          <Plus size={18} color={colors.accent} />
+                        </View>
+                        <Text style={styles.addTileText}>Ajouter</Text>
                       </TouchableOpacity>
-                    </View>
-                  ))}
-                </View>
+                    )}
+                  </View>
+                </>
               )}
 
               {images.length === 0 && (
-                <View style={styles.emptyImages}>
-                  <ImageIcon size={40} color={`${colors.muted}50`} />
-                  <Text style={styles.emptyImagesText}>Aucune photo ajoutée</Text>
+                <TouchableOpacity onPress={handlePickImages} activeOpacity={0.8} style={styles.emptyGalleryTile}>
+                  <View style={styles.addTileIconCircle}>
+                    <Camera size={24} color={colors.accent} />
+                  </View>
+                  <Text style={styles.emptyImagesText}>Ajoutez votre première photo</Text>
                   <Text style={styles.emptyImagesHint}>Les photos augmentent vos chances d'être réservé</Text>
-                </View>
+                </TouchableOpacity>
               )}
             </View>
           )}
@@ -605,51 +697,91 @@ const styles = StyleSheet.create({
   },
   fieldInputMultiline: { minHeight: 100, paddingTop: 12 },
   fieldHint: { fontFamily: 'Satoshi-Regular', fontSize: 11, color: colors.muted, marginTop: 4, textAlign: 'right' },
-  // Images
-  addImageBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: `${colors.primary}10`,
-    borderWidth: 1.5,
-    borderColor: colors.primary,
-    borderStyle: 'dashed',
-    borderRadius: 14,
-    paddingVertical: 16,
-    paddingHorizontal: 20,
-    justifyContent: 'center',
-    marginBottom: 16,
-  },
-  addImageBtnText: { fontFamily: 'Satoshi-Bold', fontSize: 14, color: colors.primary, marginLeft: 10 },
+  // Images - Gallery
+  galleryCount: { fontFamily: 'Satoshi-Medium', fontSize: 13, color: colors.muted, marginBottom: 12 },
   imageGrid: { flexDirection: 'row', flexWrap: 'wrap' },
-  imageThumb: { width: THUMB_SIZE, height: THUMB_SIZE, borderRadius: 10, overflow: 'hidden', position: 'relative', marginRight: 8, marginBottom: 8 },
+  imageThumb: { borderRadius: 12, overflow: 'hidden', position: 'relative', marginRight: 8, marginBottom: 8 },
   imageThumbImg: { width: '100%', height: '100%' },
-  mainPhotoLabel: {
+  imageGradient: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    paddingVertical: 3,
-    alignItems: 'center',
+    height: '40%',
+    backgroundColor: 'transparent',
+    // Simulated gradient via semi-transparent overlay
+    borderBottomLeftRadius: 12,
+    borderBottomRightRadius: 12,
   },
-  mainPhotoLabelText: { fontFamily: 'Satoshi-Bold', fontSize: 9, color: '#fff' },
+  imageNumber: {
+    position: 'absolute',
+    bottom: 6,
+    left: 8,
+    fontFamily: 'Satoshi-Bold',
+    fontSize: 11,
+    color: '#fff',
+    textShadowColor: 'rgba(0,0,0,0.6)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 3,
+  },
+  coverBadge: {
+    position: 'absolute',
+    top: 8,
+    left: 8,
+    backgroundColor: 'rgba(255,255,255,0.85)',
+    borderRadius: 20,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  coverBadgeText: { fontFamily: 'Satoshi-Bold', fontSize: 10, color: colors.dark },
   removeImageBtn: {
     position: 'absolute',
-    top: 4,
-    right: 4,
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    top: 6,
+    right: 6,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: 'rgba(255,255,255,0.9)',
     justifyContent: 'center',
     alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.15,
+    shadowRadius: 3,
+    elevation: 2,
   },
-  emptyImages: {
+  addImageTile: {
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    borderStyle: 'dashed',
+    justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 40,
+    marginRight: 8,
+    marginBottom: 8,
+    backgroundColor: `${colors.muted}06`,
   },
-  emptyImagesText: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.muted, marginTop: 8 },
-  emptyImagesHint: { fontFamily: 'Satoshi-Regular', fontSize: 13, color: colors.subtle, textAlign: 'center', marginTop: 8 },
+  addTileIconCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: `${colors.accent}15`,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  addTileText: { fontFamily: 'Satoshi-Medium', fontSize: 11, color: colors.muted },
+  emptyGalleryTile: {
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    borderStyle: 'dashed',
+    borderRadius: 16,
+    paddingVertical: 40,
+    alignItems: 'center',
+    backgroundColor: `${colors.muted}06`,
+  },
+  emptyImagesText: { fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.muted, marginTop: 10 },
+  emptyImagesHint: { fontFamily: 'Satoshi-Regular', fontSize: 13, color: colors.subtle, textAlign: 'center', marginTop: 6 },
   // Equipment
   selectedEquipments: {
     backgroundColor: `${colors.primary}08`,

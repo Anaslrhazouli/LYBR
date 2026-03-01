@@ -23,7 +23,7 @@ import {
   Alert,
   ActivityIndicator,
 } from 'react-native';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
@@ -43,6 +43,7 @@ import {
   ArrowLeft,
   Lock,
   Check,
+  AlertTriangle,
 } from './icons';
 import type { Slot, Studio } from '../types';
 
@@ -303,6 +304,30 @@ export function BookingModal({ visible, slot, studio, availableSlots = [], onClo
 
     return { start, end, hours, price };
   }, [startIndex, endIndex, timeSlots, slotStart, slotEnd, studio?.priceHour]);
+
+  // Fetch user's existing bookings to check for overlaps
+  const { data: userBookings } = useQuery({
+    queryKey: ['bookings', 'overlap-check'],
+    queryFn: async () => {
+      const res = await apiClient.get('/bookings');
+      return res.data?.bookings || res.data || [];
+    },
+    enabled: visible,
+    staleTime: 1000 * 30,
+  });
+
+  // Check if the selected time overlaps with an existing booking
+  const overlapWarning = useMemo(() => {
+    if (!booking || !userBookings || !Array.isArray(userBookings)) return false;
+    const selStart = booking.start.getTime();
+    const selEnd = booking.end.getTime();
+    return userBookings.some((b: any) => {
+      if (b.status === 'cancelled') return false;
+      const bStart = new Date(b.slotStart).getTime();
+      const bEnd = new Date(b.slotEnd).getTime();
+      return selStart < bEnd && selEnd > bStart;
+    });
+  }, [booking, userBookings]);
 
   // Create checkout session mutation
   const createCheckoutMutation = useMutation({
@@ -636,6 +661,16 @@ export function BookingModal({ visible, slot, studio, availableSlots = [], onClo
                       {formatDuration(booking.hours)}
                     </Text>
                   </View>
+                </View>
+              )}
+
+              {/* Overlap Warning */}
+              {overlapWarning && (
+                <View style={styles.overlapWarning}>
+                  <AlertTriangle size={16} color={colors.warning} />
+                  <Text style={styles.overlapWarningText}>
+                    Attention : vous avez déjà une réservation à ce créneau.
+                  </Text>
                 </View>
               )}
 
@@ -1170,6 +1205,22 @@ const styles = StyleSheet.create({
     fontFamily: 'Satoshi-Bold',
     fontSize: 28,
     color: colors.dark,
+  },
+  overlapWarning: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: `${colors.warning}15`,
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 16,
+  },
+  overlapWarningText: {
+    flex: 1,
+    fontFamily: 'Satoshi-Medium',
+    fontSize: 13,
+    color: colors.warning,
+    marginLeft: 10,
+    lineHeight: 18,
   },
   errorContainer: {
     backgroundColor: `${colors.error}10`,

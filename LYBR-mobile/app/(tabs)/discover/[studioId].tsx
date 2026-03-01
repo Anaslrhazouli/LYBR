@@ -1465,6 +1465,19 @@ export default function StudioDetailScreen() {
           </View>
 
           {/* ===== Reviews ===== */}
+          {(!studio.reviews || studio.reviews.length === 0) && (
+            <View style={{ marginTop: 28, paddingHorizontal: 24 }}>
+              <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.dark, marginBottom: 12 }}>
+                Avis
+              </Text>
+              <View style={{ backgroundColor: `${colors.muted}08`, borderRadius: 14, padding: 24, alignItems: 'center' }}>
+                <Star size={28} color={`${colors.muted}40`} />
+                <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.muted, textAlign: 'center', marginTop: 10 }}>
+                  Sois le premier à partager ton expérience !
+                </Text>
+              </View>
+            </View>
+          )}
           {studio.reviews && studio.reviews.length > 0 && (
             <View style={{ marginTop: 28, paddingHorizontal: 24 }}>
               <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.dark, marginBottom: 16 }}>
@@ -1705,9 +1718,8 @@ export default function StudioDetailScreen() {
               </View>
             </Pressable>
 
-            {/* Favorite */}
-            <Pressable
-              onPress={() => setShowMoreMenu(false)}
+            {/* Favorite — Coming Soon */}
+            <View
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -1718,20 +1730,21 @@ export default function StudioDetailScreen() {
             >
               <View style={{
                 width: 40, height: 40, borderRadius: 20,
-                backgroundColor: `${colors.error}10`,
+                backgroundColor: `${colors.muted}10`,
                 justifyContent: 'center', alignItems: 'center',
+                opacity: 0.4,
               }}>
-                <Heart size={18} color={colors.error} />
+                <Heart size={18} color={colors.muted} />
               </View>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.dark }}>
+              <View style={{ flex: 1, opacity: 0.4 }}>
+                <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.muted }}>
                   Ajouter aux favoris
                 </Text>
                 <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.muted, marginTop: 1 }}>
-                  Retrouver facilement ce studio
+                  Bientôt disponible
                 </Text>
               </View>
-            </Pressable>
+            </View>
 
             {/* Report */}
             <Pressable

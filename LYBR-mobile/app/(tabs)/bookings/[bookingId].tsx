@@ -23,11 +23,12 @@ import {
   Animated,
   Easing,
   StatusBar,
+  Alert as RNAlert,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { format, differenceInHours } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import * as Calendar from 'expo-calendar';
@@ -241,6 +242,35 @@ export default function BookingDetailPage() {
   const showRefundButton = !isSessionEnded &&
     booking?.status === 'confirmed' &&
     booking?.paymentStatus === 'succeeded';
+
+  // Show Cancel button for pending bookings (no payment yet)
+  const showCancelButton = booking?.status === 'pending';
+
+  // Cancel pending booking mutation
+  const cancelMutation = useMutation({
+    mutationFn: async () => {
+      await apiClient.patch(`/bookings/${bookingId}/cancel`);
+    },
+    onSuccess: () => {
+      refetch();
+      queryClient.invalidateQueries({ queryKey: ['bookings'] });
+      showToast({ title: 'Réservation annulée', type: 'success' });
+    },
+    onError: (err: any) => {
+      RNAlert.alert('Erreur', err.response?.data?.message ?? 'Impossible d\'annuler la réservation');
+    },
+  });
+
+  const handleCancelBooking = () => {
+    RNAlert.alert(
+      'Annuler la réservation',
+      'Êtes-vous sûr de vouloir annuler cette demande de réservation ?',
+      [
+        { text: 'Non', style: 'cancel' },
+        { text: 'Oui, annuler', style: 'destructive', onPress: () => cancelMutation.mutate() },
+      ],
+    );
+  };
 
   // Open maps with studio location
   const handleOpenMaps = useCallback(() => {
@@ -598,6 +628,8 @@ export default function BookingDetailPage() {
             accentColor = colors.error;
           }
 
+          const cancelNote = event?.cancelNote;
+
           return (
             <View style={styles.section}>
               <View style={[styles.refundInfoCard, { backgroundColor: accentColor + '10' }]}>
@@ -607,6 +639,11 @@ export default function BookingDetailPage() {
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.refundInfoTitle, { color: accentColor }]}>{title}</Text>
                   {subtitle ? <Text style={styles.refundInfoSubtitle}>{subtitle}</Text> : null}
+                  {cancelNote ? (
+                    <Text style={[styles.refundInfoSubtitle, { marginTop: 6, fontStyle: 'italic' }]}>
+                      « {cancelNote} »
+                    </Text>
+                  ) : null}
                 </View>
               </View>
             </View>
@@ -648,7 +685,7 @@ export default function BookingDetailPage() {
           )}
 
           {showRefundButton && (
-            <Pressable 
+            <Pressable
               style={styles.actionDangerButton}
               onPress={() => setShowRefundModal(true)}
             >
@@ -657,8 +694,25 @@ export default function BookingDetailPage() {
             </Pressable>
           )}
 
-          {/* Show a neutral button if neither review nor refund */}
-          {!showReviewButton && !showRefundButton && (
+          {showCancelButton && (
+            <Pressable
+              style={styles.actionDangerButton}
+              onPress={handleCancelBooking}
+              disabled={cancelMutation.isPending}
+            >
+              {cancelMutation.isPending ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ) : (
+                <>
+                  <AlertTriangle size={16} color="#fff" />
+                  <Text style={styles.actionPrimaryText}>Annuler</Text>
+                </>
+              )}
+            </Pressable>
+          )}
+
+          {/* Show a neutral button if no specific action available */}
+          {!showReviewButton && !showRefundButton && !showCancelButton && (
             <View style={styles.actionPrimaryButton}>
               <Check size={16} color="#fff" />
               <Text style={styles.actionPrimaryText}>{statusConfig.label}</Text>

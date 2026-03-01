@@ -40,6 +40,15 @@ export class BookingsController {
         return this.bookingsService.updateStatus(user.userId, id, dto);
     }
 
+    @Patch(':id/cancel')
+    @Roles(UserRole.artist)
+    cancelByArtist(
+        @CurrentUser() user: RequestUser,
+        @Param('id') id: string,
+    ) {
+        return this.bookingsService.cancelByArtist(user.userId, id);
+    }
+
     @Get()
     findAll(
         @CurrentUser() user: RequestUser,

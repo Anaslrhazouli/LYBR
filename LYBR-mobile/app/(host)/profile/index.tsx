@@ -107,21 +107,32 @@ export default function HostProfileScreen() {
       setCurrentPassword(''); setNewPassword(''); setConfirmPassword('');
     },
     onError: (error: any) => {
-      RNAlert.alert('Erreur', error.response?.data?.message ?? 'Échec de la modification');
+      const msg = error.response?.data?.message;
+      RNAlert.alert('Erreur', Array.isArray(msg) ? msg[0] : (msg ?? 'Échec de la modification'));
     },
   });
 
+  // Password strength rules
+  const passwordRules = [
+    { label: '8 caractères minimum', met: newPassword.length >= 8 },
+    { label: '1 majuscule', met: /[A-Z]/.test(newPassword) },
+    { label: '1 chiffre', met: /\d/.test(newPassword) },
+    { label: '1 caractère spécial', met: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(newPassword) },
+  ];
+  const allRulesMet = passwordRules.every((r) => r.met);
+  const passwordsMatch = newPassword === confirmPassword && confirmPassword.length > 0;
+
   const handleChangePassword = () => {
-    if (!currentPassword || !newPassword || !confirmPassword) {
-      RNAlert.alert('Erreur', 'Veuillez remplir tous les champs');
+    if (!currentPassword) {
+      RNAlert.alert('Erreur', 'Veuillez entrer votre mot de passe actuel');
       return;
     }
-    if (newPassword !== confirmPassword) {
+    if (!allRulesMet) {
+      RNAlert.alert('Erreur', 'Le mot de passe ne respecte pas tous les critères');
+      return;
+    }
+    if (!passwordsMatch) {
       RNAlert.alert('Erreur', 'Les mots de passe ne correspondent pas');
-      return;
-    }
-    if (newPassword.length < 6) {
-      RNAlert.alert('Erreur', 'Le mot de passe doit contenir au moins 6 caractères');
       return;
     }
     changePasswordMutation.mutate({ oldPassword: currentPassword, newPassword });
@@ -296,27 +307,42 @@ export default function HostProfileScreen() {
                   <Xmark size={22} color={colors.muted} />
                 </Pressable>
               </View>
-              {/* gap: 16 replaced with marginTop: 16 on 2nd and subsequent children (index > 0) */}
               <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 12 }}>
-                {['Mot de passe actuel', 'Nouveau mot de passe', 'Confirmer le mot de passe'].map((label, i) => (
-                  <View key={i} style={i > 0 ? { marginTop: 16 } : undefined}>
-                    <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.dark, marginBottom: 8 }}>{label}</Text>
-                    <TextInput
-                      value={i === 0 ? currentPassword : i === 1 ? newPassword : confirmPassword}
-                      onChangeText={i === 0 ? setCurrentPassword : i === 1 ? setNewPassword : setConfirmPassword}
-                      secureTextEntry
-                      placeholder="••••••••"
-                      placeholderTextColor={colors.muted}
-                      style={{ backgroundColor: '#F5F5F5', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, fontFamily: 'Satoshi-Regular', fontSize: 16, color: colors.dark }}
-                    />
-                  </View>
-                ))}
+                <View>
+                  <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.dark, marginBottom: 8 }}>Mot de passe actuel</Text>
+                  <TextInput value={currentPassword} onChangeText={setCurrentPassword} secureTextEntry placeholder="••••••••" placeholderTextColor={colors.muted} style={{ backgroundColor: '#F5F5F5', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, fontFamily: 'Satoshi-Regular', fontSize: 16, color: colors.dark }} />
+                </View>
+                <View style={{ marginTop: 16 }}>
+                  <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.dark, marginBottom: 8 }}>Nouveau mot de passe</Text>
+                  <TextInput value={newPassword} onChangeText={setNewPassword} secureTextEntry placeholder="••••••••" placeholderTextColor={colors.muted} style={{ backgroundColor: '#F5F5F5', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, fontFamily: 'Satoshi-Regular', fontSize: 16, color: colors.dark }} />
+                  {newPassword.length > 0 && (
+                    <View style={{ marginTop: 10 }}>
+                      {passwordRules.map((rule) => (
+                        <View key={rule.label} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
+                          {rule.met ? (
+                            <Check size={14} color={colors.success} />
+                          ) : (
+                            <Xmark size={14} color={colors.error} />
+                          )}
+                          <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: rule.met ? colors.success : colors.error, marginLeft: 6 }}>{rule.label}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  )}
+                </View>
+                <View style={{ marginTop: 16 }}>
+                  <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 14, color: colors.dark, marginBottom: 8 }}>Confirmer le mot de passe</Text>
+                  <TextInput value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry placeholder="••••••••" placeholderTextColor={colors.muted} style={{ backgroundColor: '#F5F5F5', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, fontFamily: 'Satoshi-Regular', fontSize: 16, color: colors.dark }} />
+                  {confirmPassword.length > 0 && !passwordsMatch && (
+                    <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 12, color: colors.error, marginTop: 4 }}>Les mots de passe ne correspondent pas</Text>
+                  )}
+                </View>
                 <Button
                   variant="accent"
                   size="lg"
                   fullWidth
                   loading={changePasswordMutation.isPending}
-                  disabled={changePasswordMutation.isPending}
+                  disabled={changePasswordMutation.isPending || !allRulesMet || !passwordsMatch || !currentPassword}
                   onPress={handleChangePassword}
                   style={{ marginTop: 24, marginBottom: 20, borderRadius: 14 }}
                 >

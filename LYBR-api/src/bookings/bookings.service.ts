@@ -267,7 +267,7 @@ export class BookingsService {
                         type: 'declined',
                         cancelledBy: 'host',
                         timestamp: new Date().toISOString(),
-                        ...(dto.reason && { cancelNote: dto.reason }),
+                        ...(dto.cancelNote && { cancelNote: dto.cancelNote }),
                     },
                 ],
             };
@@ -299,6 +299,60 @@ export class BookingsService {
                 'host',
             );
         }
+
+        return updatedBooking;
+    }
+
+    /**
+     * Cancel a booking as the artist (only pending bookings).
+     */
+    async cancelByArtist(artistId: string, bookingId: string) {
+        const booking = await this.prisma.booking.findUnique({
+            where: { id: bookingId },
+            include: { studio: true },
+        });
+
+        if (!booking) {
+            throw new NotFoundException(`Booking with ID ${bookingId} not found`);
+        }
+
+        if (booking.artistId !== artistId) {
+            throw new ForbiddenException(
+                'You are not authorized to cancel this booking',
+            );
+        }
+
+        if (booking.status !== BookingStatus.pending) {
+            throw new BadRequestException(
+                'Only pending bookings can be cancelled by the artist. For confirmed bookings, use the refund flow.',
+            );
+        }
+
+        const updatedBooking = await this.prisma.booking.update({
+            where: { id: bookingId },
+            data: {
+                status: BookingStatus.cancelled,
+                paymentHistory: {
+                    events: [
+                        ...((booking as any).paymentHistory?.events ?? []),
+                        {
+                            type: 'cancelled',
+                            cancelledBy: 'artist',
+                            timestamp: new Date().toISOString(),
+                        },
+                    ],
+                },
+            },
+        });
+
+        // Notify host about cancellation
+        await this.notificationsService.notifyBookingCancelled(
+            booking.hostId,
+            booking.studio.name,
+            booking.id,
+            booking.studioId,
+            'artist',
+        );
 
         return updatedBooking;
     }

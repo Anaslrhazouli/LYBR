@@ -106,7 +106,7 @@ function BookingsBoard() {
   });
 
   const refundMutation = useMutation({
-    mutationFn: ({ bookingId, reason }) => apiClient.post('/payments/refund', { bookingId, ...(reason && { reason }) }),
+    mutationFn: ({ bookingId, cancelNote }) => apiClient.post('/payments/refund', { bookingId, ...(cancelNote && { cancelNote }) }),
     onMutate: ({ bookingId }) => {
       setRefundError(null);
       setProcessingRefundId(bookingId);
@@ -511,7 +511,7 @@ function BookingsBoard() {
         }}
         booking={refundBooking}
         userRole={user.role}
-        onConfirm={(bookingId, reason) => refundMutation.mutate({ bookingId, reason })}
+        onConfirm={(bookingId, cancelNote) => refundMutation.mutate({ bookingId, cancelNote })}
         isProcessing={refundMutation.isPending}
         error={refundError}
       />

@@ -70,17 +70,17 @@ function getNotificationIcon(type: string) {
   const size = 18;
   switch (normalized) {
     case 'booking_request':
-      return { icon: <CalendarPlus size={size} color={colors.primary} />, bg: `${colors.primary}12` };
+      return { icon: <CalendarPlus size={size} color={colors.dark} />, bg: `${colors.accent}26` };
     case 'booking_confirmed':
-      return { icon: <CircleCheck size={size} color={colors.success} />, bg: `${colors.success}12` };
+      return { icon: <CircleCheck size={size} color={colors.success} />, bg: `${colors.success}26` };
     case 'booking_cancelled':
-      return { icon: <CircleXmark size={size} color={colors.error} />, bg: `${colors.error}12` };
+      return { icon: <CircleXmark size={size} color={colors.error} />, bg: `${colors.error}26` };
     case 'review_received':
-      return { icon: <Star size={size} color={colors.warning} />, bg: `${colors.warning}12` };
+      return { icon: <Star size={size} color={colors.warning} />, bg: `${colors.warning}26` };
     case 'payout_processed':
-      return { icon: <CircleCheck size={size} color={colors.info} />, bg: `${colors.info}12` };
+      return { icon: <CircleCheck size={size} color={colors.success} />, bg: `${colors.success}26` };
     default:
-      return { icon: <Bell size={size} color={colors.muted} />, bg: `${colors.muted}12` };
+      return { icon: <Bell size={size} color={colors.muted} />, bg: `${colors.muted}15` };
   }
 }
 
@@ -104,28 +104,30 @@ function NotificationItem({ notification, onPress }: { notification: Notificatio
 
   return (
     <Pressable onPress={onPress} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 20, backgroundColor: isUnread ? `${colors.accent}04` : 'transparent' }}>
-        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: bg, justifyContent: 'center', alignItems: 'center' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 20, backgroundColor: isUnread ? `${colors.accent}0D` : 'transparent' }}>
+        <View style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: bg, justifyContent: 'center', alignItems: 'center' }}>
           {icon}
         </View>
         <View style={{ flex: 1, marginLeft: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text style={{ fontFamily: isUnread ? 'Satoshi-Bold' : 'Satoshi-Medium', fontSize: 14, color: colors.dark, flex: 1 }} numberOfLines={1}>
-              {content.title}
-            </Text>
-            <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 11, color: colors.muted, marginLeft: 8 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+              <Text style={{ fontFamily: isUnread ? 'Satoshi-Bold' : 'Satoshi-Medium', fontSize: 14, color: isUnread ? colors.dark : `${colors.dark}B3`, flex: 1 }} numberOfLines={1}>
+                {content.title}
+              </Text>
+              {isUnread && (
+                <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: colors.error, marginLeft: 6 }} />
+              )}
+            </View>
+            <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 11, color: `${colors.muted}99`, marginLeft: 8 }}>
               {formatTimeAgo(new Date(notification.createdAt))}
             </Text>
           </View>
           {content.message ? (
-            <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 13, color: colors.muted, marginTop: 2 }} numberOfLines={1}>
+            <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 13, color: `${colors.muted}CC`, marginTop: 2 }} numberOfLines={1}>
               {content.message}
             </Text>
           ) : null}
         </View>
-        {isUnread && (
-          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accent, marginLeft: 8 }} />
-        )}
       </View>
     </Pressable>
   );
@@ -134,7 +136,7 @@ function NotificationItem({ notification, onPress }: { notification: Notificatio
 function NotificationSkeleton() {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 20 }}>
-      <Skeleton width={40} height={40} borderRadius={12} />
+      <Skeleton width={40} height={40} borderRadius={14} />
       <View style={{ flex: 1, marginLeft: 12 }}>
         <Skeleton width="60%" height={14} borderRadius={4} />
         <Skeleton width="80%" height={12} borderRadius={4} style={{ marginTop: 6 }} />
@@ -180,12 +182,12 @@ export default function HostNotificationsScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: '#FFFFFF' }} edges={['top']}>
       <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16, borderBottomWidth: 1, borderBottomColor: '#F0F0F0' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <View>
-            <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 28, color: colors.dark }}>Notifications</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text style={{ fontFamily: 'Poppins-SemiBold', fontSize: 24, color: colors.dark }}>Notifications</Text>
             {unreadCount > 0 && (
-              <Text style={{ fontFamily: 'Satoshi-Regular', fontSize: 13, color: colors.muted, marginTop: 2 }}>
-                {unreadCount} non lue{unreadCount > 1 ? 's' : ''}
-              </Text>
+              <View style={{ backgroundColor: colors.accent, borderRadius: 12, paddingHorizontal: 8, paddingVertical: 2, marginLeft: 10 }}>
+                <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 11, color: colors.dark }}>{unreadCount}</Text>
+              </View>
             )}
           </View>
           {unreadCount > 0 && (

@@ -130,9 +130,22 @@ export default function StudioDetailScreen() {
 
   const [currentImage, setCurrentImage] = useState(0);
   const [showAddSlotModal, setShowAddSlotModal] = useState(false);
+  // Smart defaults: next full hour (or 09:00 if past 23:xx)
+  const _getSmartDefaults = () => {
+    const now = new Date();
+    let startH = now.getHours() + 1;
+    if (startH > 23) startH = 9;
+    const endH = Math.min(startH + 2, 23);
+    return {
+      start: `${String(startH).padStart(2, '0')}:00`,
+      end: `${String(endH).padStart(2, '0')}:00`,
+    };
+  };
+  const _defaults = _getSmartDefaults();
+
   const [slotDate, setSlotDate] = useState(_todayStr);
-  const [slotStart, setSlotStart] = useState('09:00');
-  const [slotEnd, setSlotEnd] = useState('11:00');
+  const [slotStart, setSlotStart] = useState(_defaults.start);
+  const [slotEnd, setSlotEnd] = useState(_defaults.end);
   const [calYear, setCalYear] = useState(_today.getFullYear());
   const [calMonth, setCalMonth] = useState(_today.getMonth());
   const [showStartPicker, setShowStartPicker] = useState(false);
@@ -187,8 +200,9 @@ export default function StudioDetailScreen() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['studio-detail', studioId] });
       setShowAddSlotModal(false);
-      setSlotStart('09:00');
-      setSlotEnd('11:00');
+      const defaults = _getSmartDefaults();
+      setSlotStart(defaults.start);
+      setSlotEnd(defaults.end);
     },
     onError: (error: any) => {
       RNAlert.alert('Erreur', error.response?.data?.message ?? 'Impossible d\'ajouter le créneau');
@@ -213,9 +227,17 @@ export default function StudioDetailScreen() {
       RNAlert.alert('Erreur', 'Veuillez sélectionner une date');
       return;
     }
-    const start = new Date(`${slotDate}T${slotStart}:00`).toISOString();
-    const end = new Date(`${slotDate}T${slotEnd}:00`).toISOString();
-    addSlotMutation.mutate({ start, end });
+    const start = new Date(`${slotDate}T${slotStart}:00`);
+    const end = new Date(`${slotDate}T${slotEnd}:00`);
+    if (start <= new Date()) {
+      RNAlert.alert('Erreur', 'Ce créneau est dans le passé');
+      return;
+    }
+    if (end <= start) {
+      RNAlert.alert('Erreur', 'L\'heure de fin doit être après l\'heure de début');
+      return;
+    }
+    addSlotMutation.mutate({ start: start.toISOString(), end: end.toISOString() });
   };
 
   const handleDeleteSlot = (slot: Slot) => {
@@ -358,7 +380,7 @@ export default function StudioDetailScreen() {
           )}
 
           {/* Rating */}
-          {studio.rating != null && (
+          {studio.rating != null && studio.rating > 0 ? (
             <View style={styles.ratingRow}>
               <Star size={14} color={colors.warning} />
               <Text style={styles.ratingText}>{studio.rating.toFixed(1)}</Text>
@@ -366,6 +388,8 @@ export default function StudioDetailScreen() {
                 <Text style={styles.ratingCount}>({studio._count.reviews} avis)</Text>
               )}
             </View>
+          ) : (
+            <Text style={styles.ratingCount}>Aucun avis pour le moment.</Text>
           )}
 
           {/* Description */}

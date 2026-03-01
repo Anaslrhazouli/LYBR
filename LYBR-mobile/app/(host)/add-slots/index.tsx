@@ -108,8 +108,20 @@ export default function AddSlotsScreen() {
     `${today.getFullYear()}-${padDate(today.getMonth() + 1)}-${padDate(today.getDate())}`
   );
   const [selectedStudioId, setSelectedStudioId] = useState<string | null>(null);
-  const [startTime, setStartTime] = useState('09:00');
-  const [endTime, setEndTime] = useState('11:00');
+  // Smart defaults: next full hour for start, +2h for end
+  const [startTime, setStartTime] = useState(() => {
+    const now = new Date();
+    const nextHour = now.getMinutes() > 0 ? now.getHours() + 1 : now.getHours();
+    if (nextHour >= 23) return '09:00';
+    return `${String(nextHour).padStart(2, '0')}:00`;
+  });
+  const [endTime, setEndTime] = useState(() => {
+    const now = new Date();
+    const nextHour = now.getMinutes() > 0 ? now.getHours() + 1 : now.getHours();
+    if (nextHour >= 23) return '11:00';
+    const endHour = Math.min(nextHour + 2, 23);
+    return `${String(endHour).padStart(2, '0')}:30`;
+  });
   const [showStartPicker, setShowStartPicker] = useState(false);
   const [showEndPicker, setShowEndPicker] = useState(false);
   const [showStudioPicker, setShowStudioPicker] = useState(false);
@@ -195,9 +207,14 @@ export default function AddSlotsScreen() {
     }
     // Build as local time, then convert to UTC ISO string so the server
     // stores the correct UTC value and displays it back in local time.
-    const start = new Date(`${selectedDate}T${startTime}:00`).toISOString();
-    const end = new Date(`${selectedDate}T${endTime}:00`).toISOString();
-    addSlotMutation.mutate({ studioId: selectedStudioId, start, end });
+    const start = new Date(`${selectedDate}T${startTime}:00`);
+    const end = new Date(`${selectedDate}T${endTime}:00`);
+    // Validate slot is not in the past
+    if (start <= new Date()) {
+      RNAlert.alert('Erreur', 'Ce créneau est dans le passé');
+      return;
+    }
+    addSlotMutation.mutate({ studioId: selectedStudioId, start: start.toISOString(), end: end.toISOString() });
   };
 
   const handleDeleteSlot = (slot: Slot) => {

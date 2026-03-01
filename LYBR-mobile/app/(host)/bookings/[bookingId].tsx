@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import {
   View,
   Text,
@@ -8,6 +8,11 @@ import {
   StyleSheet,
   Alert as RNAlert,
   ActivityIndicator,
+  TextInput,
+  Modal,
+  Pressable,
+  Platform,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
@@ -144,36 +149,48 @@ export default function HostBookingDetailScreen() {
     staleTime: 1000 * 60,
   });
 
+  const [showDeclineModal, setShowDeclineModal] = useState(false);
+  const [declineReason, setDeclineReason] = useState('');
+
   const updateStatusMutation = useMutation({
-    mutationFn: async (status: string) => {
-      await apiClient.patch(`/bookings/${bookingId}/status`, { status });
+    mutationFn: async ({ status, cancelNote }: { status: string; cancelNote?: string }) => {
+      await apiClient.patch(`/bookings/${bookingId}/status`, { status, cancelNote });
     },
-    onSuccess: (_, status) => {
+    onSuccess: (_, { status }) => {
+      setShowDeclineModal(false);
+      setDeclineReason('');
       queryClient.invalidateQueries({ queryKey: ['host-booking-detail', bookingId] });
       queryClient.invalidateQueries({ queryKey: ['host-bookings'] });
       RNAlert.alert(
         'Succès',
-        status === 'confirmed' ? 'Réservation approuvée !' : 'Réservation refusée',
+        status === 'confirmed' ? 'Réservation approuvée !' : 'Réservation annulée',
         [{ text: 'OK', onPress: () => router.back() }]
       );
     },
     onError: (error: any) => {
-      RNAlert.alert('Erreur', error.response?.data?.message ?? 'Impossible de mettre à jour');
+      const msg = error.response?.data?.message;
+      RNAlert.alert('Erreur', Array.isArray(msg) ? msg[0] : (msg ?? 'Impossible de mettre à jour'));
     },
   });
 
   const handleApprove = () => {
     RNAlert.alert('Approuver', 'Confirmer l\'approbation de cette réservation ?', [
       { text: 'Annuler', style: 'cancel' },
-      { text: 'Approuver', onPress: () => updateStatusMutation.mutate('confirmed') },
+      { text: 'Approuver', onPress: () => updateStatusMutation.mutate({ status: 'confirmed' }) },
     ]);
   };
 
   const handleDecline = () => {
-    RNAlert.alert('Refuser', 'Refuser cette réservation ? L\'artiste sera notifié.', [
-      { text: 'Annuler', style: 'cancel' },
-      { text: 'Refuser', style: 'destructive', onPress: () => updateStatusMutation.mutate('cancelled') },
-    ]);
+    setDeclineReason('');
+    setShowDeclineModal(true);
+  };
+
+  const handleConfirmDecline = () => {
+    if (!declineReason.trim()) {
+      RNAlert.alert('Raison requise', 'Veuillez indiquer la raison de l\'annulation.');
+      return;
+    }
+    updateStatusMutation.mutate({ status: 'cancelled', cancelNote: declineReason.trim() });
   };
 
   if (isLoading) {
@@ -219,6 +236,7 @@ export default function HostBookingDetailScreen() {
 
   const statusCfg = STATUS_CONFIG[booking.status] ?? STATUS_CONFIG.pending;
   const isPending = booking.status === 'pending';
+  const isConfirmed = booking.status === 'confirmed';
   const duration = Math.round(
     ((new Date(booking.slotEnd).getTime() - new Date(booking.slotStart).getTime()) / 3600000) * 10
   ) / 10;
@@ -375,6 +393,37 @@ export default function HostBookingDetailScreen() {
           </View>
         )}
 
+        {/* Cancel confirmed booking */}
+        {isConfirmed && (
+          <View style={{ paddingHorizontal: 16, marginTop: 16 }}>
+            <View style={[styles.actionsCard, { borderColor: `${colors.error}30` }]}>
+              <View style={styles.actionsHeader}>
+                <View style={[styles.actionsIconWrap, { backgroundColor: `${colors.error}15` }]}>
+                  <CircleXmark size={18} color={colors.error} />
+                </View>
+                <View style={{ flex: 1, marginLeft: 12 }}>
+                  <Text style={[styles.actionsTitle, { color: colors.error }]}>Annuler la réservation</Text>
+                  <Text style={styles.actionsSub}>
+                    L'artiste sera remboursé intégralement
+                  </Text>
+                </View>
+              </View>
+              <TouchableOpacity
+                onPress={handleDecline}
+                disabled={updateStatusMutation.isPending}
+                activeOpacity={0.85}
+                style={{ paddingVertical: 14, borderRadius: 14, backgroundColor: colors.error, alignItems: 'center' }}
+              >
+                {updateStatusMutation.isPending ? (
+                  <ActivityIndicator color="#fff" size="small" />
+                ) : (
+                  <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 15, color: '#fff' }}>Annuler cette réservation</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+
         {/* Artist Review */}
         {booking.review && (
           <View style={[styles.section, { marginTop: 16 }]}>
@@ -471,6 +520,57 @@ export default function HostBookingDetailScreen() {
         })()}
 
       </ScrollView>
+
+      {/* Decline Reason Modal */}
+      <Modal
+        visible={showDeclineModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowDeclineModal(false)}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={declineStyles.overlay}
+        >
+          <Pressable style={declineStyles.backdrop} onPress={() => { if (!updateStatusMutation.isPending) setShowDeclineModal(false); }} />
+          <View style={declineStyles.card}>
+            <Text style={declineStyles.title}>{isConfirmed ? 'Annuler la réservation' : 'Refuser la réservation'}</Text>
+            <Text style={declineStyles.subtitle}>
+              {isConfirmed
+                ? 'Veuillez indiquer la raison de l\'annulation. L\'artiste sera remboursé intégralement.'
+                : 'Veuillez indiquer la raison de l\'annulation. L\'artiste sera notifié.'}
+            </Text>
+            <TextInput
+              style={declineStyles.input}
+              placeholder="Ex : Studio indisponible à cette date..."
+              placeholderTextColor={colors.muted}
+              value={declineReason}
+              onChangeText={setDeclineReason}
+              multiline
+              numberOfLines={3}
+              textAlignVertical="top"
+              autoFocus
+            />
+            <View style={declineStyles.actions}>
+              <TouchableOpacity
+                style={declineStyles.cancelBtn}
+                onPress={() => setShowDeclineModal(false)}
+              >
+                <Text style={declineStyles.cancelBtnText}>Retour</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[declineStyles.confirmBtn, (!declineReason.trim() || updateStatusMutation.isPending) && { opacity: 0.4 }]}
+                onPress={handleConfirmDecline}
+                disabled={updateStatusMutation.isPending || !declineReason.trim()}
+              >
+                <Text style={declineStyles.confirmBtnText}>
+                  {updateStatusMutation.isPending ? 'Traitement...' : 'Confirmer'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -700,4 +800,76 @@ const styles = StyleSheet.create({
   errorTitle: { fontFamily: 'Satoshi-Bold', fontSize: 20, color: colors.dark, textAlign: 'center' },
   errorBtn: { marginTop: 20, backgroundColor: colors.primary, paddingHorizontal: 28, paddingVertical: 12, borderRadius: 12 },
   errorBtnText: { fontFamily: 'Satoshi-Bold', fontSize: 15, color: '#fff' },
+});
+
+const declineStyles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  backdrop: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+  },
+  card: {
+    width: '85%',
+    backgroundColor: '#fff',
+    borderRadius: 20,
+    padding: 24,
+  },
+  title: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 18,
+    color: colors.dark,
+    marginBottom: 6,
+  },
+  subtitle: {
+    fontFamily: 'Satoshi-Regular',
+    fontSize: 13,
+    color: colors.muted,
+    lineHeight: 18,
+    marginBottom: 16,
+  },
+  input: {
+    fontFamily: 'Satoshi-Regular',
+    fontSize: 14,
+    color: colors.dark,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 12,
+    padding: 14,
+    minHeight: 90,
+    backgroundColor: '#F9FAFB',
+    marginBottom: 20,
+  },
+  actions: {
+    flexDirection: 'row',
+  },
+  cancelBtn: {
+    flex: 1,
+    paddingVertical: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    marginRight: 10,
+  },
+  cancelBtnText: {
+    fontFamily: 'Satoshi-Medium',
+    fontSize: 14,
+    color: colors.muted,
+  },
+  confirmBtn: {
+    flex: 1,
+    paddingVertical: 14,
+    borderRadius: 12,
+    backgroundColor: colors.error,
+    alignItems: 'center',
+  },
+  confirmBtnText: {
+    fontFamily: 'Satoshi-Bold',
+    fontSize: 14,
+    color: '#fff',
+  },
 });

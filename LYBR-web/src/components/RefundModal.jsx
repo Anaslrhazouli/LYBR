@@ -14,7 +14,7 @@ import { Xmark, AlertTriangle, CheckCircle } from './icons';
 function RefundModal({ isOpen, onClose, booking, userRole, onConfirm, isProcessing, error }) {
   const { t } = useTranslation();
   const [confirmed, setConfirmed] = useState(false);
-  const [reason, setReason] = useState('');
+  const [cancelNote, setCancelNote] = useState('');
 
   // Calculate refund percentage for artists based on time until booking
   const refundInfo = useMemo(() => {
@@ -62,13 +62,13 @@ function RefundModal({ isOpen, onClose, booking, userRole, onConfirm, isProcessi
 
   const handleConfirm = () => {
     if (!confirmed && userRole === 'artist') return;
-    if (userRole === 'host' && !reason.trim()) return;
-    onConfirm(booking.id, reason.trim() || undefined);
+    if (userRole === 'host' && !cancelNote.trim()) return;
+    onConfirm(booking.id, cancelNote.trim() || undefined);
   };
 
   const handleClose = () => {
     setConfirmed(false);
-    setReason('');
+    setCancelNote('');
     onClose();
   };
 
@@ -170,8 +170,8 @@ function RefundModal({ isOpen, onClose, booking, userRole, onConfirm, isProcessi
                   {t('bookings.cancellationReason')} <span className="text-coral">*</span>
                 </label>
                 <textarea
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
+                  value={cancelNote}
+                  onChange={(e) => setCancelNote(e.target.value)}
                   placeholder={t('bookings.cancellationReasonPlaceholder')}
                   className="w-full rounded-lg border border-ink/15 px-3 py-2 text-sm resize-none focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary"
                   rows={3}
@@ -276,7 +276,7 @@ function RefundModal({ isOpen, onClose, booking, userRole, onConfirm, isProcessi
           <Button
             variant="danger"
             onClick={handleConfirm}
-            disabled={isProcessing || (userRole === 'artist' && !confirmed) || (userRole === 'host' && !reason.trim())}
+            disabled={isProcessing || (userRole === 'artist' && !confirmed) || (userRole === 'host' && !cancelNote.trim())}
             className="flex-1 rounded-lg! normal-case! tracking-normal!"
           >
             {isProcessing
