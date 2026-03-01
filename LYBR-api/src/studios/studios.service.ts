@@ -89,11 +89,12 @@ export class StudiosService {
       };
     }
 
-    // Search filter (name or description)
+    // Search filter (name, description, or city)
     if (filters?.search) {
       where.OR = [
         { name: { contains: filters.search, mode: 'insensitive' } },
         { description: { contains: filters.search, mode: 'insensitive' } },
+        { address: { path: ['city'], string_contains: filters.search } },
       ];
     }
 
