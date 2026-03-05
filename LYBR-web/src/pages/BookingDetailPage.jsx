@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { getDateLocale } from '../i18n';
 import { apiClient } from '../lib/apiClient';
 import { useAuth } from '../context/AuthContext';
-import { Button, Card, ConfirmDialog } from '../components/ui';
+import { Button, Card } from '../components/ui';
 import {
   ArrowLeft,
   CalendarDays,
@@ -28,13 +28,6 @@ import RefundModal from '../components/RefundModal';
 import ReviewModal from '../components/ReviewModal';
 
 const statusConfig = {
-  pending: {
-    bg: 'bg-warning/15',
-    text: 'text-amber-600',
-    border: 'border-warning/30',
-    icon: Clock,
-    key: 'pending',
-  },
   confirmed: {
     bg: 'bg-emerald-50',
     text: 'text-emerald-600',
@@ -67,8 +60,6 @@ function BookingDetailPage() {
   const [refundBooking, setRefundBooking] = useState(null);
   const [refundError, setRefundError] = useState(null);
   const [reviewBooking, setReviewBooking] = useState(null);
-  const [showDeclineConfirm, setShowDeclineConfirm] = useState(false);
-
   const { data: booking, isLoading, isError } = useQuery({
     queryKey: ['booking', bookingId],
     queryFn: async () => {
@@ -76,15 +67,6 @@ function BookingDetailPage() {
       return data;
     },
     enabled: Boolean(bookingId),
-  });
-
-  const statusMutation = useMutation({
-    mutationFn: ({ status }) =>
-      apiClient.patch(`/bookings/${bookingId}/status`, { status }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['booking', bookingId] });
-      queryClient.invalidateQueries({ queryKey: ['bookings'] });
-    },
   });
 
   const refundMutation = useMutation({
@@ -132,7 +114,7 @@ function BookingDetailPage() {
     );
   }
 
-  const status = statusConfig[booking.status] || statusConfig.pending;
+  const status = statusConfig[booking.status] || statusConfig.confirmed;
   const StatusIcon = status.icon;
   const isHost = user.role === 'host';
   const isArtist = user.role === 'artist';
@@ -507,48 +489,6 @@ function BookingDetailPage() {
             </Card.Body>
           </Card>
 
-          {/* Action Card — Host pending */}
-          {booking.status === 'pending' && isHost && (
-            <div className="rounded-3xl border-2 border-primary/20 bg-primary/5 p-6 space-y-4">
-              <div>
-                <p className="text-sm font-bold text-dark">
-                  {t('bookings.detail.actionRequired')}
-                </p>
-                <p className="text-xs text-muted mt-1">
-                  {t('bookings.detail.awaitingConfirmation')}
-                </p>
-              </div>
-              <div className="flex gap-3">
-                <Button
-                  variant="accent"
-                  size="md"
-                  className="flex-1 rounded-xl! normal-case! tracking-normal!"
-                  onClick={() => statusMutation.mutate({ status: 'confirmed' })}
-                  disabled={statusMutation.isPending}
-                >
-                  {statusMutation.isPending ? (
-                    <Spinner className="w-4 h-4" />
-                  ) : (
-                    <>
-                      <CheckCircle className="w-4 h-4 mr-2" />
-                      {t('bookings.detail.approve')}
-                    </>
-                  )}
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="md"
-                  className="flex-1 rounded-xl! normal-case! tracking-normal! border-coral! text-coral! hover:bg-coral/10!"
-                  onClick={() => setShowDeclineConfirm(true)}
-                  disabled={statusMutation.isPending}
-                >
-                  <CircleXmark className="w-4 h-4 mr-2" />
-                  {t('bookings.detail.decline')}
-                </Button>
-              </div>
-            </div>
-          )}
-
           {/* Cancel Button (confirmed, upcoming) */}
           {booking.status === 'confirmed' &&
             isUpcoming &&
@@ -610,16 +550,6 @@ function BookingDetailPage() {
         />
       )}
 
-      <ConfirmDialog
-        isOpen={showDeclineConfirm}
-        onClose={() => setShowDeclineConfirm(false)}
-        onConfirm={() => {
-          statusMutation.mutate({ status: 'cancelled' });
-          setShowDeclineConfirm(false);
-        }}
-        title={t('confirm.declineBooking')}
-        isProcessing={statusMutation.isPending}
-      />
     </section>
   );
 }

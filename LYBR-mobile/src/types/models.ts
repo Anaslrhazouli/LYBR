@@ -61,7 +61,7 @@ export interface Slot {
   createdAt?: string;
 }
 
-export type BookingStatus = 'pending' | 'confirmed' | 'cancelled' | 'refunded';
+export type BookingStatus = 'confirmed' | 'cancelled' | 'refunded';
 
 export interface Booking {
   id: string;

@@ -28,7 +28,6 @@ import {
   LocationDot,
   MoneyBill,
   Star,
-  CheckCircle,
   Xmark,
   Plus,
   Building,
@@ -104,7 +103,6 @@ interface BookingSummary {
 }
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
-  pending: { label: 'En attente', color: colors.warning, bg: `${colors.warning}15` },
   confirmed: { label: 'Confirmée', color: colors.success, bg: `${colors.success}15` },
   cancelled: { label: 'Annulée', color: colors.error, bg: `${colors.error}15` },
   refunded: { label: 'Remboursée', color: colors.muted, bg: `${colors.muted}15` },
@@ -209,19 +207,6 @@ export default function StudioDetailScreen() {
     },
   });
 
-  const updateBookingStatusMutation = useMutation({
-    mutationFn: async ({ bookingId, status }: { bookingId: string; status: string }) => {
-      await apiClient.patch(`/bookings/${bookingId}/status`, { status });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['studio-bookings', studioId] });
-      queryClient.invalidateQueries({ queryKey: ['host-bookings'] });
-    },
-    onError: (error: any) => {
-      RNAlert.alert('Erreur', error.response?.data?.message ?? 'Impossible de mettre à jour la réservation');
-    },
-  });
-
   const handleAddSlot = () => {
     if (!slotDate) {
       RNAlert.alert('Erreur', 'Veuillez sélectionner une date');
@@ -295,7 +280,6 @@ export default function StudioDetailScreen() {
   const images = studio.images ?? [];
   const slots = studio.slots ?? [];
   const equipments = studio.equipments ?? [];
-  const pendingBookings = bookings?.filter(b => b.status === 'pending') ?? [];
   const confirmedBookings = bookings?.filter(b => b.status === 'confirmed') ?? [];
 
   // Calendar helpers for the add-slot modal
@@ -416,50 +400,6 @@ export default function StudioDetailScreen() {
               <Text style={[styles.quickActionText, { color: colors.dark }]}>Voir réservations</Text>
             </TouchableOpacity>
           </View>
-
-          {/* Pending Bookings */}
-          {pendingBookings.length > 0 && (
-            <View style={styles.section}>
-              <View style={styles.sectionHeader}>
-                <View style={styles.sectionTitleRow}>
-                  <View style={styles.pendingDot} />
-                  <Text style={[styles.sectionTitle, { marginLeft: 6, marginBottom: 0 }]}>En attente ({pendingBookings.length})</Text>
-                </View>
-              </View>
-              {pendingBookings.map((booking) => (
-                <View key={booking.id} style={styles.bookingCard}>
-                  <View style={styles.bookingInfo}>
-                    <Text style={styles.bookingArtist}>{booking.artist?.name ?? 'Artiste'}</Text>
-                    <Text style={styles.bookingTime}>
-                      {formatDate(booking.slotStart)} · {formatTime(booking.slotStart)} → {formatTime(booking.slotEnd)}
-                    </Text>
-                    {booking.amount != null && (
-                      <Text style={styles.bookingAmount}>€{Number(booking.amount).toFixed(2)}</Text>
-                    )}
-                  </View>
-                  <View style={styles.bookingActions}>
-                    <TouchableOpacity
-                      onPress={() => updateBookingStatusMutation.mutate({ bookingId: booking.id, status: 'confirmed' })}
-                      activeOpacity={0.8}
-                      style={styles.approveBtn}
-                      disabled={updateBookingStatusMutation.isPending}
-                    >
-                      <CheckCircle size={14} color="#fff" />
-                      <Text style={styles.approveBtnText}>Approuver</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() => updateBookingStatusMutation.mutate({ bookingId: booking.id, status: 'cancelled' })}
-                      activeOpacity={0.8}
-                      style={[styles.declineBtn, { marginLeft: 8 }]}
-                      disabled={updateBookingStatusMutation.isPending}
-                    >
-                      <Xmark size={14} color={colors.error} />
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              ))}
-            </View>
-          )}
 
           {/* Confirmed Bookings */}
           {confirmedBookings.length > 0 && (
@@ -751,7 +691,6 @@ const styles = StyleSheet.create({
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   sectionTitleRow: { flexDirection: 'row', alignItems: 'center' },
   sectionTitle: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.dark, marginBottom: 12 },
-  pendingDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.warning },
   bookingCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -767,23 +706,6 @@ const styles = StyleSheet.create({
   bookingTime: { fontFamily: 'Satoshi-Medium', fontSize: 12, color: colors.muted, marginTop: 2 },
   bookingAmount: { fontFamily: 'Satoshi-Bold', fontSize: 13, color: colors.accent, marginTop: 2 },
   bookingActions: { flexDirection: 'row', alignItems: 'center' },
-  approveBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#22C55E',
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    borderRadius: 8,
-  },
-  approveBtnText: { fontFamily: 'Satoshi-Bold', fontSize: 12, color: '#fff', marginLeft: 4 },
-  declineBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    backgroundColor: `${colors.error}12`,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   statusBadge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 },
   statusBadgeText: { fontFamily: 'Satoshi-Bold', fontSize: 11 },
   voirPlusBtn: {

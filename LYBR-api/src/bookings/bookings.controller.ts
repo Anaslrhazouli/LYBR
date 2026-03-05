@@ -11,7 +11,6 @@ import {
 import { UserRole } from '@prisma/client';
 import { BookingsService } from './bookings.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
-import { UpdateBookingStatusDto } from './dto/update-booking-status.dto';
 import { ListBookingsQueryDto } from './dto/list-bookings-query.dto';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
@@ -28,16 +27,6 @@ export class BookingsController {
     @Roles(UserRole.artist)
     create(@CurrentUser() user: RequestUser, @Body() dto: CreateBookingDto) {
         return this.bookingsService.create(user.userId, dto);
-    }
-
-    @Patch(':id/status')
-    @Roles(UserRole.host)
-    updateStatus(
-        @CurrentUser() user: RequestUser,
-        @Param('id') id: string,
-        @Body() dto: UpdateBookingStatusDto,
-    ) {
-        return this.bookingsService.updateStatus(user.userId, id, dto);
     }
 
     @Patch(':id/cancel')

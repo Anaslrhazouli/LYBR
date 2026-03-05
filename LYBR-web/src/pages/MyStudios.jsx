@@ -30,8 +30,6 @@ function MyStudios() {
   const { t } = useTranslation();
   const { addToast } = useToast();
   const [expandedStudio, setExpandedStudio] = useState(null);
-  const [declineBookingId, setDeclineBookingId] = useState(null);
-  const [declineReason, setDeclineReason] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
   const { data = [], isLoading } = useQuery({
@@ -59,22 +57,6 @@ function MyStudios() {
       }
     },
   });
-
-  const statusMutation = useMutation({
-    mutationFn: ({ bookingId, status, reason }) =>
-      apiClient.patch(`/bookings/${bookingId}/status`, { status, ...(reason && { reason }) }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['bookings'] });
-      queryClient.invalidateQueries({ queryKey: ['studios'] });
-      setDeclineBookingId(null);
-      setDeclineReason('');
-    },
-  });
-
-  // Get pending bookings count for a studio
-  const getPendingCount = (studioId) => {
-    return allBookings.filter(b => b.studioId === studioId && b.status === 'pending').length;
-  };
 
   // Get bookings for a studio
   const getStudioBookings = (studioId) => {
@@ -122,7 +104,6 @@ function MyStudios() {
 
       <div className="space-y-8">
         {myStudios.map((studio, index) => {
-          const pendingCount = getPendingCount(studio.id);
           const studioBookings = getStudioBookings(studio.id);
           const isExpanded = expandedStudio === studio.id;
 
@@ -187,17 +168,8 @@ function MyStudios() {
                     {/* Bookings toggle */}
                     <button
                       onClick={() => setExpandedStudio(isExpanded ? null : studio.id)}
-                      className={`ml-auto flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest transition-colors ${
-                        pendingCount > 0 
-                          ? 'bg-coral/15 text-coral' 
-                          : 'bg-ink/5 text-muted'
-                      }`}
+                      className="ml-auto flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest transition-colors bg-ink/5 text-muted"
                     >
-                      {pendingCount > 0 && (
-                        <span className="w-5 h-5 rounded-full bg-coral text-white flex items-center justify-center text-[10px]">
-                          {pendingCount}
-                        </span>
-                      )}
                       {studioBookings.length} {t('myStudios.bookings')}
                       <ChevronDown className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                     </button>
@@ -219,10 +191,10 @@ function MyStudios() {
                               </span>
                               <span
                                 className={`text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full ${
-                                  booking.status === 'pending'
-                                    ? 'bg-warning/15 text-warning'
-                                    : booking.status === 'confirmed'
+                                  booking.status === 'confirmed'
                                     ? 'bg-success/15 text-success'
+                                    : booking.status === 'refunded'
+                                    ? 'bg-blue-50 text-blue-600'
                                     : 'bg-coral/15 text-coral'
                                 }`}
                               >
@@ -234,59 +206,6 @@ function MyStudios() {
                             </p>
                           </div>
 
-                          {booking.status === 'pending' && (
-                            <div>
-                              {declineBookingId === booking.id ? (
-                                <div className="space-y-2 w-full">
-                                  <textarea
-                                    value={declineReason}
-                                    onChange={(e) => setDeclineReason(e.target.value)}
-                                    placeholder={t('bookings.cancellationReasonPlaceholder')}
-                                    className="w-full rounded-lg border border-ink/15 px-3 py-2 text-sm resize-none focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary"
-                                    rows={2}
-                                  />
-                                  <div className="flex gap-2">
-                                    <Button
-                                      size="sm"
-                                      variant="secondary"
-                                      className="border-coral text-coral hover:bg-coral/10"
-                                      onClick={() => statusMutation.mutate({ bookingId: booking.id, status: 'cancelled', reason: declineReason })}
-                                      disabled={statusMutation.isPending || !declineReason.trim()}
-                                    >
-                                      {t('bookings.confirmDecline', 'Confirm')}
-                                    </Button>
-                                    <Button
-                                      size="sm"
-                                      variant="ghost"
-                                      onClick={() => { setDeclineBookingId(null); setDeclineReason(''); }}
-                                    >
-                                      {t('common.cancel')}
-                                    </Button>
-                                  </div>
-                                </div>
-                              ) : (
-                                <div className="flex gap-2">
-                                  <Button
-                                    size="sm"
-                                    variant="accent"
-                                    onClick={() => statusMutation.mutate({ bookingId: booking.id, status: 'confirmed' })}
-                                    disabled={statusMutation.isPending}
-                                  >
-                                    {t('bookings.approve')}
-                                  </Button>
-                                  <Button
-                                    size="sm"
-                                    variant="secondary"
-                                    className="border-coral text-coral hover:bg-coral/10"
-                                    onClick={() => { setDeclineBookingId(booking.id); setDeclineReason(''); }}
-                                    disabled={statusMutation.isPending}
-                                  >
-                                    {t('bookings.decline')}
-                                  </Button>
-                                </div>
-                              )}
-                            </div>
-                          )}
                         </li>
                       ))}
                     </ul>

@@ -7,7 +7,6 @@ import {
 import { BookingStatus, Prisma, Slot, UserRole } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
-import { UpdateBookingStatusDto } from './dto/update-booking-status.dto';
 import { ListBookingsQueryDto } from './dto/list-bookings-query.dto';
 import { NotificationsService } from '../notifications/notifications.service';
 
@@ -70,7 +69,7 @@ export class BookingsService {
     const conflictingBooking = await this.prisma.booking.findFirst({
       where: {
         studioId: dto.studioId,
-        status: { in: [BookingStatus.pending, BookingStatus.confirmed] },
+        status: BookingStatus.confirmed,
         // Overlapping time ranges
         AND: [
           { slotStart: { lt: requestedEnd } },
@@ -85,12 +84,6 @@ export class BookingsService {
       );
     }
 
-    // Get artist info for notification
-    const artist = await this.prisma.user.findUnique({
-      where: { id: artistId },
-      select: { name: true },
-    });
-
     const booking = await this.prisma.booking.create({
       data: {
         studioId: dto.studioId,
@@ -98,18 +91,9 @@ export class BookingsService {
         hostId: studio.hostId,
         slotStart: requestedStart,
         slotEnd: requestedEnd,
-        status: BookingStatus.pending,
+        status: BookingStatus.confirmed,
       },
     });
-
-    // Notify host about new booking request
-    await this.notificationsService.notifyBookingRequest(
-      studio.hostId,
-      artist?.name || 'Un artiste',
-      studio.name,
-      booking.id,
-      studio.id,
-    );
 
     return booking;
   }
@@ -195,115 +179,6 @@ export class BookingsService {
     return booking;
   }
 
-  async updateStatus(
-    userId: string,
-    bookingId: string,
-    dto: UpdateBookingStatusDto,
-  ) {
-    const booking = await this.prisma.booking.findUnique({
-      where: { id: bookingId },
-      include: { studio: true },
-    });
-
-    if (!booking) {
-      throw new NotFoundException(`Booking with ID ${bookingId} not found`);
-    }
-
-    if (booking.hostId !== userId) {
-      throw new ForbiddenException(
-        'You are not authorized to update this booking',
-      );
-    }
-
-    if (booking.status === dto.status) {
-      return booking;
-    }
-
-    if (
-      dto.status !== BookingStatus.confirmed &&
-      dto.status !== BookingStatus.cancelled
-    ) {
-      throw new BadRequestException('Unsupported booking status transition');
-    }
-
-    if (dto.status === BookingStatus.confirmed) {
-      // Find the slot that contains this booking's time range
-      const originalSlot = await this.prisma.slot.findFirst({
-        where: {
-          studioId: booking.studioId,
-          start: { lte: booking.slotStart },
-          end: { gte: booking.slotEnd },
-          isBooked: false,
-        },
-      });
-
-      if (originalSlot) {
-        // Split the slot into leftover pieces
-        await this.splitSlotOnConfirm(
-          booking.studioId,
-          originalSlot,
-          booking.slotStart,
-          booking.slotEnd,
-        );
-      }
-    }
-
-    // Note: On cancellation, the split pieces remain available.
-    // We don't restore/merge slots on cancel - that would require more complex logic.
-
-    const updateData: { status: BookingStatus; paymentHistory?: any } = {
-      status: dto.status,
-    };
-
-    // When host declines, record it in paymentHistory
-    if (dto.status === BookingStatus.cancelled) {
-      const existingEvents = (booking as any).paymentHistory?.events ?? [];
-      updateData.paymentHistory = {
-        events: [
-          ...existingEvents,
-          {
-            type: 'declined',
-            cancelledBy: 'host',
-            timestamp: new Date().toISOString(),
-            ...(dto.reason && { cancelNote: dto.reason }),
-          },
-        ],
-      };
-    }
-
-    const updatedBooking = await this.prisma.booking.update({
-      where: { id: bookingId },
-      data: updateData,
-    });
-
-    // Send notifications based on status change
-    if (dto.status === BookingStatus.confirmed) {
-      // Format booking date as YYYY-MM-DD for calendar navigation
-      const bookingDate = booking.slotStart.toISOString().split('T')[0];
-      await this.notificationsService.notifyBookingConfirmed(
-        booking.artistId,
-        booking.studio.name,
-        booking.id,
-        booking.studioId,
-        bookingDate,
-      );
-    } else if (dto.status === BookingStatus.cancelled) {
-      // Notify the artist that their booking was cancelled by host
-      await this.notificationsService.notifyBookingCancelled(
-        booking.artistId,
-        booking.studio.name,
-        booking.id,
-        booking.studioId,
-        'host',
-      );
-    }
-
-    return updatedBooking;
-  }
-
-  /**
-   * Cancel a booking as the artist (only pending bookings).
-   */
   async cancelByArtist(artistId: string, bookingId: string) {
     const booking = await this.prisma.booking.findUnique({
       where: { id: bookingId },
@@ -320,9 +195,9 @@ export class BookingsService {
       );
     }
 
-    if (booking.status !== BookingStatus.pending) {
+    if (booking.status === BookingStatus.cancelled || booking.status === BookingStatus.refunded) {
       throw new BadRequestException(
-        'Only pending bookings can be cancelled by the artist. For confirmed bookings, use the refund flow.',
+        'This booking has already been cancelled or refunded.',
       );
     }
 
@@ -363,7 +238,7 @@ export class BookingsService {
     const overlapping = await this.prisma.booking.findFirst({
       where: {
         artistId: userId,
-        status: { in: [BookingStatus.pending, BookingStatus.confirmed] },
+        status: BookingStatus.confirmed,
         AND: [{ slotStart: { lt: endDate } }, { slotEnd: { gt: startDate } }],
       },
       include: {

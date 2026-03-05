@@ -23,10 +23,9 @@ import { Calendar, Clock, LocationDot, Star, ArrowRight, ChevronRight, ChevronDo
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
-type BookingStatus = 'pending' | 'confirmed' | 'cancelled' | 'completed' | 'refunded';
+type BookingStatus = 'confirmed' | 'cancelled' | 'completed' | 'refunded';
 
 const STATUS_CONFIG: Record<BookingStatus, { label: string; variant: 'default' | 'success' | 'error' | 'warning' | 'info'; color: string; bgColor: string }> = {
-  pending: { label: 'En attente', variant: 'warning', color: colors.warning, bgColor: `${colors.warning}15` },
   confirmed: { label: 'Confirmée', variant: 'success', color: colors.success, bgColor: `${colors.success}15` },
   cancelled: { label: 'Annulée', variant: 'error', color: colors.error, bgColor: `${colors.error}15` },
   completed: { label: 'Terminée', variant: 'info', color: colors.info, bgColor: `${colors.info}15` },
@@ -91,7 +90,7 @@ function BookingCard({ booking, onPress }: { booking: BookingWithStudio; onPress
     hour12: false,
   });
 
-  const statusConfig = STATUS_CONFIG[booking.status as BookingStatus] ?? STATUS_CONFIG.pending;
+  const statusConfig = STATUS_CONFIG[booking.status as BookingStatus] ?? STATUS_CONFIG.confirmed;
   const imageUrl = getStudioImage(booking.studio);
   const city = getStudioCity(booking.studio);
 
@@ -190,7 +189,7 @@ function FeaturedBookingCard({ booking, onPress }: { booking: BookingWithStudio;
     hour12: false,
   });
 
-  const statusConfig = STATUS_CONFIG[booking.status as BookingStatus] ?? STATUS_CONFIG.pending;
+  const statusConfig = STATUS_CONFIG[booking.status as BookingStatus] ?? STATUS_CONFIG.confirmed;
   const imageUrl = getStudioImage(booking.studio);
   const city = getStudioCity(booking.studio);
 

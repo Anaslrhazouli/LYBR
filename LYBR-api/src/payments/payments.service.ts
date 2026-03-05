@@ -57,10 +57,6 @@ export class PaymentsService {
       throw new BadRequestException('You can only pay for your own bookings');
     }
 
-    if (booking.status !== BookingStatus.pending) {
-      throw new BadRequestException('Booking is not in pending status');
-    }
-
     if (booking.paymentStatus === PaymentStatus.succeeded) {
       throw new BadRequestException('Booking is already paid');
     }
@@ -462,7 +458,7 @@ export class PaymentsService {
     const conflictingBooking = await this.prisma.booking.findFirst({
       where: {
         studioId: dto.studioId,
-        status: { in: [BookingStatus.pending, BookingStatus.confirmed] },
+        status: BookingStatus.confirmed,
         AND: [{ slotStart: { lt: endTime } }, { slotEnd: { gt: startTime } }],
       },
       select: { id: true },

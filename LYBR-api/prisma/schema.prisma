@@ -18,7 +18,6 @@ enum UserRole {
 }
 
 enum BookingStatus {
-  pending
   confirmed
   cancelled
   refunded
@@ -140,7 +139,7 @@ model Booking {
 
   slotStart DateTime
   slotEnd   DateTime
-  status    BookingStatus @default(pending)
+  status    BookingStatus @default(confirmed)
 
   amount          Decimal?      @db.Decimal(10, 2)
   platformFee     Decimal?      @db.Decimal(10, 2) // 15% commission

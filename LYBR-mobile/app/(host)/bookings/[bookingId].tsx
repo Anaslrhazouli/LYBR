@@ -24,14 +24,12 @@ import { Skeleton } from '../../../src/components/ui/Skeleton';
 import {
   ArrowLeft,
   CheckCircle,
-  Xmark,
   CalendarDays,
   Clock,
   LocationDot,
   Envelope,
   Phone,
   Star,
-  Bell,
   CircleXmark,
   AlertTriangle,
 } from '../../../src/components/icons';
@@ -77,8 +75,7 @@ interface BookingDetail {
   };
 }
 
-const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string; iconType: 'pending' | 'confirmed' | 'cancelled' | 'refunded' }> = {
-  pending:   { label: 'En attente de confirmation', color: '#D97706', bg: '#FFFBEB', iconType: 'pending' },
+const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string; iconType: 'confirmed' | 'cancelled' | 'refunded' }> = {
   confirmed: { label: 'Réservation confirmée',      color: '#059669', bg: '#ECFDF5', iconType: 'confirmed' },
   cancelled: { label: 'Réservation annulée',        color: '#DC2626', bg: '#FEF2F2', iconType: 'cancelled' },
   refunded:  { label: 'Remboursée',                 color: '#6B7280', bg: '#F9FAFB', iconType: 'refunded' },
@@ -86,11 +83,10 @@ const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string; 
 
 function StatusIcon({ type, color }: { type: string; color: string }) {
   switch (type) {
-    case 'pending': return <Clock size={16} color={color} />;
     case 'confirmed': return <CheckCircle size={16} color={color} />;
     case 'cancelled': return <CircleXmark size={16} color={color} />;
     case 'refunded': return <AlertTriangle size={16} color={color} />;
-    default: return <Clock size={16} color={color} />;
+    default: return <CheckCircle size={16} color={color} />;
   }
 }
 
@@ -152,28 +148,6 @@ export default function HostBookingDetailScreen() {
   const [showDeclineModal, setShowDeclineModal] = useState(false);
   const [declineReason, setDeclineReason] = useState('');
 
-  // For approving or declining pending bookings
-  const updateStatusMutation = useMutation({
-    mutationFn: async ({ status, reason }: { status: string; reason?: string }) => {
-      await apiClient.patch(`/bookings/${bookingId}/status`, { status, ...(reason && { reason }) });
-    },
-    onSuccess: (_, { status }) => {
-      setShowDeclineModal(false);
-      setDeclineReason('');
-      queryClient.invalidateQueries({ queryKey: ['host-booking-detail', bookingId] });
-      queryClient.invalidateQueries({ queryKey: ['host-bookings'] });
-      RNAlert.alert(
-        'Succès',
-        status === 'confirmed' ? 'Réservation approuvée !' : 'Réservation refusée',
-        [{ text: 'OK', onPress: () => router.back() }]
-      );
-    },
-    onError: (error: any) => {
-      const msg = error.response?.data?.message;
-      RNAlert.alert('Erreur', Array.isArray(msg) ? msg[0] : (msg ?? 'Impossible de mettre à jour'));
-    },
-  });
-
   // For cancelling confirmed (paid) bookings — triggers Stripe refund
   const refundMutation = useMutation({
     mutationFn: async (reason: string) => {
@@ -196,14 +170,7 @@ export default function HostBookingDetailScreen() {
     },
   });
 
-  const isMutating = updateStatusMutation.isPending || refundMutation.isPending;
-
-  const handleApprove = () => {
-    RNAlert.alert('Approuver', 'Confirmer l\'approbation de cette réservation ?', [
-      { text: 'Annuler', style: 'cancel' },
-      { text: 'Approuver', onPress: () => updateStatusMutation.mutate({ status: 'confirmed' }) },
-    ]);
-  };
+  const isMutating = refundMutation.isPending;
 
   const handleDecline = () => {
     setDeclineReason('');
@@ -215,11 +182,7 @@ export default function HostBookingDetailScreen() {
       RNAlert.alert('Raison requise', 'Veuillez indiquer la raison de l\'annulation.');
       return;
     }
-    if (isConfirmed) {
-      refundMutation.mutate(declineReason.trim());
-    } else {
-      updateStatusMutation.mutate({ status: 'cancelled', reason: declineReason.trim() });
-    }
+    refundMutation.mutate(declineReason.trim());
   };
 
   if (isLoading) {
@@ -263,8 +226,7 @@ export default function HostBookingDetailScreen() {
     );
   }
 
-  const statusCfg = STATUS_CONFIG[booking.status] ?? STATUS_CONFIG.pending;
-  const isPending = booking.status === 'pending';
+  const statusCfg = STATUS_CONFIG[booking.status] ?? STATUS_CONFIG.confirmed;
   const isConfirmed = booking.status === 'confirmed';
   const duration = Math.round(
     ((new Date(booking.slotEnd).getTime() - new Date(booking.slotStart).getTime()) / 3600000) * 10
@@ -324,49 +286,6 @@ export default function HostBookingDetailScreen() {
             </View>
           )}
         </View>
-
-        {/* Pending actions — shown at top for visibility */}
-        {isPending && (
-          <View style={[styles.actionsCard, { marginTop: 16 }]}>
-            <View style={styles.actionsHeader}>
-              <View style={styles.actionsIconWrap}>
-                <Bell size={18} color={colors.accent} />
-              </View>
-              <View style={{ flex: 1, marginLeft: 12 }}>
-                <Text style={styles.actionsTitle}>Action requise</Text>
-                <Text style={styles.actionsSub}>
-                  Cet artiste attend votre confirmation
-                </Text>
-              </View>
-            </View>
-            <View style={styles.actionsBtns}>
-              <TouchableOpacity
-                onPress={handleDecline}
-                disabled={isMutating}
-                activeOpacity={0.8}
-                style={styles.declineBtn}
-              >
-                <Xmark size={18} color="#DC2626" />
-                <Text style={[styles.declineBtnText, { marginLeft: 8 }]}>Refuser</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={handleApprove}
-                disabled={isMutating}
-                activeOpacity={0.85}
-                style={[styles.approveBtn, { marginLeft: 12 }]}
-              >
-                {isMutating ? (
-                  <ActivityIndicator color="#fff" size="small" />
-                ) : (
-                  <>
-                    <CheckCircle size={18} color="#fff" />
-                    <Text style={[styles.approveBtnText, { marginLeft: 8 }]}>Approuver</Text>
-                  </>
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
-        )}
 
         {/* Session details */}
         <View style={[styles.section, { marginTop: 16 }]}>
@@ -569,11 +488,9 @@ export default function HostBookingDetailScreen() {
         >
           <Pressable style={declineStyles.backdrop} onPress={() => { if (!isMutating) setShowDeclineModal(false); }} />
           <View style={declineStyles.card}>
-            <Text style={declineStyles.title}>{isConfirmed ? 'Annuler la réservation' : 'Refuser la réservation'}</Text>
+            <Text style={declineStyles.title}>Annuler la réservation</Text>
             <Text style={declineStyles.subtitle}>
-              {isConfirmed
-                ? 'Veuillez indiquer la raison de l\'annulation. L\'artiste sera remboursé intégralement.'
-                : 'Veuillez indiquer la raison de l\'annulation. L\'artiste sera notifié.'}
+              Veuillez indiquer la raison de l'annulation. L'artiste sera remboursé intégralement.
             </Text>
             <TextInput
               style={declineStyles.input}
@@ -749,7 +666,7 @@ const styles = StyleSheet.create({
   payLabelSub: { fontFamily: 'Satoshi-Medium', fontSize: 12, color: '#059669', marginTop: 1 },
   payTotal: { fontFamily: 'Satoshi-Bold', fontSize: 22, color: '#059669' },
 
-  // Pending actions
+  // Actions card (cancel booking)
   actionsCard: {
     backgroundColor: colors.primary + '08',
     borderRadius: 16,
@@ -772,30 +689,6 @@ const styles = StyleSheet.create({
   },
   actionsTitle: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: colors.accent },
   actionsSub: { fontFamily: 'Satoshi-Medium', fontSize: 13, color: '#6B7280', marginTop: 3, lineHeight: 18 },
-  actionsBtns: { flexDirection: 'row' },
-  declineBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 15,
-    borderRadius: 14,
-    backgroundColor: '#FEF2F2',
-    borderWidth: 1.5,
-    borderColor: '#FECACA',
-  },
-  declineBtnText: { fontFamily: 'Satoshi-Bold', fontSize: 15, color: '#DC2626' },
-  approveBtn: {
-    flex: 1.5,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: 12,
-    paddingVertical: 15,
-    borderRadius: 14,
-    backgroundColor: '#059669',
-  },
-  approveBtnText: { fontFamily: 'Satoshi-Bold', fontSize: 15, color: '#fff' },
 
   // Review
   reviewContent: {

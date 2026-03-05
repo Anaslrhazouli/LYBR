@@ -7,11 +7,9 @@ import {
   TouchableOpacity,
   Image,
   StyleSheet,
-  Alert as RNAlert,
-  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { apiClient } from '../../../src/services/api/client';
 import { colors } from '../../../src/theme';
@@ -22,7 +20,6 @@ import {
   CalendarDays,
   Clock,
   CheckCircle,
-  Xmark,
   ChevronDown,
   Building,
   MusicNote,
@@ -30,11 +27,10 @@ import {
 } from '../../../src/components/icons';
 import type { Booking, PaginatedResponse, Studio } from '../../../src/types';
 
-type HostBookingStatus = 'pending' | 'confirmed' | 'cancelled' | 'refunded';
-type FilterKey = 'all' | 'pending' | 'confirmed' | 'cancelled';
+type HostBookingStatus = 'confirmed' | 'cancelled' | 'refunded';
+type FilterKey = 'all' | 'confirmed' | 'cancelled';
 
 const STATUS_CONFIG: Record<HostBookingStatus, { label: string; color: string; bg: string; dot: string }> = {
-  pending:   { label: 'En attente',  color: '#D97706', bg: '#FFF7ED', dot: '#F59E0B' },
   confirmed: { label: 'Confirmée',   color: '#059669', bg: '#ECFDF5', dot: '#10B981' },
   cancelled: { label: 'Annulée',     color: '#DC2626', bg: '#FEF2F2', dot: '#EF4444' },
   refunded:  { label: 'Remboursée',  color: '#6B7280', bg: '#F9FAFB', dot: '#9CA3AF' },
@@ -87,19 +83,12 @@ function BookingCardSkeleton() {
 function HostBookingCard({
   booking,
   onPress,
-  onApprove,
-  onDecline,
-  approving,
 }: {
   booking: HostBooking;
   onPress: () => void;
-  onApprove?: () => void;
-  onDecline?: () => void;
-  approving?: boolean;
 }) {
-  const statusCfg = STATUS_CONFIG[booking.status as HostBookingStatus] ?? STATUS_CONFIG.pending;
+  const statusCfg = STATUS_CONFIG[booking.status as HostBookingStatus] ?? STATUS_CONFIG.confirmed;
   const imageUrl = booking.studio?.images?.[0] ?? null;
-  const isPending = booking.status === 'pending';
 
   return (
     <TouchableOpacity
@@ -158,41 +147,9 @@ function HostBookingCard({
         <View style={styles.cardFooter}>
           <Text style={styles.priceText}>€{Number(booking.amount ?? 0).toFixed(2)}</Text>
 
-          {isPending ? (
-            // gap: 8 on actionBtns (row) replaced with marginLeft: 8 on approveBtn
-            // gap: 5 on declineBtn (row) replaced with marginLeft: 5 on declineBtnText
-            <View style={styles.actionBtns}>
-              <TouchableOpacity
-                onPress={onDecline}
-                disabled={approving}
-                activeOpacity={0.75}
-                style={styles.declineBtn}
-              >
-                <Xmark size={14} color={colors.error} />
-                <Text style={[styles.declineBtnText, { marginLeft: 5 }]}>Refuser</Text>
-              </TouchableOpacity>
-              {/* gap: 5 on approveBtn (row) replaced with marginLeft: 5 on approveBtnText */}
-              <TouchableOpacity
-                onPress={onApprove}
-                disabled={approving}
-                activeOpacity={0.85}
-                style={[styles.approveBtn, { marginLeft: 8 }]}
-              >
-                {approving ? (
-                  <ActivityIndicator size="small" color="#fff" />
-                ) : (
-                  <>
-                    <CheckCircle size={14} color="#fff" />
-                    <Text style={[styles.approveBtnText, { marginLeft: 5 }]}>Approuver</Text>
-                  </>
-                )}
-              </TouchableOpacity>
-            </View>
-          ) : (
-            <View style={[styles.arrowCircle]}>
-              <Text style={styles.arrowText}>→</Text>
-            </View>
-          )}
+          <View style={[styles.arrowCircle]}>
+            <Text style={styles.arrowText}>→</Text>
+          </View>
         </View>
       </View>
     </TouchableOpacity>
@@ -201,14 +158,12 @@ function HostBookingCard({
 
 const FILTERS: { key: FilterKey; label: string }[] = [
   { key: 'all', label: 'Toutes' },
-  { key: 'pending', label: 'En attente' },
   { key: 'confirmed', label: 'Confirmées' },
   { key: 'cancelled', label: 'Annulées' },
 ];
 
 export default function HostBookingsScreen() {
   const router = useRouter();
-  const queryClient = useQueryClient();
   const { studioId: routeStudioId } = useLocalSearchParams<{ studioId?: string }>();
   const { user } = useAuthStore();
   const [filter, setFilter] = useState<FilterKey>('all');
@@ -251,37 +206,11 @@ export default function HostBookingsScreen() {
     staleTime: 1000 * 60,
   });
 
-  const updateStatusMutation = useMutation({
-    mutationFn: async ({ bookingId, status }: { bookingId: string; status: string }) => {
-      await apiClient.patch(`/bookings/${bookingId}/status`, { status });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['host-bookings'] });
-    },
-    onError: (error: any) => {
-      RNAlert.alert('Erreur', error.response?.data?.message ?? 'Impossible de mettre à jour la réservation');
-    },
-  });
-
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
     await refetch();
     setRefreshing(false);
   }, [refetch]);
-
-  const handleApprove = (bookingId: string) => {
-    RNAlert.alert('Approuver', 'Approuver cette réservation ?', [
-      { text: 'Annuler', style: 'cancel' },
-      { text: 'Approuver', onPress: () => updateStatusMutation.mutate({ bookingId, status: 'confirmed' }) },
-    ]);
-  };
-
-  const handleDecline = (bookingId: string) => {
-    RNAlert.alert('Refuser', 'Refuser cette réservation ?', [
-      { text: 'Annuler', style: 'cancel' },
-      { text: 'Refuser', style: 'destructive', onPress: () => updateStatusMutation.mutate({ bookingId, status: 'cancelled' }) },
-    ]);
-  };
 
   const hideTabBar = useUIStore((s) => s.hideTabBar);
   const handleBookingPress = (bookingId: string) => {
@@ -290,7 +219,6 @@ export default function HostBookingsScreen() {
   };
 
   const bookings = data?.data ?? [];
-  const pendingCount = bookings.filter((b) => b.status === 'pending').length;
   const selectedStudioName = studios?.find((s) => s.id === selectedStudioId)?.name;
 
   return (
@@ -311,8 +239,6 @@ export default function HostBookingsScreen() {
               </Text>
               <ChevronDown size={12} color={colors.primary} />
             </TouchableOpacity>
-          ) : pendingCount > 0 ? (
-            <Text style={styles.pendingAlert}>{pendingCount} en attente de confirmation</Text>
           ) : null}
         </View>
         <View style={styles.totalBadge}>
@@ -350,11 +276,6 @@ export default function HostBookingsScreen() {
         </View>
       )}
 
-      {/* Pending count (when studio selector is active, show pending below it) */}
-      {studios && studios.length > 1 && pendingCount > 0 && (
-        <Text style={styles.pendingAlertRow}>{pendingCount} en attente de confirmation</Text>
-      )}
-
       {/* Filter tabs */}
       <View style={styles.filtersRow}>
         {FILTERS.map((f, index) => (
@@ -366,11 +287,6 @@ export default function HostBookingsScreen() {
             <Text style={[styles.filterTabText, filter === f.key && styles.filterTabTextActive]}>
               {f.label}
             </Text>
-            {f.key === 'pending' && pendingCount > 0 && (
-              <View style={[styles.pendingBadge, { marginLeft: 5 }]}>
-                <Text style={styles.pendingBadgeText}>{pendingCount}</Text>
-              </View>
-            )}
           </TouchableOpacity>
         ))}
       </View>
@@ -402,7 +318,7 @@ export default function HostBookingsScreen() {
             <CalendarDays size={32} color={colors.primary} />
           </View>
           <Text style={styles.emptyTitle}>
-            {filter === 'pending' ? 'Aucune demande en attente' : 'Aucune réservation'}
+            Aucune réservation
           </Text>
           <Text style={styles.emptyMessage}>
             {filter === 'all'
@@ -419,9 +335,6 @@ export default function HostBookingsScreen() {
             <HostBookingCard
               booking={item}
               onPress={() => handleBookingPress(item.id)}
-              onApprove={() => handleApprove(item.id)}
-              onDecline={() => handleDecline(item.id)}
-              approving={updateStatusMutation.isPending && (updateStatusMutation.variables as any)?.bookingId === item.id}
             />
           )}
           contentContainerStyle={styles.listContent}
@@ -453,7 +366,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#F5F5F7',
   },
   headerTitle: { fontFamily: 'Satoshi-Bold', fontSize: 28, color: colors.dark },
-  pendingAlert: { fontFamily: 'Satoshi-Medium', fontSize: 13, color: '#D97706', marginTop: 2 },
   totalBadge: {
     backgroundColor: colors.dark,
     width: 40,
@@ -472,7 +384,6 @@ const styles = StyleSheet.create({
   filterTab: {
     flexDirection: 'row',
     alignItems: 'center',
-    // gap: 5 removed — marginLeft: 5 applied to pendingBadge (2nd child) inline
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 20,
@@ -483,16 +394,6 @@ const styles = StyleSheet.create({
   filterTabActive: { backgroundColor: colors.dark, borderColor: colors.dark },
   filterTabText: { fontFamily: 'Satoshi-Medium', fontSize: 13, color: '#9CA3AF' },
   filterTabTextActive: { color: '#fff', fontFamily: 'Satoshi-Bold' },
-  pendingBadge: {
-    backgroundColor: '#F59E0B',
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 4,
-  },
-  pendingBadgeText: { fontFamily: 'Satoshi-Bold', fontSize: 10, color: '#fff' },
   loadingList: { paddingHorizontal: 20 },
   // gap: 16 removed from loadingList — marginTop: 16 applied via wrapper Views on 2nd and 3rd BookingCardSkeleton
   listContent: { paddingHorizontal: 20, paddingBottom: 120 },
@@ -607,41 +508,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: colors.accent,
   },
-  actionBtns: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    // gap: 8 removed — marginLeft: 8 applied to approveBtn inline
-  },
-  declineBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    // gap: 5 removed — marginLeft: 5 applied to declineBtnText inline
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 10,
-    backgroundColor: '#FEF2F2',
-    borderWidth: 1,
-    borderColor: '#FECACA',
-  },
-  declineBtnText: {
-    fontFamily: 'Satoshi-Bold',
-    fontSize: 12,
-    color: colors.error,
-  },
-  approveBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    // gap: 5 removed — marginLeft: 5 applied to approveBtnText inline
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 10,
-    backgroundColor: '#059669',
-  },
-  approveBtnText: {
-    fontFamily: 'Satoshi-Bold',
-    fontSize: 12,
-    color: '#fff',
-  },
   arrowCircle: {
     width: 32,
     height: 32,
@@ -707,12 +573,5 @@ const styles = StyleSheet.create({
   studioDropdownItemTextActive: {
     fontFamily: 'Satoshi-Bold',
     color: colors.primary,
-  },
-  pendingAlertRow: {
-    fontFamily: 'Satoshi-Medium',
-    fontSize: 13,
-    color: '#D97706',
-    paddingHorizontal: 20,
-    marginBottom: 8,
   },
 });

@@ -6,7 +6,7 @@ import { format, formatDistanceToNow, isToday, isTomorrow, isPast } from 'date-f
 import { getDateLocale } from '../i18n';
 import { apiClient } from '../lib/apiClient';
 import { useAuth } from '../context/AuthContext';
-import { Alert, Button, Select, ConfirmDialog } from '../components/ui';
+import { Alert, Button } from '../components/ui';
 import { MusicNote, Star, List, CalendarDays, User as UserIcon, Clock } from '../components/icons';
 import ReviewModal from '../components/ReviewModal';
 import RefundModal from '../components/RefundModal';
@@ -47,10 +47,16 @@ const fetchAllBookings = async () => {
 };
 
 const statusConfig = {
-  pending: { bg: 'bg-warning/15', text: 'text-warning', key: 'pending' },
   confirmed: { bg: 'bg-[#65ac4347]', text: 'text-green-500', key: 'confirmed' },
   cancelled: { bg: 'bg-coral/15', text: 'text-coral', key: 'cancelled' },
   refunded: { bg: 'bg-blue-50 text-blue-600', text: 'text-blue-600', key: 'refunded' },
+};
+
+const chipConfig = {
+  '': { label: 'allStatus', activeBg: 'bg-primary', activeText: 'text-white', borderColor: 'border-primary' },
+  confirmed: { label: 'confirmed', activeBg: 'bg-green-500/15', activeText: 'text-green-600', borderColor: 'border-green-500' },
+  cancelled: { label: 'cancelled', activeBg: 'bg-coral/15', activeText: 'text-coral', borderColor: 'border-coral' },
+  refunded: { label: 'refunded', activeBg: 'bg-blue-100', activeText: 'text-blue-600', borderColor: 'border-blue-400' },
 };
 
 // Helper to format date in a friendly way
@@ -75,8 +81,11 @@ function BookingsBoard() {
   const [refundBooking, setRefundBooking] = useState(null);
   const [refundError, setRefundError] = useState(null);
   const [processingRefundId, setProcessingRefundId] = useState(null);
-  const [confirmDeclineId, setConfirmDeclineId] = useState(null);
   const queryClient = useQueryClient();
+
+  const statusChips = user.role === 'artist'
+    ? ['', 'confirmed', 'refunded']
+    : ['', 'confirmed', 'cancelled', 'refunded'];
 
   // List view query (paginated)
   const { data, isLoading, isFetching, isError, error } = useQuery({
@@ -95,15 +104,6 @@ function BookingsBoard() {
 
   const bookings = data?.data ?? [];
   const meta = data?.meta;
-
-  const statusMutation = useMutation({
-    mutationFn: ({ bookingId, status }) =>
-      apiClient.patch(`/bookings/${bookingId}/status`, { status }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['bookings'] });
-      queryClient.invalidateQueries({ queryKey: ['studio'] });
-    },
-  });
 
   const refundMutation = useMutation({
     mutationFn: ({ bookingId, cancelNote }) => apiClient.post('/payments/refund', { bookingId, ...(cancelNote && { reason: cancelNote }) }),
@@ -141,12 +141,12 @@ function BookingsBoard() {
               : t('bookings.hostDescription')}
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           {/* View Mode Toggle */}
           <div className="flex items-center rounded-xl border-2 border-primary/10 bg-surface-raised p-1">
             <button
               onClick={() => setViewMode('list')}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all ${
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer ${
                 viewMode === 'list'
                   ? 'bg-primary text-white shadow-sm'
                   : 'text-muted hover:text-primary'
@@ -157,7 +157,7 @@ function BookingsBoard() {
             </button>
             <button
               onClick={() => setViewMode('calendar')}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all ${
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer ${
                 viewMode === 'calendar'
                   ? 'bg-primary text-white shadow-sm'
                   : 'text-muted hover:text-primary'
@@ -167,20 +167,28 @@ function BookingsBoard() {
               {t('bookings.calendarView')}
             </button>
           </div>
-          
-          {/* Status Filter (only for list view) */}
+
+          {/* Status Filter Chips (only for list view) */}
           {viewMode === 'list' && (
-            <Select
-              value={filters.status}
-              onChange={(e) => setFilters((prev) => ({ ...prev, status: e.target.value, page: 1 }))}
-              className="w-40"
-            >
-              <option value="">{t('bookings.allStatus')}</option>
-              <option value="pending">{t('bookings.pending')}</option>
-              <option value="confirmed">{t('bookings.confirmed')}</option>
-              <option value="cancelled">{t('bookings.cancelled')}</option>
-              <option value="refunded">{t('bookings.refunded', 'Refunded')}</option>
-            </Select>
+            <div className="flex items-center gap-2 flex-wrap">
+              {statusChips.map((status) => {
+                const chip = chipConfig[status];
+                const isActive = filters.status === status;
+                return (
+                  <button
+                    key={status || 'all'}
+                    onClick={() => setFilters((prev) => ({ ...prev, status, page: 1 }))}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border-2 transition-all cursor-pointer ${
+                      isActive
+                        ? `${chip.activeBg} ${chip.activeText} ${chip.borderColor}`
+                        : 'border-dark/10 text-muted bg-transparent hover:border-dark/20 hover:text-dark'
+                    }`}
+                  >
+                    {t(`bookings.${chip.label}`)}
+                  </button>
+                );
+              })}
+            </div>
           )}
         </div>
       </header>
@@ -235,11 +243,15 @@ function BookingsBoard() {
       )}
 
       {!isLoading && !isError && (() => {
-        const upcomingBookings = bookings.filter(b => !isPast(new Date(b.slotStart)));
-        const pastBookings = bookings.filter(b => isPast(new Date(b.slotStart)));
+        const upcomingBookings = bookings.filter(
+          b => !isPast(new Date(b.slotStart)) && b.status !== 'refunded' && b.status !== 'cancelled'
+        );
+        const pastBookings = bookings.filter(
+          b => isPast(new Date(b.slotStart)) || b.status === 'refunded' || b.status === 'cancelled'
+        );
 
         const renderBookingCard = (booking) => {
-          const status = statusConfig[booking.status] || statusConfig.pending;
+          const status = statusConfig[booking.status] || statusConfig.confirmed;
           const slotStart = new Date(booking.slotStart);
           const isUpcoming = !isPast(slotStart);
 
@@ -326,12 +338,10 @@ function BookingsBoard() {
                 {/* Artist view subtitle */}
                 {user.role === 'artist' && (
                   <p className="text-xs text-muted">
-                    {booking.status === 'pending' 
-                      ? t('bookings.awaitingConfirmation')
-                      : booking.status === 'confirmed'
-                      ? isUpcoming 
+                    {booking.status === 'confirmed'
+                      ? isUpcoming
                         ? t('bookings.youreBooked')
-                        : booking.review 
+                        : booking.review
                           ? t('bookings.thanksFeedback')
                           : t('bookings.sessionComplete')
                       : t('bookings.bookingCancelled')}
@@ -375,31 +385,6 @@ function BookingsBoard() {
                     </Button>
                   )}
 
-                  {/* Host: Approve/Decline buttons */}
-                  {user.role === 'host' && booking.status === 'pending' && (
-                    <>
-                      <Button
-                        size="sm"
-                        variant="accent"
-                        onClick={() =>
-                          statusMutation.mutate({ bookingId: booking.id, status: 'confirmed' })
-                        }
-                        disabled={statusMutation.isPending}
-                        className="rounded-lg! text-xs! flex-1"
-                      >
-                        {t('bookings.approve')}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        className="border-coral text-coral hover:bg-coral/10 rounded-lg! text-xs! flex-1"
-                        onClick={() => setConfirmDeclineId(booking.id)}
-                        disabled={statusMutation.isPending}
-                      >
-                        {t('bookings.decline')}
-                      </Button>
-                    </>
-                  )}
                 </div>
               </div>
             </div>
@@ -516,16 +501,6 @@ function BookingsBoard() {
         error={refundError}
       />
 
-      <ConfirmDialog
-        isOpen={!!confirmDeclineId}
-        onClose={() => setConfirmDeclineId(null)}
-        onConfirm={() => {
-          statusMutation.mutate({ bookingId: confirmDeclineId, status: 'cancelled' });
-          setConfirmDeclineId(null);
-        }}
-        title={t('confirm.declineBooking')}
-        isProcessing={statusMutation.isPending}
-      />
     </section>
   );
 }

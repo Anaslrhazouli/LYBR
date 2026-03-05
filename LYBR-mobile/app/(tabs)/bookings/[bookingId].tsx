@@ -128,10 +128,9 @@ function CalendarAddedToast({ visible, onHide }: { visible: boolean; onHide: () 
 }
 
 // Booking status config
-type BookingStatus = 'pending' | 'confirmed' | 'cancelled' | 'completed' | 'refunded';
+type BookingStatus = 'confirmed' | 'cancelled' | 'completed' | 'refunded';
 
 const STATUS_CONFIG: Record<BookingStatus, { label: string; variant: 'default' | 'success' | 'error' | 'warning' | 'info' }> = {
-  pending: { label: 'En attente', variant: 'warning' },
   confirmed: { label: 'Confirmée', variant: 'success' },
   cancelled: { label: 'Annulée', variant: 'error' },
   completed: { label: 'Terminée', variant: 'info' },
@@ -241,34 +240,6 @@ export default function BookingDetailPage() {
     booking?.status === 'confirmed' &&
     booking?.paymentStatus === 'succeeded';
 
-  // Show Cancel button for pending bookings (no payment yet)
-  const showCancelButton = booking?.status === 'pending';
-
-  // Cancel pending booking mutation
-  const cancelMutation = useMutation({
-    mutationFn: async () => {
-      await apiClient.patch(`/bookings/${bookingId}/cancel`);
-    },
-    onSuccess: () => {
-      refetch();
-      queryClient.invalidateQueries({ queryKey: ['bookings'] });
-      showToast({ title: 'Réservation annulée', type: 'success' });
-    },
-    onError: (err: any) => {
-      RNAlert.alert('Erreur', err.response?.data?.message ?? 'Impossible d\'annuler la réservation');
-    },
-  });
-
-  const handleCancelBooking = () => {
-    RNAlert.alert(
-      'Annuler la réservation',
-      'Êtes-vous sûr de vouloir annuler cette demande de réservation ?',
-      [
-        { text: 'Non', style: 'cancel' },
-        { text: 'Oui, annuler', style: 'destructive', onPress: () => cancelMutation.mutate() },
-      ],
-    );
-  };
 
   // Open maps with studio location
   const handleOpenMaps = useCallback(() => {
@@ -383,7 +354,7 @@ export default function BookingDetailPage() {
     );
   }
 
-  const statusConfig = STATUS_CONFIG[booking.status as BookingStatus] ?? STATUS_CONFIG.pending;
+  const statusConfig = STATUS_CONFIG[booking.status as BookingStatus] ?? STATUS_CONFIG.confirmed;
   const duration = startDate && endDate ? calculateDuration(startDate, endDate) : 0;
   const imageUrl = booking.studio?.images?.[0];
 
@@ -742,25 +713,8 @@ export default function BookingDetailPage() {
             </Pressable>
           )}
 
-          {showCancelButton && (
-            <Pressable
-              style={styles.actionDangerButton}
-              onPress={handleCancelBooking}
-              disabled={cancelMutation.isPending}
-            >
-              {cancelMutation.isPending ? (
-                <ActivityIndicator size="small" color="#fff" />
-              ) : (
-                <>
-                  <AlertTriangle size={16} color="#fff" />
-                  <Text style={styles.actionPrimaryText}>Annuler</Text>
-                </>
-              )}
-            </Pressable>
-          )}
-
           {/* Show a neutral button if no specific action available */}
-          {!showReviewButton && !showRefundButton && !showCancelButton && (
+          {!showReviewButton && !showRefundButton && (
             <View style={styles.actionPrimaryButton}>
               <Check size={16} color="#fff" />
               <Text style={styles.actionPrimaryText}>{statusConfig.label}</Text>

@@ -281,7 +281,7 @@ export class StudiosService {
     const activeBooking = await this.prisma.booking.findFirst({
       where: {
         studioId: id,
-        status: { in: [BookingStatus.pending, BookingStatus.confirmed] },
+        status: BookingStatus.confirmed,
         slotEnd: { gt: new Date() },
       },
       select: { id: true },
