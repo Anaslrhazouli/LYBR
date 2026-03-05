@@ -20,10 +20,16 @@ import { ChevronLeft, ChevronRight, CalendarDays, Clock, User, LocationDot } fro
 
 // Same style as BookingsBoard list view
 const statusConfig = {
-  pending: { bg: 'bg-warning/15', text: 'text-warning', key: 'pending' },
-  confirmed: { bg: 'bg-success/15', text: 'text-success', key: 'confirmed' },
-  cancelled: { bg: 'bg-coral/15', text: 'text-coral', key: 'cancelled' },
-  refunded: { bg: 'bg-blue-50', text: 'text-blue-600', key: 'refunded' },
+  confirmed: { bg: 'bg-success/15', text: 'text-success', dot: 'bg-success', key: 'confirmed' },
+  cancelled: { bg: 'bg-coral/15', text: 'text-coral', dot: 'bg-coral', key: 'cancelled' },
+  refunded: { bg: 'bg-blue-100', text: 'text-blue-600', dot: 'bg-blue-500', key: 'refunded' },
+  pending: { bg: 'bg-warning/15', text: 'text-warning', dot: 'bg-warning', key: 'pending' },
+};
+
+// Which statuses to show per role
+const legendByRole = {
+  host: ['confirmed', 'cancelled', 'refunded'],
+  artist: ['confirmed', 'refunded'],
 };
 
 function BookingsCalendar({ bookings = [], onBookingClick, userRole }) {
@@ -149,10 +155,13 @@ function BookingsCalendar({ bookings = [], onBookingClick, userRole }) {
                 const isSelected = selectedDate && isSameDay(day, selectedDate);
                 const isDayToday = isToday(day);
 
-                // Count by status
-                const confirmedCount = dayBookings.filter((b) => b.status === 'confirmed').length;
-                const pendingCount = dayBookings.filter((b) => b.status === 'pending').length;
-                const cancelledCount = dayBookings.filter((b) => b.status === 'cancelled').length;
+                // Count by status (role-aware)
+                const visibleStatuses = legendByRole[userRole] || legendByRole.artist;
+                const countByStatus = {};
+                for (const s of visibleStatuses) {
+                  const c = dayBookings.filter((b) => b.status === s).length;
+                  if (c > 0) countByStatus[s] = c;
+                }
                 const totalCount = dayBookings.length;
 
                 return (
@@ -186,26 +195,17 @@ function BookingsCalendar({ bookings = [], onBookingClick, userRole }) {
                     </div>
 
                     {/* Booking Status Dots */}
-                    {dayBookings.length > 0 && (
+                    {Object.keys(countByStatus).length > 0 && (
                       <div className="mt-2 flex flex-wrap gap-1">
-                        {confirmedCount > 0 && (
-                          <div className="flex items-center gap-0.5 bg-success/15 px-1.5 py-0.5 rounded-full">
-                            <span className="w-1.5 h-1.5 rounded-full bg-success"></span>
-                            <span className="text-[9px] font-semibold text-success">{confirmedCount}</span>
-                          </div>
-                        )}
-                        {pendingCount > 0 && (
-                          <div className="flex items-center gap-0.5 bg-warning/15 px-1.5 py-0.5 rounded-full">
-                            <span className="w-1.5 h-1.5 rounded-full bg-warning"></span>
-                            <span className="text-[9px] font-semibold text-warning">{pendingCount}</span>
-                          </div>
-                        )}
-                        {cancelledCount > 0 && (
-                          <div className="flex items-center gap-0.5 bg-coral/15 px-1.5 py-0.5 rounded-full">
-                            <span className="w-1.5 h-1.5 rounded-full bg-coral"></span>
-                            <span className="text-[9px] font-semibold text-coral">{cancelledCount}</span>
-                          </div>
-                        )}
+                        {Object.entries(countByStatus).map(([status, count]) => {
+                          const cfg = statusConfig[status];
+                          return (
+                            <div key={status} className={`flex items-center gap-0.5 ${cfg.bg} px-1.5 py-0.5 rounded-full`}>
+                              <span className={`w-1.5 h-1.5 rounded-full ${cfg.dot}`}></span>
+                              <span className={`text-[9px] font-semibold ${cfg.text}`}>{count}</span>
+                            </div>
+                          );
+                        })}
                       </div>
                     )}
                   </button>
@@ -215,18 +215,15 @@ function BookingsCalendar({ bookings = [], onBookingClick, userRole }) {
 
             {/* Legend */}
             <div className="flex items-center gap-6 mt-6 pt-4 border-t border-dark/5">
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-success"></span>
-                <span className="text-xs text-muted">{t('calendar.confirmed')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-warning"></span>
-                <span className="text-xs text-muted">{t('calendar.pending')}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-coral"></span>
-                <span className="text-xs text-muted">{t('calendar.cancelled')}</span>
-              </div>
+              {(legendByRole[userRole] || legendByRole.artist).map((status) => {
+                const cfg = statusConfig[status];
+                return (
+                  <div key={status} className="flex items-center gap-2">
+                    <span className={`w-3 h-3 rounded-full ${cfg.dot}`}></span>
+                    <span className="text-xs text-muted">{t(`calendar.${cfg.key}`)}</span>
+                  </div>
+                );
+              })}
             </div>
           </Card.Body>
         </Card>

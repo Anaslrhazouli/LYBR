@@ -10,6 +10,7 @@ import { CreateStudioDto } from './dto/create-studio.dto';
 import { UpdateStudioDto } from './dto/update-studio.dto';
 import { FilterStudiosDto } from './dto/filter-studios.dto';
 import { CreateSlotDto } from './dto/create-slot.dto';
+import { CreateBulkSlotsDto } from './dto/create-bulk-slots.dto';
 import { UpdateSlotDto } from './dto/update-slot.dto';
 import {
   assertStudioImageUrl,
@@ -513,9 +514,13 @@ export class StudiosService {
     });
 
     if (overlapping) {
-      throw new BadRequestException(
-        'This time slot overlaps with an existing slot',
-      );
+      throw new BadRequestException({
+        message: 'SLOT_OVERLAP_EXISTING',
+        existingSlot: {
+          start: overlapping.start.toISOString(),
+          end: overlapping.end.toISOString(),
+        },
+      });
     }
 
     return this.prisma.slot.create({
@@ -526,6 +531,127 @@ export class StudiosService {
         isBooked: false,
       },
     });
+  }
+
+  async createBulkSlots(
+    hostId: string,
+    studioId: string,
+    dto: CreateBulkSlotsDto,
+  ) {
+    const studio = await this.prisma.studio.findUnique({
+      where: { id: studioId },
+    });
+
+    if (!studio) {
+      throw new NotFoundException(`Studio with ID ${studioId} not found`);
+    }
+
+    if (studio.hostId !== hostId) {
+      throw new ForbiddenException(
+        'You are not authorized to manage slots for this studio',
+      );
+    }
+
+    const entries = dto.slots;
+    const skipOverlaps = dto.skipOverlaps !== false;
+    const now = new Date();
+
+    // Fetch all existing slots in the batch's time range (single query)
+    const minDate = entries.reduce(
+      (min, e) => (e.start < min ? e.start : min),
+      entries[0].start,
+    );
+    const maxDate = entries.reduce(
+      (max, e) => (e.end > max ? e.end : max),
+      entries[0].end,
+    );
+
+    const existingSlots = await this.prisma.slot.findMany({
+      where: {
+        studioId,
+        start: { lt: maxDate },
+        end: { gt: minDate },
+      },
+      orderBy: { start: 'asc' },
+    });
+
+    const slotsToCreate: {
+      studioId: string;
+      start: Date;
+      end: Date;
+      isBooked: boolean;
+    }[] = [];
+    const planned: { start: Date; end: Date }[] = [];
+    let skipped = 0;
+    const skipBreakdown = { overlap: 0, past: 0, invalid: 0 };
+
+    for (const entry of entries) {
+      if (entry.start >= entry.end) {
+        skipped++;
+        skipBreakdown.invalid++;
+        continue;
+      }
+      if (entry.start <= now) {
+        skipped++;
+        skipBreakdown.past++;
+        continue;
+      }
+
+      const overlapsExisting = existingSlots.some(
+        (ex) => ex.start < entry.end && ex.end > entry.start,
+      );
+      const overlapsBatch = planned.some(
+        (p) => p.start < entry.end && p.end > entry.start,
+      );
+
+      if (overlapsExisting || overlapsBatch) {
+        if (skipOverlaps) {
+          skipped++;
+          skipBreakdown.overlap++;
+          continue;
+        }
+        const conflicting = overlapsExisting
+          ? existingSlots.find(
+              (ex) => ex.start < entry.end && ex.end > entry.start,
+            )
+          : planned.find(
+              (p) => p.start < entry.end && p.end > entry.start,
+            );
+        throw new BadRequestException({
+          message: overlapsExisting
+            ? 'SLOT_OVERLAP_EXISTING'
+            : 'SLOT_OVERLAP_BATCH',
+          newSlot: {
+            start: entry.start.toISOString(),
+            end: entry.end.toISOString(),
+          },
+          conflictingSlot: conflicting
+            ? {
+                start: conflicting.start.toISOString(),
+                end: conflicting.end.toISOString(),
+              }
+            : null,
+        });
+      }
+
+      slotsToCreate.push({
+        studioId,
+        start: entry.start,
+        end: entry.end,
+        isBooked: false,
+      });
+      planned.push({ start: entry.start, end: entry.end });
+    }
+
+    let created = 0;
+    if (slotsToCreate.length > 0) {
+      const result = await this.prisma.slot.createMany({
+        data: slotsToCreate,
+      });
+      created = result.count;
+    }
+
+    return { created, skipped, total: entries.length, skipBreakdown };
   }
 
   async getSlots(studioId: string) {

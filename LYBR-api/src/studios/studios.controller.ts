@@ -20,6 +20,7 @@ import { CreateStudioDto } from './dto/create-studio.dto';
 import { UpdateStudioDto } from './dto/update-studio.dto';
 import { FilterStudiosDto } from './dto/filter-studios.dto';
 import { CreateSlotDto } from './dto/create-slot.dto';
+import { CreateBulkSlotsDto } from './dto/create-bulk-slots.dto';
 import { UpdateSlotDto } from './dto/update-slot.dto';
 import { UpdateStudioImagesDto } from './dto/update-studio-images.dto';
 import { StudiosService } from './studios.service';
@@ -99,6 +100,17 @@ export class StudiosController {
     @Body() dto: CreateSlotDto,
   ) {
     return this.studiosService.createSlot(user.userId, studioId, dto);
+  }
+
+  @Post(':id/slots/bulk')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.host)
+  createBulkSlots(
+    @CurrentUser() user: RequestUser,
+    @Param('id') studioId: string,
+    @Body() dto: CreateBulkSlotsDto,
+  ) {
+    return this.studiosService.createBulkSlots(user.userId, studioId, dto);
   }
 
   @Get(':id/slots')

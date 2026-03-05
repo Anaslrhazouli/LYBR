@@ -17,6 +17,7 @@ import {
   ScrollView,
   Animated,
   Easing,
+  Image,
   StyleSheet,
   Dimensions,
   Platform,
@@ -124,23 +125,18 @@ function TimePicker({
 }
 
 // Success Animation Component
+const bookingConfirmedImg = require('../../../assets/booking-confirmed.png');
+
 function SuccessAnimation({ studioName, slotStart, slotEnd }: { studioName: string; slotStart: Date; slotEnd: Date }) {
   const scaleAnim = useRef(new Animated.Value(0)).current;
-  const checkAnim = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     Animated.sequence([
       Animated.timing(scaleAnim, {
         toValue: 1,
-        duration: 400,
+        duration: 500,
         easing: Easing.out(Easing.back(1.5)),
-        useNativeDriver: true,
-      }),
-      Animated.timing(checkAnim, {
-        toValue: 1,
-        duration: 300,
-        easing: Easing.out(Easing.ease),
         useNativeDriver: true,
       }),
       Animated.timing(fadeAnim, {
@@ -153,17 +149,15 @@ function SuccessAnimation({ studioName, slotStart, slotEnd }: { studioName: stri
 
   return (
     <View style={styles.successContainer}>
-      {/* Animated Circle & Check */}
-      <Animated.View
+      {/* Booking Confirmed Illustration */}
+      <Animated.Image
+        source={bookingConfirmedImg}
         style={[
-          styles.successCircle,
+          styles.successImage,
           { transform: [{ scale: scaleAnim }] },
         ]}
-      >
-        <Animated.View style={{ opacity: checkAnim }}>
-          <Check size={40} color={colors.success} />
-        </Animated.View>
-      </Animated.View>
+        resizeMode="contain"
+      />
 
       {/* Text */}
       <Animated.View style={{ opacity: fadeAnim, alignItems: 'center' }}>
@@ -1360,16 +1354,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 40,
   },
-  successCircle: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: `${colors.success}15`,
-    justifyContent: 'center',
-    alignItems: 'center',
+  successImage: {
+    width: 200,
+    height: 148,
     marginBottom: 24,
-    borderWidth: 3,
-    borderColor: colors.success,
   },
   successTitle: {
     fontFamily: 'Poppins-SemiBold',

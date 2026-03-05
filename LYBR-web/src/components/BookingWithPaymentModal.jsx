@@ -29,6 +29,7 @@ import {
   User,
   AlertTriangle,
 } from './icons';
+import bookingConfirmedImg from '../assets/booking-confirmed.png';
 
 // Initialize Stripe
 const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY);
@@ -255,43 +256,13 @@ function CustomCardForm({ amount, clientSecret, onSuccess, onError, onBack }) {
 function SuccessAnimation({ studioName, slotStart, slotEnd, t }) {
   return (
     <div className="py-8 text-center space-y-5">
-      {/* Animated Checkmark */}
-      <div className="relative mx-auto w-20 h-20">
-        <svg className="w-20 h-20 text-green-500" viewBox="0 0 100 100">
-          <circle
-            cx="50"
-            cy="50"
-            r="45"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3"
-            className="opacity-20"
-          />
-          <circle
-            cx="50"
-            cy="50"
-            r="45"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="4"
-            strokeLinecap="round"
-            strokeDasharray="283"
-            strokeDashoffset="283"
-            style={{ animation: 'circle-draw 0.6s ease-out forwards' }}
-          />
-          <path
-            d="M30 50 L45 65 L70 35"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeDasharray="60"
-            strokeDashoffset="60"
-            style={{ animation: 'check-draw 0.4s ease-out 0.5s forwards' }}
-          />
-        </svg>
-      </div>
+      {/* Booking Confirmed Illustration */}
+      <img
+        src={bookingConfirmedImg}
+        alt="Booking confirmed"
+        className="mx-auto w-48 animate-fade-up"
+        style={{ animationDelay: '0.1s', animationFillMode: 'both' }}
+      />
 
       {/* Success Text */}
       <div className="space-y-1.5 animate-fade-up" style={{ animationDelay: '0.6s', animationFillMode: 'both' }}>
