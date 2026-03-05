@@ -260,7 +260,7 @@ function SuccessAnimation({ studioName, slotStart, slotEnd, t }) {
       <img
         src={bookingConfirmedImg}
         alt="Booking confirmed"
-        className="mx-auto w-48 animate-fade-up"
+        className="mx-auto w-72 animate-fade-up"
         style={{ animationDelay: '0.1s', animationFillMode: 'both' }}
       />
 
