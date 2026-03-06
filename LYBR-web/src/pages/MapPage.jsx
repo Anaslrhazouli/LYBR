@@ -33,6 +33,7 @@ function MapPage() {
     minPrice: '',
     maxPrice: '',
     equipments: [],
+    minRating: '',
   });
 
   const queryKey = useMemo(
@@ -55,14 +56,26 @@ function MapPage() {
     keepPreviousData: true,
   });
 
+  // Client-side rating filter (not supported by backend)
+  const filteredStudios = useMemo(() => {
+    if (!filters.minRating) return studios;
+    return studios.filter((s) => {
+      const avg = s.reviews?.length
+        ? s.reviews.reduce((sum, r) => sum + r.rating, 0) / s.reviews.length
+        : 0;
+      return avg >= filters.minRating;
+    });
+  }, [studios, filters.minRating]);
+
   const hasActiveFilters =
     filters.search ||
     filters.city ||
     filters.minPrice ||
     filters.maxPrice ||
-    filters.equipments?.length > 0;
+    filters.equipments?.length > 0 ||
+    filters.minRating;
 
-  const studiosWithLocation = studios.filter(
+  const studiosWithLocation = filteredStudios.filter(
     (s) => s.location && (s.location.lat || s.location.latitude)
   );
 

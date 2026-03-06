@@ -79,15 +79,14 @@ export class StudiosService {
       }
     }
 
-    // Equipment filter (studios that have ANY of the specified equipment names)
+    // Equipment filter (studios that have ALL of the specified equipment names)
     if (filters?.equipments?.length) {
-      where.equipments = {
-        some: {
-          name: {
-            in: filters.equipments,
-          },
-        },
-      };
+      where.AND = [
+        ...(Array.isArray(where.AND) ? where.AND : []),
+        ...filters.equipments.map((name) => ({
+          equipments: { some: { name } },
+        })),
+      ];
     }
 
     // Search filter (name, description, or city)

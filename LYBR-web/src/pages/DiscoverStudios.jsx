@@ -53,10 +53,15 @@ function DiscoverStudios() {
     keepPreviousData: true,
   });
 
-  // Client-side rating filter (not supported by backend)
+  // Client-side rating filter (computed from reviews array)
   const data = useMemo(() => {
     if (!filters.minRating) return rawData;
-    return rawData.filter((s) => (s.rating ?? 0) >= filters.minRating);
+    return rawData.filter((s) => {
+      const avg = s.reviews?.length
+        ? s.reviews.reduce((sum, r) => sum + r.rating, 0) / s.reviews.length
+        : 0;
+      return avg >= filters.minRating;
+    });
   }, [rawData, filters.minRating]);
 
   return (
