@@ -34,6 +34,7 @@ function Navbar({ user, onLogout }) {
           { label: t('nav.myStudios'), path: '/my-studios' },
           { label: t('nav.bookings'), path: '/bookings' },
           { label: t('nav.payouts', 'Payouts'), path: '/host/payouts' },
+          { label: t('nav.analytics', 'Analytics'), path: '/host/analytics' },
         ]
       : [
           { label: t('nav.discover'), path: '/discover' },

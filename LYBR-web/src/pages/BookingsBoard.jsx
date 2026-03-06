@@ -6,7 +6,7 @@ import { format, formatDistanceToNow, isToday, isTomorrow, isPast } from 'date-f
 import { getDateLocale } from '../i18n';
 import { apiClient } from '../lib/apiClient';
 import { useAuth } from '../context/AuthContext';
-import { Alert, Button } from '../components/ui';
+import { Alert, Button, BookingCardSkeleton } from '../components/ui';
 import { MusicNote, Star, List, CalendarDays, User as UserIcon, Clock } from '../components/icons';
 import ReviewModal from '../components/ReviewModal';
 import RefundModal from '../components/RefundModal';
@@ -141,7 +141,7 @@ function BookingsBoard() {
               : t('bookings.hostDescription')}
           </p>
         </div>
-        <div className="flex items-center gap-3 flex-wrap">
+        <div className="flex flex-col items-end gap-2">
           {/* View Mode Toggle */}
           <div className="flex items-center rounded-xl border-2 border-primary/10 bg-surface-raised p-1">
             <button
@@ -168,7 +168,7 @@ function BookingsBoard() {
             </button>
           </div>
 
-          {/* Status Filter Chips (only for list view) */}
+          {/* Status Filter Chips — below toggle, only visible in list mode */}
           {viewMode === 'list' && (
             <div className="flex items-center gap-2 flex-wrap">
               {statusChips.map((status) => {
@@ -202,8 +202,8 @@ function BookingsBoard() {
             </span>
           </div>
         ) : (
-          <BookingsCalendar 
-            bookings={allBookingsData?.data || []} 
+          <BookingsCalendar
+            bookings={allBookingsData?.data || []}
             userRole={user.role}
             onBookingClick={(booking) => {
               navigate(`/bookings/${booking.id}`);
@@ -220,10 +220,10 @@ function BookingsBoard() {
       )}
 
       {isLoading && (
-        <div className="flex flex-col items-center justify-center py-24 gap-4 text-muted">
-          <span className="text-xs uppercase tracking-widest animate-pulse">
-            {t('bookings.loadingBookings')}
-          </span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <BookingCardSkeleton key={i} />
+          ))}
         </div>
       )}
 

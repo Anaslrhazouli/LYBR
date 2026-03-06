@@ -8,6 +8,7 @@ import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Alert } from '../components/ui/Alert';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
+import { Skeleton } from '../components/ui/Skeleton';
 import { ChevronDown } from '../components/icons';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -67,11 +68,23 @@ function MyStudios() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center py-32 gap-4 text-muted">
-        <span className="font-display text-2xl text-dark">LYBR</span>
-        <span className="text-xs uppercase tracking-widest animate-pulse">
-          {t('myStudios.loading')}
-        </span>
+      <div className="space-y-6 py-8">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div key={i} className="rounded-2xl border-2 border-dark/5 overflow-hidden bg-surface-raised">
+            <div className="flex flex-col sm:flex-row">
+              <Skeleton className="h-40 sm:h-auto sm:w-48" rounded="rounded-none" />
+              <div className="flex-1 p-5 space-y-3">
+                <Skeleton className="h-6 w-2/3" />
+                <Skeleton className="h-3.5 w-full" />
+                <Skeleton className="h-3.5 w-1/2" />
+                <div className="flex gap-3 pt-2">
+                  <Skeleton className="h-8 w-20 rounded-full" />
+                  <Skeleton className="h-8 w-20 rounded-full" />
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
     );
   }

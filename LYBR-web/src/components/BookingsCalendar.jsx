@@ -2,10 +2,7 @@ import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   format,
-  startOfMonth,
-  endOfMonth,
   startOfWeek,
-  endOfWeek,
   addDays,
   addMonths,
   subMonths,
@@ -22,6 +19,8 @@ import {
 import { getDateLocale } from '../i18n';
 import { Card } from './ui';
 import { ChevronLeft, ChevronRight, CalendarDays, Clock, User, LocationDot } from './icons';
+import { getTimeBlockPosition, getOverlapGroups as computeOverlapGroups, generateCalendarDays, getWeekdayHeaders } from '../lib/calendarUtils';
+
 
 const statusConfig = {
   confirmed: { bg: 'bg-success/12', text: 'text-success', dot: 'bg-success', border: 'border-success/25', key: 'confirmed' },
@@ -74,29 +73,10 @@ function BookingsCalendar({ bookings = [], onBookingClick, userRole }) {
   }, [currentWeekStart]);
 
   // Month calendar days
-  const calendarDays = useMemo(() => {
-    const monthStart = startOfMonth(currentMonth);
-    const monthEnd = endOfMonth(monthStart);
-    const start = startOfWeek(monthStart, { weekStartsOn: 1 });
-    const end = endOfWeek(monthEnd, { weekStartsOn: 1 });
-    const days = [];
-    let day = start;
-    while (day <= end) {
-      days.push(day);
-      day = addDays(day, 1);
-    }
-    return days;
-  }, [currentMonth]);
+  const calendarDays = useMemo(() => generateCalendarDays(currentMonth), [currentMonth]);
 
   // Weekday headers
-  const weekDayHeaders = useMemo(() => {
-    const days = [];
-    const start = startOfWeek(new Date(), { weekStartsOn: 1 });
-    for (let i = 0; i < 7; i++) {
-      days.push(format(addDays(start, i), 'EEE', { locale: getDateLocale() }));
-    }
-    return days;
-  }, []);
+  const weekDayHeaders = useMemo(() => getWeekdayHeaders(getDateLocale()), []);
 
   // Selected date bookings
   const selectedDateBookings = useMemo(() => {
@@ -135,105 +115,88 @@ function BookingsCalendar({ bookings = [], onBookingClick, userRole }) {
     ? `${format(currentWeekStart, 'MMM d', { locale: getDateLocale() })} - ${format(weekEnd, 'd, yyyy', { locale: getDateLocale() })}`
     : `${format(currentWeekStart, 'MMM d', { locale: getDateLocale() })} - ${format(weekEnd, 'MMM d, yyyy', { locale: getDateLocale() })}`;
 
-  // Compute booking position in the time grid
-  const getBookingStyle = (booking) => {
-    const start = parseISO(booking.slotStart);
-    const end = parseISO(booking.slotEnd);
-    const startMinutes = getHours(start) * 60 + getMinutes(start);
-    const endMinutes = getHours(end) * 60 + getMinutes(end);
-    const top = ((startMinutes - START_HOUR * 60) / 60) * HOUR_HEIGHT;
-    const height = Math.max(((endMinutes - startMinutes) / 60) * HOUR_HEIGHT, 24);
-    return { top: `${top}px`, height: `${height}px` };
-  };
+  const gridConfig = { hourHeight: HOUR_HEIGHT, startHour: START_HOUR };
+  const getBookingStyle = (booking) =>
+    getTimeBlockPosition(parseISO(booking.slotStart), parseISO(booking.slotEnd), gridConfig);
+  const getBookingOverlapGroups = (dayBookings) =>
+    computeOverlapGroups(dayBookings, (b) => new Date(b.slotStart), (b) => new Date(b.slotEnd));
 
-  // Handle overlapping bookings in a day column
-  const getOverlapGroups = (dayBookings) => {
-    if (!dayBookings?.length) return [];
-    const sorted = [...dayBookings].sort((a, b) =>
-      new Date(a.slotStart) - new Date(b.slotStart)
-    );
-    const groups = [];
-    let currentGroup = [sorted[0]];
+  const renderSelectedDayPanel = () => {
+    const hasContent = selectedDateBookings.length > 0;
 
-    for (let i = 1; i < sorted.length; i++) {
-      const prev = currentGroup[currentGroup.length - 1];
-      if (new Date(sorted[i].slotStart) < new Date(prev.slotEnd)) {
-        currentGroup.push(sorted[i]);
-      } else {
-        groups.push(currentGroup);
-        currentGroup = [sorted[i]];
-      }
-    }
-    groups.push(currentGroup);
-    return groups;
-  };
+    return (
+      <Card className="sticky top-6">
+        <Card.Body className="p-6">
+          <h3 className="font-display text-xl text-dark mb-4 flex items-center gap-2">
+            <span className="w-1.5 h-6 rounded-full bg-coral inline-block" />
+            {selectedDate
+              ? format(selectedDate, 'EEEE, MMMM d', { locale: getDateLocale() })
+              : t('calendar.selectDate')}
+          </h3>
 
-  const renderSelectedDayPanel = () => (
-    <Card className="sticky top-6">
-      <Card.Body className="p-6">
-        <h3 className="font-display text-xl text-dark mb-4 flex items-center gap-2">
-          <span className="w-1.5 h-6 rounded-full bg-coral inline-block" />
-          {selectedDate
-            ? format(selectedDate, 'EEEE, MMMM d', { locale: getDateLocale() })
-            : t('calendar.selectDate')}
-        </h3>
-
-        {!selectedDate ? (
-          <p className="text-sm text-muted">{t('calendar.clickToView')}</p>
-        ) : selectedDateBookings.length === 0 ? (
-          <div className="text-center py-8">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-dark/5 flex items-center justify-center">
-              <CalendarDays className="w-8 h-8 text-muted" />
+          {!selectedDate ? (
+            <p className="text-sm text-muted">{t('calendar.clickToView')}</p>
+          ) : !hasContent ? (
+            <div className="text-center py-8">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-dark/5 flex items-center justify-center">
+                <CalendarDays className="w-8 h-8 text-muted" />
+              </div>
+              <p className="text-sm text-muted">{t('calendar.noBookings')}</p>
             </div>
-            <p className="text-sm text-muted">{t('calendar.noBookings')}</p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {selectedDateBookings.map((booking) => {
-              const status = statusConfig[booking.status] || statusConfig.confirmed;
-              return (
-                <button
-                  key={booking.id}
-                  onClick={() => onBookingClick?.(booking)}
-                  className="w-full text-left p-4 rounded-xl border-2 border-dark/10 transition-all bg-surface hover:border-dark/20 hover:shadow-md cursor-pointer"
-                >
-                  <div className="flex items-start justify-between gap-2 mb-3">
-                    <span className="font-semibold text-dark text-sm line-clamp-1">
-                      {booking.studio?.name || t('calendar.unknownStudio')}
-                    </span>
-                    <span
-                      className={`text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full ${status.bg} ${status.text} shrink-0`}
-                    >
-                      {t(`bookings.${status.key}`)}
-                    </span>
-                  </div>
-                  <div className="text-xs text-muted space-y-1.5">
-                    <div className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5" />
-                      {format(parseISO(booking.slotStart), 'h:mm a', { locale: getDateLocale() })}
-                      {' \u2192 '}
-                      {format(parseISO(booking.slotEnd), 'h:mm a', { locale: getDateLocale() })}
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      {userRole === 'host' ? (
-                        <User className="w-3.5 h-3.5" />
-                      ) : (
-                        <LocationDot className="w-3.5 h-3.5" />
-                      )}
-                      {userRole === 'host'
-                        ? (booking.artist?.name || t('calendar.unknownArtist'))
-                        : (getStudioAddress(booking.studio) || t('calendar.noAddress'))
-                      }
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </Card.Body>
-    </Card>
-  );
+          ) : (
+            <div className="space-y-4">
+              {/* Bookings */}
+              {selectedDateBookings.length > 0 && (
+                <div className="space-y-3">
+                  {selectedDateBookings.map((booking) => {
+                    const status = statusConfig[booking.status] || statusConfig.confirmed;
+                    return (
+                      <button
+                        key={booking.id}
+                        onClick={() => onBookingClick?.(booking)}
+                        className="w-full text-left p-4 rounded-xl border-2 border-dark/10 transition-all bg-surface hover:border-dark/20 hover:shadow-md cursor-pointer"
+                      >
+                        <div className="flex items-start justify-between gap-2 mb-3">
+                          <span className="font-semibold text-dark text-sm line-clamp-1">
+                            {booking.studio?.name || t('calendar.unknownStudio')}
+                          </span>
+                          <span
+                            className={`text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full ${status.bg} ${status.text} shrink-0`}
+                          >
+                            {t(`bookings.${status.key}`)}
+                          </span>
+                        </div>
+                        <div className="text-xs text-muted space-y-1.5">
+                          <div className="flex items-center gap-1.5">
+                            <Clock className="w-3.5 h-3.5" />
+                            {format(parseISO(booking.slotStart), 'h:mm a', { locale: getDateLocale() })}
+                            {' \u2192 '}
+                            {format(parseISO(booking.slotEnd), 'h:mm a', { locale: getDateLocale() })}
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            {userRole === 'host' ? (
+                              <User className="w-3.5 h-3.5" />
+                            ) : (
+                              <LocationDot className="w-3.5 h-3.5" />
+                            )}
+                            {userRole === 'host'
+                              ? (booking.artist?.name || t('calendar.unknownArtist'))
+                              : (getStudioAddress(booking.studio) || t('calendar.noAddress'))
+                            }
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+            </div>
+          )}
+        </Card.Body>
+      </Card>
+    );
+  };
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -356,7 +319,7 @@ function BookingsCalendar({ bookings = [], onBookingClick, userRole }) {
                     const dateKey = format(day, 'yyyy-MM-dd');
                     const dayBookings = bookingsByDate[dateKey] || [];
                     const isDayToday = isToday(day);
-                    const overlapGroups = getOverlapGroups(dayBookings);
+                    const overlapGroups = getBookingOverlapGroups(dayBookings);
 
                     return (
                       <div

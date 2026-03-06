@@ -5,6 +5,7 @@
     "bookings": "Bookings",
     "payouts": "Payouts",
     "discover": "Discover",
+    "analytics": "Analytics",
     "signOut": "Sign Out"
   },
   "notifications": {
@@ -334,6 +335,8 @@
     "chooseHoursFreely": "Choose your hours freely",
     "noSlotsForDate": "No slots available for this date",
     "selectDateToSee": "Select a date to see availability",
+    "noSlotsAvailable": "No available slots",
+    "checkBackLater": "Check back later for new availability",
     "bookOnlyHoursYouNeed": "Book only the hours you need",
     "unableToRequest": "Unable to request this slot",
     "duration": "Duration",
@@ -731,5 +734,39 @@
     "cover": "Cover",
     "uploadSuccess": "Image uploaded successfully",
     "uploadFailed": "Upload failed"
+  },
+  "availability": {
+    "title": "Availability",
+    "available": "Available",
+    "booked": "Booked"
+  },
+  "analytics": {
+    "title": "Analytics",
+    "subtitle": "Track your studio performance",
+    "totalRevenue": "Total Revenue",
+    "totalBookings": "Total Bookings",
+    "cancellationRate": "Cancellation Rate",
+    "avgBookingValue": "Avg. Booking Value",
+    "monthlyRevenue": "Monthly Revenue",
+    "bookingStats": "Booking Stats",
+    "topStudios": "Top Studios",
+    "peakHours": "Peak Hours",
+    "peakDays": "Busiest Days",
+    "confirmed": "Confirmed",
+    "cancelled": "Cancelled",
+    "refunded": "Refunded",
+    "noData": "No analytics data yet",
+    "noDataHint": "Analytics will appear once you start receiving bookings",
+    "revenue": "Revenue",
+    "bookings": "Bookings",
+    "days": {
+      "0": "Sun",
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat"
+    }
   }
 }

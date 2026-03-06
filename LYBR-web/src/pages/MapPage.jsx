@@ -6,6 +6,7 @@ import { MapContainer } from '../components/map';
 import SearchFilters from '../components/SearchFilters';
 import { ArrowLeft, Filter, Xmark, Search } from '../components/icons';
 import { apiClient } from '../lib/apiClient';
+import { useFilterParams } from '../hooks/useFilterParams';
 
 const fetchStudios = async (filters) => {
   const params = new URLSearchParams();
@@ -27,14 +28,7 @@ function MapPage() {
   const [searchParams] = useSearchParams();
   const initialStudioId = searchParams.get('studio');
   const [showFilters, setShowFilters] = useState(false);
-  const [filters, setFilters] = useState({
-    search: '',
-    city: '',
-    minPrice: '',
-    maxPrice: '',
-    equipments: [],
-    minRating: '',
-  });
+  const [filters, setFilters] = useFilterParams(['studio']);
 
   const queryKey = useMemo(
     () => [
@@ -79,6 +73,8 @@ function MapPage() {
     (s) => s.location && (s.location.lat || s.location.latitude)
   );
 
+  const discoverUrl = `/discover${searchParams.toString() ? `?${searchParams.toString()}` : ''}`;
+
   return (
     <div className="fixed inset-0 z-[60] bg-surface">
       {/* Map fills entire screen */}
@@ -95,7 +91,7 @@ function MapPage() {
             {/* Back button + Title */}
             <div className="flex items-center gap-3">
               <Link
-                to="/discover"
+                to={discoverUrl}
                 className="w-9 h-9 rounded-full bg-dark/5 border border-dark/10 flex items-center justify-center text-dark hover:bg-dark/10 transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
@@ -114,7 +110,7 @@ function MapPage() {
             <div className="flex items-center gap-2">
               {/* List view link */}
               <Link
-                to="/discover"
+                to={discoverUrl}
                 className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-dark/5 border border-dark/10 text-dark text-xs font-medium hover:bg-dark/10 transition-colors"
               >
                 <Search className="w-3 h-3" />
@@ -155,7 +151,7 @@ function MapPage() {
       {/* Mobile list view link (bottom-right) */}
       <div className="absolute bottom-6 right-4 z-40 sm:hidden">
         <Link
-          to="/discover"
+          to={discoverUrl}
           className="bg-dark/90 backdrop-blur-md border border-dark/10 rounded-full px-4 py-2 flex items-center gap-2 shadow-lg text-white hover:bg-dark transition-colors"
         >
           <Search className="w-3 h-3" />

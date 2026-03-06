@@ -5,6 +5,7 @@
     "bookings": "Réservations",
     "payouts": "Virements",
     "discover": "Découvrir",
+    "analytics": "Analytiques",
     "signOut": "Déconnexion"
   },
   "notifications": {
@@ -334,6 +335,8 @@
     "chooseHoursFreely": "Choisis tes heures librement",
     "noSlotsForDate": "Aucun créneau disponible pour cette date",
     "selectDateToSee": "Sélectionne une date pour voir les disponibilités",
+    "noSlotsAvailable": "Aucun créneau disponible",
+    "checkBackLater": "Reviens plus tard pour de nouvelles disponibilités",
     "bookOnlyHoursYouNeed": "Réserve uniquement les heures dont tu as besoin",
     "unableToRequest": "Impossible de demander ce créneau",
     "duration": "Durée",
@@ -731,5 +734,39 @@
     "cover": "Couverture",
     "uploadSuccess": "Image téléchargée avec succès",
     "uploadFailed": "Échec du téléchargement"
+  },
+  "availability": {
+    "title": "Disponibilités",
+    "available": "Disponible",
+    "booked": "Réservé"
+  },
+  "analytics": {
+    "title": "Analytiques",
+    "subtitle": "Suivez les performances de vos studios",
+    "totalRevenue": "Revenu total",
+    "totalBookings": "Réservations totales",
+    "cancellationRate": "Taux d'annulation",
+    "avgBookingValue": "Valeur moyenne",
+    "monthlyRevenue": "Revenu mensuel",
+    "bookingStats": "Statistiques",
+    "topStudios": "Top Studios",
+    "peakHours": "Heures de pointe",
+    "peakDays": "Jours les plus actifs",
+    "confirmed": "Confirmé",
+    "cancelled": "Annulé",
+    "refunded": "Remboursé",
+    "noData": "Pas encore de données",
+    "noDataHint": "Les analytiques apparaîtront dès vos premières réservations",
+    "revenue": "Revenu",
+    "bookings": "Réservations",
+    "days": {
+      "0": "Dim",
+      "1": "Lun",
+      "2": "Mar",
+      "3": "Mer",
+      "4": "Jeu",
+      "5": "Ven",
+      "6": "Sam"
+    }
   }
 }

@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -7,12 +7,15 @@ import { useTranslation } from 'react-i18next';
 import { getDateLocale } from '../i18n';
 import { apiClient } from '../lib/apiClient';
 import { useAuth } from '../context/AuthContext';
-import { Button, Card, Alert, Input, Select, ConfirmDialog } from '../components/ui';
+import { Button, Card, Alert, Input, ConfirmDialog, Skeleton } from '../components/ui';
 import { MusicNote, Star, StarOutline, StarRating, Pen, Share, Heart, LocationDot, User, Xmark, ChevronLeft, ChevronRight, ChevronDown, CalendarDays, Clock } from '../components/icons';
 import BookingWithPaymentModal from '../components/BookingWithPaymentModal';
 import EquipmentDisplay from '../components/EquipmentDisplay';
 import MiniStudioMap from '../components/map/MiniStudioMap';
 import SlotManager from '../components/SlotManager';
+import SlotCalendarModal from '../components/SlotCalendarModal';
+import SlotCard from '../components/SlotCard';
+
 
 const fetchStudio = async (studioId) => {
   const { data } = await apiClient.get(`/studios/${studioId}`);
@@ -36,9 +39,23 @@ function StudioDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center py-32 gap-4 text-muted">
-        <span className="font-display text-2xl text-dark">LYBR</span>
-        <span className="text-xs uppercase tracking-widest animate-pulse">{t('studio.loadingStudio')}</span>
+      <div className="animate-fade-up space-y-8 py-4">
+        <Skeleton className="h-[400px] w-full rounded-3xl" />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-2 space-y-6">
+            <Skeleton className="h-8 w-2/3" />
+            <Skeleton className="h-4 w-1/3" />
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-3/4" />
+            </div>
+          </div>
+          <div className="space-y-4">
+            <Skeleton className="h-48 w-full rounded-2xl" />
+            <Skeleton className="h-12 w-full rounded-xl" />
+          </div>
+        </div>
       </div>
     );
   }
@@ -529,6 +546,8 @@ function BookingWidget({ studio, studioId, onFeedback }) {
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [showModal, setShowModal] = useState(false);
+  const [showCalendarModal, setShowCalendarModal] = useState(false);
+  const calendarWasOpen = useRef(false);
 
   // Get available slots (not booked)
   const availableSlots = useMemo(() => {
@@ -556,12 +575,6 @@ function BookingWidget({ studio, studioId, onFeedback }) {
     );
   }, [availableSlots, selectedDate]);
 
-  // Reset slot when date changes
-  const handleDateChange = (e) => {
-    setSelectedDate(e.target.value);
-    setSelectedSlot(null);
-  };
-
   // Open modal when selecting a slot
   const handleSlotSelect = (slot) => {
     setSelectedSlot(slot);
@@ -576,11 +589,17 @@ function BookingWidget({ studio, studioId, onFeedback }) {
     setSelectedDate('');
     setSelectedSlot(null);
     setShowModal(false);
+    calendarWasOpen.current = false;
   };
 
   const handleModalClose = () => {
     setShowModal(false);
     setSelectedSlot(null);
+    // If calendar modal was open before payment, restore it
+    if (calendarWasOpen.current) {
+      setShowCalendarModal(true);
+      calendarWasOpen.current = false;
+    }
   };
 
   return (
@@ -596,86 +615,77 @@ function BookingWidget({ studio, studioId, onFeedback }) {
             <p className="text-xs text-muted mt-1">{t('booking.chooseHoursFreely')}</p>
           </div>
 
-          <div className="p-6 space-y-5">
-            {/* Date Selection */}
-            <div className="space-y-2">
-              <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-dark">
-                <CalendarDays className="w-4 h-4 text-primary" />
-                {t('booking.selectDate')}
-              </label>
-              <Select
-                value={selectedDate}
-                onChange={handleDateChange}
-                className="border-2"
-              >
-                <option value="">{t('booking.chooseDate')}</option>
-                {availableDates.map((dateStr) => (
-                  <option key={dateStr} value={dateStr}>
-                    {format(parseISO(dateStr), 'EEE, MMM d, yyyy', { locale: getDateLocale() })}
-                  </option>
-                ))}
-              </Select>
-              {availableDates.length === 0 && (
-                <p className="text-xs text-muted">{t('booking.noAvailableDates')}</p>
-              )}
-            </div>
-
-            {/* Time Slots - Show available windows */}
-            {selectedDate && slotsForDate.length > 0 && (
-              <div className="space-y-3">
-                <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-dark">
-                  <Clock className="w-4 h-4 text-primary" />
-                  {t('booking.availableWindows')}
-                </label>
-                <div className="space-y-2">
-                  {slotsForDate.map((slot) => {
-                    const start = new Date(slot.start);
-                    const end = new Date(slot.end);
-                    const durationHours = (end - start) / (1000 * 60 * 60);
-                    
-                    return (
-                      <button
-                        key={slot.id}
-                        onClick={() => handleSlotSelect(slot)}
-                        className="w-full flex items-center justify-between p-4 rounded-xl border-2 border-dark/10 hover:border-primary/50 hover:bg-primary/5 transition-all group"
-                      >
-                        <div className="text-left">
-                          <p className="font-semibold text-dark">
-                            {format(start, 'h:mm a', { locale: getDateLocale() })} → {format(end, 'h:mm a', { locale: getDateLocale() })}
-                          </p>
-                          <p className="text-xs text-muted">
-                            {durationHours}h {t('booking.available')} • {t('booking.from')} {Number(studio.priceHour || 0).toFixed(0)}€{t('studio.perHour')}
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-semibold uppercase tracking-wider text-primary opacity-0 group-hover:opacity-100 transition-opacity">
-                            {t('booking.chooseHours')}
-                          </span>
-                          <ChevronRight className="w-5 h-5 text-primary group-hover:translate-x-1 transition-transform" />
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {selectedDate && slotsForDate.length === 0 && (
-              <p className="text-sm text-muted text-center py-4">
-                {t('booking.noSlotsForDate')}
-              </p>
-            )}
-
-            {!selectedDate && (
-              <div className="text-center py-6 text-muted">
-                <CalendarDays className="w-12 h-12 mx-auto mb-3 opacity-30" />
-                <p className="text-sm">{t('booking.selectDateToSee')}</p>
-              </div>
-            )}
-
-            <p className="text-xs text-center text-muted border-t border-dark/5 pt-4">
-              {t('booking.bookOnlyHoursYouNeed')}
+          {/* Date chips — horizontal scroll */}
+          <div className="px-4 py-3 border-b border-dark/5">
+            <p className="text-[10px] font-semibold uppercase tracking-widest text-muted mb-2">
+              {t('booking.selectDate')}
             </p>
+            {availableDates.length === 0 ? (
+              <p className="text-xs text-muted py-2">{t('booking.noAvailableDates')}</p>
+            ) : (
+              <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-hide">
+                {availableDates.slice(0, 5).map((dateStr) => {
+                  const d = parseISO(dateStr);
+                  const isSelected = selectedDate === dateStr;
+                  return (
+                    <button
+                      key={dateStr}
+                      onClick={() => { setSelectedDate(dateStr); setSelectedSlot(null); }}
+                      className={`shrink-0 flex flex-col items-center px-3 py-2 rounded-xl border-2 transition-all ${
+                        isSelected
+                          ? 'border-primary bg-primary/8 text-primary'
+                          : 'border-dark/8 hover:border-dark/20 text-dark'
+                      }`}
+                    >
+                      <span className="text-[10px] uppercase font-medium opacity-60">
+                        {format(d, 'EEE', { locale: getDateLocale() })}
+                      </span>
+                      <span className="text-lg font-bold leading-tight">{format(d, 'd')}</span>
+                      <span className="text-[10px] opacity-60">
+                        {format(d, 'MMM', { locale: getDateLocale() })}
+                      </span>
+                    </button>
+                  );
+                })}
+                {availableDates.length > 5 && (
+                  <button
+                    onClick={() => setShowCalendarModal(true)}
+                    className="shrink-0 flex flex-col items-center justify-center px-3 py-2 rounded-xl border-2 border-dashed border-dark/15 hover:border-primary/40 hover:bg-primary/5 transition-all text-dark"
+                  >
+                    <CalendarDays className="w-4 h-4 mb-0.5 text-primary" />
+                    <span className="text-[11px] font-semibold text-primary">+{availableDates.length - 5}</span>
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Time slots for selected date */}
+          <div className="p-4 space-y-2">
+            {availableDates.length === 0 ? (
+              <div className="text-center py-6 text-muted">
+                <CalendarDays className="w-10 h-10 mx-auto mb-2 opacity-20" />
+                <p className="text-xs font-medium">{t('booking.noSlotsAvailable', 'No available slots')}</p>
+                <p className="text-[11px] mt-1 opacity-70">{t('booking.checkBackLater', 'Check back later for new availability')}</p>
+              </div>
+            ) : selectedDate && slotsForDate.length > 0 ? (
+              <>
+                <p className="text-[10px] font-semibold uppercase tracking-widest text-muted mb-2">
+                  <Clock className="w-3 h-3 inline mr-1" />
+                  {t('booking.availableWindows')}
+                </p>
+                {slotsForDate.map((slot) => (
+                    <SlotCard key={slot.id} slot={slot} pricePerHour={studio.priceHour} onClick={handleSlotSelect} />
+                ))}
+              </>
+            ) : selectedDate ? (
+              <p className="text-sm text-muted text-center py-4">{t('booking.noSlotsForDate')}</p>
+            ) : (
+              <div className="text-center py-4 text-muted">
+                <CalendarDays className="w-10 h-10 mx-auto mb-2 opacity-20" />
+                <p className="text-xs">{t('booking.selectDateToSee')}</p>
+              </div>
+            )}
           </div>
         </Card.Body>
       </Card>
@@ -687,6 +697,20 @@ function BookingWidget({ studio, studioId, onFeedback }) {
           studio={studio}
           onClose={handleModalClose}
           onSuccess={handleBookingSuccess}
+        />
+      )}
+
+      {/* Full Calendar Modal */}
+      {showCalendarModal && (
+        <SlotCalendarModal
+          slots={studio.slots || []}
+          pricePerHour={studio.priceHour}
+          onSlotSelect={(slot) => {
+            calendarWasOpen.current = true;
+            setShowCalendarModal(false);
+            handleSlotSelect(slot);
+          }}
+          onClose={() => setShowCalendarModal(false)}
         />
       )}
     </>

@@ -1,11 +1,13 @@
-import { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { useMemo } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import StudioCard from '../components/StudioCard';
 import SearchFilters from '../components/SearchFilters';
 import { Search, MapLocationDot, ArrowRight } from '../components/icons';
 import { apiClient } from '../lib/apiClient';
+import { StudioCardSkeleton } from '../components/ui';
+import { useFilterParams } from '../hooks/useFilterParams';
 import mapBg from '../assets/map.jpg';
 
 const fetchStudios = async (filters) => {
@@ -27,14 +29,8 @@ const fetchStudios = async (filters) => {
 
 function DiscoverStudios() {
   const { t } = useTranslation();
-  const [filters, setFilters] = useState({
-    search: '',
-    city: '',
-    minPrice: '',
-    maxPrice: '',
-    equipments: [],
-    minRating: '',
-  });
+  const [searchParams] = useSearchParams();
+  const [filters, setFilters] = useFilterParams();
 
   // Create a stable query key from filters
   const queryKey = useMemo(() => {
@@ -75,7 +71,7 @@ function DiscoverStudios() {
 
       {/* Map CTA */}
       <Link
-        to="/map"
+        to={`/map${searchParams.toString() ? `?${searchParams.toString()}` : ''}`}
         className="group block rounded-2xl overflow-hidden relative h-28 md:h-32 hover:shadow-xl hover:shadow-dark/20 transition-shadow"
       >
         {/* Map background — visible on the right half */}
@@ -110,11 +106,10 @@ function DiscoverStudios() {
       </Link>
 
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center py-24 gap-4 text-muted">
-          <span className="font-display text-2xl text-dark">LYBR</span>
-          <span className="text-xs uppercase tracking-widest animate-pulse">
-            {t('discover.loadingStudios')}
-          </span>
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <StudioCardSkeleton key={i} />
+          ))}
         </div>
       ) : !data.length ? (
         <div className="text-center py-16 space-y-4">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
@@ -19,6 +19,9 @@ import PayoutSetup from './pages/PayoutSetup';
 import MapPage from './pages/MapPage';
 import HomePage from './pages/HomePage';
 import Logo from './assets/Logo.png';
+import { Skeleton } from './components/ui';
+
+const HostAnalytics = lazy(() => import('./pages/HostAnalytics'));
 
 function App() {
   const { user, status, logout } = useAuth();
@@ -26,15 +29,31 @@ function App() {
 
   if (status === 'loading') {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-surface gap-8">
-        <img
-          src={Logo}
-          alt="LYBR"
-          className="h-24 w-auto object-contain animate-pulse"
-        />
-        <span className="text-xs uppercase tracking-widest text-muted">
-          {t('common.loadingProfile')}
-        </span>
+      <div className="min-h-screen bg-surface">
+        {/* Navbar skeleton */}
+        <div className="h-16 border-b border-dark/5 px-6 flex items-center justify-between">
+          <Skeleton className="h-8 w-24" />
+          <div className="flex gap-6">
+            <Skeleton className="h-4 w-14" />
+            <Skeleton className="h-4 w-14" />
+            <Skeleton className="h-4 w-14" />
+          </div>
+          <Skeleton className="h-9 w-9" rounded="rounded-full" />
+        </div>
+        {/* Content skeleton */}
+        <div className="max-w-6xl mx-auto px-6 py-8">
+          <Skeleton className="h-8 w-48 mb-2" />
+          <Skeleton className="h-4 w-72 mb-8" />
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="space-y-3">
+                <Skeleton className="h-48 w-full rounded-2xl" />
+                <Skeleton className="h-5 w-3/4" />
+                <Skeleton className="h-4 w-1/2" />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     );
   }
@@ -170,6 +189,16 @@ function AppShell({ user, logout }) {
               element={
                 <RequireRole allowed={['host']}>
                   <PayoutSetup />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="/host/analytics"
+              element={
+                <RequireRole allowed={['host']}>
+                  <Suspense fallback={<div className="py-24 text-center text-muted animate-pulse">Loading...</div>}>
+                    <HostAnalytics />
+                  </Suspense>
                 </RequireRole>
               }
             />
