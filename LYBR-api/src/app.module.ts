@@ -11,6 +11,7 @@ import { ReviewsModule } from './reviews/reviews.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { PaymentsModule } from './payments/payments.module';
 import { PayoutsModule } from './payouts/payouts.module';
+import { AnalyticsModule } from './analytics/analytics.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { PayoutsModule } from './payouts/payouts.module';
     NotificationsModule,
     PaymentsModule,
     PayoutsModule,
+    AnalyticsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
