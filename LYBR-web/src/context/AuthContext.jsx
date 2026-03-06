@@ -1,6 +1,7 @@
 import { createContext, useContext, useCallback, useEffect, useMemo, useState } from 'react';
 import { apiClient } from '../lib/apiClient';
 import { queryClient } from '../lib/queryClient';
+import { setToken, clearToken } from '../lib/tokenStorage';
 
 const AuthContext = createContext(null);
 
@@ -28,9 +29,10 @@ export function AuthProvider({ children }) {
     fetchUser();
   }, [fetchUser]);
 
-  const login = useCallback(async () => {
-    // After POST /auth/login succeeds (cookie is set by server),
-    // fetch user profile to populate context
+  const login = useCallback(async (accessToken) => {
+    if (accessToken) {
+      setToken(accessToken);
+    }
     queryClient.clear();
     setStatus('loading');
     await fetchUser();
@@ -42,6 +44,7 @@ export function AuthProvider({ children }) {
     } catch {
       // Ignore errors — clear local state regardless
     }
+    clearToken();
     queryClient.clear();
     setUser(null);
     setStatus('idle');

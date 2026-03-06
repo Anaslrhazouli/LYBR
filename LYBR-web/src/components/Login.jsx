@@ -23,8 +23,8 @@ function Login({ onSwitchToRegister }) {
     setLoading(true);
 
     try {
-      await apiClient.post('/auth/login', { email, password, rememberMe });
-      await login();
+      const { data } = await apiClient.post('/auth/login', { email, password, rememberMe });
+      await login(data.accessToken);
     } catch (err) {
       const raw = err.response?.data?.message || err.message || '';
       const message = raw === 'INVALID_CREDENTIALS'

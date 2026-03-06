@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, Input, Alert } from './ui';
 import { Microphone, MixerSliders, Check } from './icons';
 import { apiClient } from '../lib/apiClient';
+import { setToken } from '../lib/tokenStorage';
 import { useToast } from '../context/ToastContext';
 import PasswordStrengthChecklist, { isPasswordValid } from './PasswordStrengthChecklist';
 import Logo from '../assets/Logo.png';
@@ -47,7 +48,8 @@ function Register({ onRegistered, onSwitchToLogin }) {
 
     try {
       const { confirmPassword, ...payload } = formData;
-      await apiClient.post('/auth/register', payload);
+      const { data } = await apiClient.post('/auth/register', payload);
+      setToken(data.accessToken);
       addToast({ message: t('auth.registerSuccess') });
       onRegistered?.();
     } catch (err) {
