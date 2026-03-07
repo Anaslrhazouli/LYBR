@@ -287,7 +287,7 @@ function SuccessAnimation({ studioName, slotStart, slotEnd, t }) {
         <div className="flex items-center gap-1.5">
           <Clock className="w-4 h-4 text-primary" />
           <span className="font-medium text-dark">
-            {format(new Date(slotStart), 'h:mm a')} – {format(new Date(slotEnd), 'h:mm a')}
+            {format(new Date(slotStart), 'HH:mm')} – {format(new Date(slotEnd), 'HH:mm')}
           </span>
         </div>
       </div>
@@ -564,7 +564,7 @@ export function BookingWithPaymentModal({ slot, studio, onClose, onSuccess }) {
                 </span>
                 <span className="w-1 h-1 rounded-full bg-dark/30" />
                 <span>
-                  {format(slotStart, 'h:mm a', { locale: getDateLocale() })} – {format(slotEnd, 'h:mm a', { locale: getDateLocale() })}
+                  {format(slotStart, 'HH:mm', { locale: getDateLocale() })} – {format(slotEnd, 'HH:mm', { locale: getDateLocale() })}
                 </span>
               </div>
             </div>
@@ -633,7 +633,7 @@ export function BookingWithPaymentModal({ slot, studio, onClose, onSuccess }) {
                       >
                         {startOptions.map((time, idx) => (
                           <option key={idx} value={idx}>
-                            {format(time, 'h:mm a', { locale: getDateLocale() })}
+                            {format(time, 'HH:mm', { locale: getDateLocale() })}
                           </option>
                         ))}
                       </select>
@@ -658,7 +658,7 @@ export function BookingWithPaymentModal({ slot, studio, onClose, onSuccess }) {
                           const actualIdx = startIndex + 2 + idx;
                           return (
                             <option key={actualIdx} value={actualIdx}>
-                              {format(time, 'h:mm a', { locale: getDateLocale() })}
+                              {format(time, 'HH:mm', { locale: getDateLocale() })}
                             </option>
                           );
                         })}
@@ -694,7 +694,7 @@ export function BookingWithPaymentModal({ slot, studio, onClose, onSuccess }) {
                       <div>
                         <p className="text-[10px] text-dark/50 uppercase">{t('booking.session')}</p>
                         <p className="text-sm font-medium text-dark">
-                          {format(booking.start, 'h:mm a', { locale: getDateLocale() })} → {format(booking.end, 'h:mm a', { locale: getDateLocale() })}
+                          {format(booking.start, 'HH:mm', { locale: getDateLocale() })} → {format(booking.end, 'HH:mm', { locale: getDateLocale() })}
                         </p>
                       </div>
                     </div>

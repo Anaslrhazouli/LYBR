@@ -169,9 +169,9 @@ function BookingsCalendar({ bookings = [], onBookingClick, userRole }) {
                         <div className="text-xs text-muted space-y-1.5">
                           <div className="flex items-center gap-1.5">
                             <Clock className="w-3.5 h-3.5" />
-                            {format(parseISO(booking.slotStart), 'h:mm a', { locale: getDateLocale() })}
+                            {format(parseISO(booking.slotStart), 'HH:mm', { locale: getDateLocale() })}
                             {' \u2192 '}
-                            {format(parseISO(booking.slotEnd), 'h:mm a', { locale: getDateLocale() })}
+                            {format(parseISO(booking.slotEnd), 'HH:mm', { locale: getDateLocale() })}
                           </div>
                           <div className="flex items-center gap-1.5">
                             {userRole === 'host' ? (
@@ -385,11 +385,11 @@ function BookingsCalendar({ bookings = [], onBookingClick, userRole }) {
                                   width,
                                   left,
                                 }}
-                                title={`${booking.studio?.name || 'Studio'} \u2022 ${format(parseISO(booking.slotStart), 'h:mm a')} - ${format(parseISO(booking.slotEnd), 'h:mm a')}`}
+                                title={`${booking.studio?.name || 'Studio'} \u2022 ${format(parseISO(booking.slotStart), 'HH:mm')} - ${format(parseISO(booking.slotEnd), 'HH:mm')}`}
                               >
                                 {isCompact ? (
                                   <p className={`text-[10px] font-bold ${status.text} truncate`}>
-                                    {booking.studio?.name || 'Studio'} \u2022 {format(parseISO(booking.slotStart), 'h:mm', { locale: getDateLocale() })}
+                                    {booking.studio?.name || 'Studio'} \u2022 {format(parseISO(booking.slotStart), 'HH:mm', { locale: getDateLocale() })}
                                   </p>
                                 ) : (
                                   <>
@@ -397,7 +397,7 @@ function BookingsCalendar({ bookings = [], onBookingClick, userRole }) {
                                       {booking.studio?.name || 'Studio'}
                                     </p>
                                     <p className={`text-[10px] ${status.text} opacity-70 mt-0.5`}>
-                                      {format(parseISO(booking.slotStart), 'h:mm', { locale: getDateLocale() })} - {format(parseISO(booking.slotEnd), 'h:mm a', { locale: getDateLocale() })}
+                                      {format(parseISO(booking.slotStart), 'HH:mm', { locale: getDateLocale() })} - {format(parseISO(booking.slotEnd), 'HH:mm', { locale: getDateLocale() })}
                                     </p>
                                     {userRole === 'host' && booking.artist?.name && (
                                       <p className={`text-[10px] ${status.text} opacity-50 mt-0.5 truncate`}>

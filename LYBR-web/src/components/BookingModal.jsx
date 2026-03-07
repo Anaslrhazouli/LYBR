@@ -122,7 +122,7 @@ export function BookingModal({ slot, studio, onClose, onConfirm, isLoading }) {
                 {format(slotStart, 'EEE, MMM d', { locale: getDateLocale() })}
               </span>
               <span className="w-1 h-1 rounded-full bg-dark/30" />
-              <span>{format(slotStart, 'h:mm a', { locale: getDateLocale() })} – {format(slotEnd, 'h:mm a', { locale: getDateLocale() })}</span>
+              <span>{format(slotStart, 'HH:mm', { locale: getDateLocale() })} – {format(slotEnd, 'HH:mm', { locale: getDateLocale() })}</span>
             </div>
           </div>
 
@@ -142,7 +142,7 @@ export function BookingModal({ slot, studio, onClose, onConfirm, isLoading }) {
                   >
                     {startOptions.map((time, idx) => (
                       <option key={idx} value={idx}>
-                        {format(time, 'h:mm a', { locale: getDateLocale() })}
+                        {format(time, 'HH:mm', { locale: getDateLocale() })}
                       </option>
                     ))}
                   </select>
@@ -167,7 +167,7 @@ export function BookingModal({ slot, studio, onClose, onConfirm, isLoading }) {
                       const actualIdx = startIndex + 2 + idx;
                       return (
                         <option key={actualIdx} value={actualIdx}>
-                          {format(time, 'h:mm a', { locale: getDateLocale() })}
+                          {format(time, 'HH:mm', { locale: getDateLocale() })}
                         </option>
                       );
                     })}
@@ -201,7 +201,7 @@ export function BookingModal({ slot, studio, onClose, onConfirm, isLoading }) {
                   <div>
                     <p className="text-xs text-dark/50">{t('booking.session')}</p>
                     <p className="text-sm font-medium text-dark">
-                      {format(booking.start, 'h:mm a', { locale: getDateLocale() })} → {format(booking.end, 'h:mm a', { locale: getDateLocale() })}
+                      {format(booking.start, 'HH:mm', { locale: getDateLocale() })} → {format(booking.end, 'HH:mm', { locale: getDateLocale() })}
                     </p>
                   </div>
                 </div>

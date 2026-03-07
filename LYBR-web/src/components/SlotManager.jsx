@@ -19,7 +19,7 @@ const generateTimeOptions = () => {
       const hour = h.toString().padStart(2, '0');
       const minute = m.toString().padStart(2, '0');
       const value = `${hour}:${minute}`;
-      const label = format(new Date(2000, 0, 1, h, m), 'h:mm a');
+      const label = format(new Date(2000, 0, 1, h, m), 'HH:mm');
       times.push({ value, label });
     }
   }

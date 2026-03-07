@@ -14,7 +14,9 @@
       "Bash(head:*)",
       "Bash(wc:*)",
       "Bash(done)",
-      "Bash(cat:*)"
+      "Bash(cat:*)",
+      "Bash(grep -n \"interface.*Slot\\\\|type.*Slot\" \"c:\\\\Users\\\\anasl\\\\Desktop\\\\LYBR\\\\LYBR-api\\\\src\\\\studios\"/*.ts)",
+      "Bash(grep -n \"from ''date-fns''\" \"c:\\\\Users\\\\anasl\\\\Desktop\\\\LYBR\\\\LYBR-web\\\\src\\\\components\\\\SlotCalendarModal.jsx\" \"c:\\\\Users\\\\anasl\\\\Desktop\\\\LYBR\\\\LYBR-web\\\\src\\\\components\\\\BookingsCalendar.jsx\" \"c:\\\\Users\\\\anasl\\\\Desktop\\\\LYBR\\\\LYBR-web\\\\src\\\\components\\\\AvailabilityCalendar.jsx\")"
     ]
   }
 }

@@ -215,7 +215,7 @@ function MyStudios() {
                               </span>
                             </div>
                             <p className="text-sm text-muted">
-                              {format(new Date(booking.slotStart), 'EEE, MMM d · h:mm a', { locale: getDateLocale() })} → {format(new Date(booking.slotEnd), 'h:mm a')}
+                              {format(new Date(booking.slotStart), 'EEE, MMM d · HH:mm', { locale: getDateLocale() })} → {format(new Date(booking.slotEnd), 'HH:mm')}
                             </p>
                           </div>
 

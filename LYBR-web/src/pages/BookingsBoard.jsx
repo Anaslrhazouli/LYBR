@@ -68,7 +68,7 @@ const formatSlotDate = (dateStr, t) => {
 };
 
 const formatSlotTime = (start, end) => {
-  return `${format(new Date(start), 'h:mm a', { locale: getDateLocale() })} → ${format(new Date(end), 'h:mm a', { locale: getDateLocale() })}`;
+  return `${format(new Date(start), 'HH:mm', { locale: getDateLocale() })} → ${format(new Date(end), 'HH:mm', { locale: getDateLocale() })}`;
 };
 
 function BookingsBoard() {
