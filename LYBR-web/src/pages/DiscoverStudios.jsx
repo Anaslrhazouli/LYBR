@@ -49,14 +49,30 @@ function DiscoverStudios() {
     keepPreviousData: true,
   });
 
-  // Client-side rating filter (computed from reviews array)
+  // Client-side rating filter + sort (slots first, then by rating)
   const data = useMemo(() => {
-    if (!filters.minRating) return rawData;
-    return rawData.filter((s) => {
-      const avg = s.reviews?.length
-        ? s.reviews.reduce((sum, r) => sum + r.rating, 0) / s.reviews.length
+    let filtered = rawData;
+    if (filters.minRating) {
+      filtered = filtered.filter((s) => {
+        const avg = s.reviews?.length
+          ? s.reviews.reduce((sum, r) => sum + r.rating, 0) / s.reviews.length
+          : 0;
+        return avg >= filters.minRating;
+      });
+    }
+    return [...filtered].sort((a, b) => {
+      const aSlots = a.slots?.filter((s) => !s.isBooked).length || 0;
+      const bSlots = b.slots?.filter((s) => !s.isBooked).length || 0;
+      const aHasSlots = aSlots > 0 ? 1 : 0;
+      const bHasSlots = bSlots > 0 ? 1 : 0;
+      if (bHasSlots !== aHasSlots) return bHasSlots - aHasSlots;
+      const aAvg = a.reviews?.length
+        ? a.reviews.reduce((sum, r) => sum + r.rating, 0) / a.reviews.length
         : 0;
-      return avg >= filters.minRating;
+      const bAvg = b.reviews?.length
+        ? b.reviews.reduce((sum, r) => sum + r.rating, 0) / b.reviews.length
+        : 0;
+      return bAvg - aAvg;
     });
   }, [rawData, filters.minRating]);
 
