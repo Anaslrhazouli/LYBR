@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from './LanguageSwitcher';
 import NotificationBell from './NotificationBell';
@@ -9,6 +9,7 @@ import { Button, ConfirmDialog } from './ui';
 
 function Navbar({ user, onLogout }) {
   const location = useLocation();
+  const navigate = useNavigate();
   const { t } = useTranslation();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -40,7 +41,9 @@ function Navbar({ user, onLogout }) {
           { label: t('nav.discover'), path: '/discover' },
           { label: t('nav.bookings'), path: '/bookings' },
         ]
-    : [];
+    : [
+        { label: t('nav.discover'), path: '/discover' },
+      ];
 
   const isActive = (path) => {
     if (location.pathname === path) return true;
@@ -74,43 +77,44 @@ function Navbar({ user, onLogout }) {
           </Link>
 
           {/* Desktop Navigation */}
-          {user && (
-            <div className="hidden md:flex items-center gap-8">
-              {/* Links */}
-              <ul className="flex items-center gap-8">
-                {navItems.map((item) => (
-                  <li key={item.path}>
-                    <Link
-                      to={item.path}
-                      className={`text-sm font-medium transition-colors hover:text-accent ${
-                        isActive(item.path) ? 'text-primary font-semibold' : 'text-muted'
-                      }`}
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-
-              {/* Separator */}
-              <div className="h-6 w-px bg-dark/10" />
-
-              {/* Actions */}
-              <div className="flex items-center gap-4">
-                {user.role === 'host' && (
-                  <Link to="/create-studio">
-                    <Button variant="primary" size="sm" className="rounded-full! px-4! shadow-lg shadow-primary/20">
-                      <Plus className="w-3 h-3 mr-2" />
-                      {t('nav.newStudio')}
-                    </Button>
+          <div className="hidden md:flex items-center gap-8">
+            {/* Links */}
+            <ul className="flex items-center gap-8">
+              {navItems.map((item) => (
+                <li key={item.path}>
+                  <Link
+                    to={item.path}
+                    className={`text-sm font-medium transition-colors hover:text-accent ${
+                      isActive(item.path) ? 'text-primary font-semibold' : 'text-muted'
+                    }`}
+                  >
+                    {item.label}
                   </Link>
-                )}
+                </li>
+              ))}
+            </ul>
 
-                <div className="flex items-center gap-2 pl-2">
-                  {user.role === 'artist' && (
-                    <Link
-                      to="/map"
-                      className="p-2 text-muted hover:text-accent transition-colors rounded-full hover:bg-accent/5"
+            {/* Separator */}
+            <div className="h-6 w-px bg-dark/10" />
+
+            {/* Actions */}
+            <div className="flex items-center gap-4">
+              {user ? (
+                <>
+                  {user.role === 'host' && (
+                    <Link to="/create-studio">
+                      <Button variant="primary" size="sm" className="rounded-full! px-4! shadow-lg shadow-primary/20">
+                        <Plus className="w-3 h-3 mr-2" />
+                        {t('nav.newStudio')}
+                      </Button>
+                    </Link>
+                  )}
+
+                  <div className="flex items-center gap-2 pl-2">
+                    {user.role === 'artist' && (
+                      <Link
+                        to="/map"
+                        className="p-2 text-muted hover:text-accent transition-colors rounded-full hover:bg-accent/5"
                       title={t('map.viewOnMap', 'View on Map')}
                     >
                       <MapLocationDot className="w-4 h-4" />
@@ -143,23 +147,32 @@ function Navbar({ user, onLogout }) {
                     <SignOut className="w-4 h-4" />
                   </button>
                 </div>
-              </div>
+                </div>
+                </>
+              ) : (
+                <>
+                  <LanguageSwitcher />
+                  <Link to="/auth">
+                    <Button variant="primary" size="sm" className="rounded-full! px-4!">
+                      {t('auth.signIn')}
+                    </Button>
+                  </Link>
+                </>
+              )}
             </div>
-          )}
+          </div>
 
           {/* Mobile Menu Toggle */}
-          {user && (
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden relative z-50 p-2 text-dark"
-            >
-              {isMobileMenuOpen ? (
-                <Xmark className="w-6 h-6" />
-              ) : (
-                <Menu className="w-6 h-6" />
-              )}
-            </button>
-          )}
+          <button
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="md:hidden relative z-50 p-2 text-dark"
+          >
+            {isMobileMenuOpen ? (
+              <Xmark className="w-6 h-6" />
+            ) : (
+              <Menu className="w-6 h-6" />
+            )}
+          </button>
         </div>
       </nav>
 
@@ -237,6 +250,36 @@ function Navbar({ user, onLogout }) {
             </div>
           </div>
         )}
+        {!user && (
+          <div className="flex flex-col gap-6 h-full overflow-y-auto pb-8">
+            <ul className="flex flex-col gap-4">
+              {navItems.map((item) => (
+                <li key={item.path}>
+                  <Link
+                    to={item.path}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={`text-lg font-medium ${
+                      isActive(item.path) ? 'text-accent' : 'text-dark'
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-auto pt-6 space-y-4">
+              <div className="flex items-center justify-between py-4 border-t border-dark/5">
+                <span className="text-muted text-sm">{t('settings.language', 'Language')}</span>
+                <LanguageSwitcher />
+              </div>
+              <Link to="/auth" onClick={() => setIsMobileMenuOpen(false)}>
+                <Button variant="primary" className="w-full justify-center">
+                  {t('auth.signIn')}
+                </Button>
+              </Link>
+            </div>
+          </div>
+        )}
       </div>
       <ConfirmDialog
         isOpen={showLogoutConfirm}
@@ -244,6 +287,7 @@ function Navbar({ user, onLogout }) {
         onConfirm={() => {
           setShowLogoutConfirm(false);
           onLogout();
+          navigate('/discover');
         }}
         title={t('confirm.logout')}
       />

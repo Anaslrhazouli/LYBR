@@ -191,6 +191,8 @@
     "slotOverlap": "Ce créneau chevauche un créneau existant.",
     "yourStudioManage": "C'est ton studio. Gère les créneaux ci-dessous.",
     "loginToBook": "Connecte-toi en tant qu'artiste pour réserver ce studio.",
+    "guestLoginPrompt": "Connecte-toi pour réserver une session dans ce studio.",
+    "guestLoginButton": "Se connecter pour réserver",
     "tips": "Conseils pour une Bonne Annonce",
     "tip1": "Utilise des photos de haute qualité qui mettent en valeur ton espace",
     "tip2": "Sois précis sur l'équipement et les commodités dans ta description",

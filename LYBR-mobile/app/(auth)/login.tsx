@@ -17,7 +17,7 @@ import { Alert } from '../../src/components/ui';
 import { apiClient } from '../../src/services/api/client';
 import { useAuthStore } from '../../src/stores/authStore';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
-import { faArrowLeft, faEye, faEyeSlash, faCheck } from '@fortawesome/free-solid-svg-icons';
+import { faEye, faEyeSlash, faCheck } from '@fortawesome/free-solid-svg-icons';
 import type { AuthResponse } from '../../src/types/api';
 
 const ACCENT_COLOR = '#29335C';
@@ -85,14 +85,6 @@ export default function LoginScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-          {/* Back Button */}
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => router.back()}
-          >
-            <FontAwesomeIcon icon={faArrowLeft} size={20} color="#000" />
-          </TouchableOpacity>
-
           {/* Header */}
           <View style={styles.header}>
             <Text style={styles.title}>Connectez-vous</Text>
@@ -210,6 +202,15 @@ export default function LoginScreen() {
                 </TouchableOpacity>
               </Link>
             </View>
+
+            {/* Guest Mode */}
+            <TouchableOpacity
+              style={styles.guestButton}
+              onPress={() => router.replace('/(tabs)/discover')}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.guestButtonText}>Explorer sans compte</Text>
+            </TouchableOpacity>
           </View>
 
           {/* Bottom Section */}
@@ -267,16 +268,10 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 24,
   },
-  backButton: {
-    marginTop: 8,
-    marginBottom: 16,
-    width: 40,
-    height: 40,
-    justifyContent: 'center',
-  },
   header: {
     alignItems: 'center',
     marginBottom: 32,
+    marginTop: 24,
   },
   title: {
     fontFamily: 'Satoshi-Bold',
@@ -392,6 +387,16 @@ const styles = StyleSheet.create({
     fontFamily: 'Satoshi-Bold',
     fontSize: 14,
     color: ACCENT_COLOR,
+    textDecorationLine: 'underline',
+  },
+  guestButton: {
+    alignItems: 'center',
+    marginTop: 12,
+  },
+  guestButtonText: {
+    fontFamily: 'Satoshi-Medium',
+    fontSize: 14,
+    color: '#9CA3AF',
     textDecorationLine: 'underline',
   },
   bottomSection: {

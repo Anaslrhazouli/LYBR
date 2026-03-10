@@ -13,6 +13,7 @@ import {
   Platform,
   Animated,
   Share,
+  Alert,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -21,6 +22,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { apiClient } from '../../../src/services/api/client';
 import { colors } from '../../../src/theme';
+import { useAuthStore } from '../../../src/stores/authStore';
 import type { Studio, Slot, Review, Equipment } from '../../../src/types';
 import { Button } from '../../../src/components/ui/Button';
 import { Skeleton } from '../../../src/components/ui/Skeleton';
@@ -73,6 +75,47 @@ interface StudioDetail extends Omit<Studio, 'host'> {
     slots: number;
   };
 }
+
+// Maps English equipment names (from web EquipmentSelector) → French
+const EQUIPMENT_NAME_FR: Record<string, string> = {
+  'Microphone (Condenser)': 'Microphone à condensateur',
+  'Microphone (Dynamic)': 'Microphone dynamique',
+  'Audio Interface': 'Interface audio',
+  'Preamp': 'Préampli',
+  'Mixing Console': 'Console de mixage',
+  'Studio Monitors': 'Enceintes de studio',
+  'Headphones': 'Casque',
+  'Pop Filter': 'Filtre anti-pop',
+  'Shock Mount': 'Suspension antichoc',
+  'Acoustic Panels': 'Panneaux acoustiques',
+  'Piano/Keyboard': 'Piano / Clavier',
+  'Electric Guitar': 'Guitare électrique',
+  'Acoustic Guitar': 'Guitare acoustique',
+  'Bass Guitar': 'Guitare basse',
+  'Drum Kit': 'Batterie',
+  'Synthesizer': 'Synthétiseur',
+  'MIDI Controller': 'Contrôleur MIDI',
+  'Violin': 'Violon',
+  'Trumpet': 'Trompette',
+  'Saxophone': 'Saxophone',
+  'Pro Tools': 'Pro Tools',
+  'Logic Pro': 'Logic Pro',
+  'Ableton Live': 'Ableton Live',
+  'FL Studio': 'FL Studio',
+  'Cubase': 'Cubase',
+  'Studio One': 'Studio One',
+  'Plugin Collection': 'Collection de plugins',
+  'Air Conditioning': 'Climatisation',
+  'WiFi': 'WiFi',
+  'Lounge Area': 'Salon',
+  'Kitchenette': 'Kitchenette',
+  'Parking': 'Parking',
+  'Wheelchair Access': 'Accès PMR',
+  '24/7 Access': 'Accès 24h/7j',
+  'Security': 'Sécurité',
+};
+
+const translateEquipment = (name: string): string => EQUIPMENT_NAME_FR[name] ?? name;
 
 // Maps actual DB category names → French display labels
 const EQUIPMENT_CATEGORIES: Record<string, string> = {
@@ -787,7 +830,7 @@ function FacilitiesModal({
                               color: colors.dark,
                             }}
                           >
-                            {eq.name}
+                            {translateEquipment(eq.name)}
                             {eq.quantity > 1 ? ` (×${eq.quantity})` : ''}
                           </Text>
                         </View>
@@ -874,7 +917,7 @@ export default function StudioDetailScreen() {
     });
     return available.slice(0, 4).map((cat) => ({
       category: cat,
-      label: groupedEquipment[cat][0].name,
+      label: translateEquipment(groupedEquipment[cat][0].name),
       icon: CATEGORY_ICON_MAP[cat] ?? Wrench,
     }));
   }, [groupedEquipment]);
@@ -894,7 +937,21 @@ export default function StudioDetailScreen() {
     [studio?.location],
   );
 
+  const { status: authStatus } = useAuthStore();
+  const isGuest = authStatus !== 'authenticated';
+
   const handleBookSlot = (slot: Slot) => {
+    if (isGuest) {
+      Alert.alert(
+        'Connexion requise',
+        'Connecte-toi pour r\u00e9server une session.',
+        [
+          { text: 'Annuler', style: 'cancel' },
+          { text: 'Se connecter', onPress: () => router.push('/(auth)/login') },
+        ],
+      );
+      return;
+    }
     setSelectedSlot(slot);
     setIsBookingModalVisible(true);
   };
@@ -1649,11 +1706,25 @@ export default function StudioDetailScreen() {
         </View>
         <Button
           variant="primary"
-          size="lg"
-          disabled={availableSlots.length === 0}
-          onPress={() => setIsBookingModalVisible(true)}
+          size="md"
+          style={{ flexShrink: 1, maxWidth: '55%' }}
+          disabled={!isGuest && availableSlots.length === 0}
+          onPress={() => {
+            if (isGuest) {
+              Alert.alert(
+                'Connexion requise',
+                'Connecte-toi pour réserver une session.',
+                [
+                  { text: 'Annuler', style: 'cancel' },
+                  { text: 'Se connecter', onPress: () => router.push('/(auth)/login') },
+                ],
+              );
+              return;
+            }
+            setIsBookingModalVisible(true);
+          }}
         >
-          Réservez
+          {isGuest ? 'Se connecter pour réserver' : 'Réservez'}
         </Button>
       </View>
 

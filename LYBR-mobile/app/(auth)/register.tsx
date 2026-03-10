@@ -19,7 +19,7 @@ import { Alert } from '../../src/components/ui';
 import { apiClient } from '../../src/services/api/client';
 import { Microphone, MixerSliders, Check } from '../../src/components/icons';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
-import { faArrowLeft, faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons';
+import { faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons';
 import { colors } from '../../src/theme/colors';
 import type { AuthResponse } from '../../src/types/api';
 
@@ -127,11 +127,6 @@ export default function RegisterScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {/* Back */}
-        <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-          <FontAwesomeIcon icon={faArrowLeft} size={20} color={colors.dark} />
-        </TouchableOpacity>
-
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.title}>Créer un compte</Text>
@@ -354,7 +349,7 @@ export default function RegisterScreen() {
             </TouchableOpacity>
             <TouchableOpacity style={styles.socialButton}>
               <Image
-                source={{ uri: 'https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg' }}
+                source={{ uri: 'https://cdn.prod.website-files.com/620ab0352873b0fd6f9428de/670676a25e9915cc2067847b_67067693d6e317cc8ebeb930_Pomme%2520noir.webp' }}
                 style={styles.socialIcon}
                 resizeMode="contain"
               />
@@ -387,16 +382,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingBottom: 40,
   },
-  backButton: {
-    marginTop: 8,
-    marginBottom: 16,
-    width: 40,
-    height: 40,
-    justifyContent: 'center',
-  },
   header: {
     alignItems: 'center',
     marginBottom: 24,
+    marginTop: 24,
   },
   title: {
     fontFamily: 'Poppins-Bold',

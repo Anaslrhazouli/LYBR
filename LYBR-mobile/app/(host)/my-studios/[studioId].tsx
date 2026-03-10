@@ -87,6 +87,45 @@ function TimePicker({ title, selected, onSelect, onClose }: { title: string; sel
   );
 }
 
+// Maps English equipment names → French
+const EQUIPMENT_NAME_FR: Record<string, string> = {
+  'Microphone (Condenser)': 'Microphone à condensateur',
+  'Microphone (Dynamic)': 'Microphone dynamique',
+  'Audio Interface': 'Interface audio',
+  'Preamp': 'Préampli',
+  'Mixing Console': 'Console de mixage',
+  'Studio Monitors': 'Enceintes de studio',
+  'Headphones': 'Casque',
+  'Pop Filter': 'Filtre anti-pop',
+  'Shock Mount': 'Suspension antichoc',
+  'Acoustic Panels': 'Panneaux acoustiques',
+  'Piano/Keyboard': 'Piano / Clavier',
+  'Electric Guitar': 'Guitare électrique',
+  'Acoustic Guitar': 'Guitare acoustique',
+  'Bass Guitar': 'Guitare basse',
+  'Drum Kit': 'Batterie',
+  'Synthesizer': 'Synthétiseur',
+  'MIDI Controller': 'Contrôleur MIDI',
+  'Violin': 'Violon',
+  'Trumpet': 'Trompette',
+  'Saxophone': 'Saxophone',
+  'Pro Tools': 'Pro Tools',
+  'Logic Pro': 'Logic Pro',
+  'Ableton Live': 'Ableton Live',
+  'FL Studio': 'FL Studio',
+  'Cubase': 'Cubase',
+  'Studio One': 'Studio One',
+  'Plugin Collection': 'Collection de plugins',
+  'Air Conditioning': 'Climatisation',
+  'WiFi': 'WiFi',
+  'Lounge Area': 'Salon',
+  'Kitchenette': 'Kitchenette',
+  'Parking': 'Parking',
+  'Wheelchair Access': 'Accès PMR',
+  '24/7 Access': 'Accès 24h/7j',
+  'Security': 'Sécurité',
+};
+
 interface StudioDetail extends Studio {
   slots?: Slot[];
   equipments?: Array<{ id: string; name: string; category?: string; quantity: number }>;
@@ -481,7 +520,7 @@ export default function StudioDetailScreen() {
               <View style={styles.equipmentGrid}>
                 {equipments.map((eq) => (
                   <View key={eq.id} style={styles.equipmentItem}>
-                    <Text style={styles.equipmentName} numberOfLines={1}>{eq.name}</Text>
+                    <Text style={styles.equipmentName} numberOfLines={1}>{EQUIPMENT_NAME_FR[eq.name] ?? eq.name}</Text>
                     {eq.quantity > 1 && <Text style={styles.equipmentQty}>×{eq.quantity}</Text>}
                   </View>
                 ))}

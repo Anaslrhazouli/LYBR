@@ -191,6 +191,8 @@
     "slotOverlap": "This time slot overlaps with an existing slot.",
     "yourStudioManage": "This is your studio. Manage slots below.",
     "loginToBook": "Login as an artist to book this studio.",
+    "guestLoginPrompt": "Sign in to book a session at this studio.",
+    "guestLoginButton": "Sign in to book",
     "tips": "Tips for a Great Listing",
     "tip1": "Use high-quality photos that showcase your space",
     "tip2": "Be specific about equipment and amenities in your description",

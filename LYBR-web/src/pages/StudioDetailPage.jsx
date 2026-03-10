@@ -253,13 +253,28 @@ function StudioDetailPage() {
           <ReviewsSection reviews={studio.reviews} isHostOwner={isHostOwner} />
         </div>
 
-        {/* Right: Booking Widget (for artists) or Quick Info (for hosts) */}
-        {user.role === 'artist' ? (
+        {/* Right: Booking Widget (for artists) or Quick Info (for hosts/guests) */}
+        {user?.role === 'artist' ? (
           <BookingWidget
             studio={studio}
             studioId={studioId}
             onFeedback={setFeedback}
           />
+        ) : !user ? (
+          <Card className="sticky top-6 border-2 border-primary/20">
+            <Card.Body className="p-6 space-y-4">
+              <div className="flex items-baseline">
+                <span className="text-2xl font-bold text-accent">{studio.priceHour}€</span>
+                <span className="text-sm text-muted">{t('studio.perHour')}</span>
+              </div>
+              <p className="text-sm text-muted">
+                {t('studio.guestLoginPrompt')}
+              </p>
+              <Button variant="accent" className="w-full justify-center" onClick={() => navigate('/auth')}>
+                {t('studio.guestLoginButton')}
+              </Button>
+            </Card.Body>
+          </Card>
         ) : (
           <Card className="sticky top-6 border-2 border-primary/20">
             <Card.Body className="p-6 space-y-4">

@@ -194,6 +194,16 @@ export default function OnboardingScreen() {
                 </TouchableOpacity>
               </View>
             )}
+
+            {page.showSignUp && (
+              <TouchableOpacity
+                style={styles.guestButton}
+                onPress={() => router.push('/(tabs)/discover')}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.guestButtonText}>Explorer sans compte</Text>
+              </TouchableOpacity>
+            )}
           </View>
         </View>
       </LinearGradient>
@@ -287,5 +297,15 @@ const styles = StyleSheet.create({
     fontFamily: 'Satoshi-Medium',
     fontSize: 14,
     color: ACCENT_COLOR,
+  },
+  guestButton: {
+    marginTop: 12,
+    alignItems: 'center',
+  },
+  guestButtonText: {
+    fontFamily: 'Satoshi-Medium',
+    fontSize: 14,
+    color: 'rgba(255,255,255,0.5)',
+    textDecorationLine: 'underline',
   },
 });

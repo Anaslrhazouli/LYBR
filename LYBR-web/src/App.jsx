@@ -61,24 +61,32 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Landing page for guests — redirect logged-in users to their dashboard */}
+        {/* Landing page — logged-in users go to dashboard, guests go to discover */}
         <Route
           path="/"
           element={
             user
               ? <Navigate to={user.role === 'host' ? '/my-studios' : '/discover'} replace />
-              : <HomePage />
+              : <Navigate to="/discover" replace />
           }
         />
 
-        {/* All other routes require auth and share the app shell */}
+        {/* Auth pages (login / register) */}
+        <Route
+          path="/auth"
+          element={
+            user ? <Navigate to="/" replace /> : <AuthPages />
+          }
+        />
+
+        {/* All other routes: authenticated users get AppShell, guests get GuestShell */}
         <Route
           path="*"
           element={
             user ? (
               <AppShell user={user} logout={logout} />
             ) : (
-              <AuthPages />
+              <GuestShell />
             )
           }
         />
@@ -204,6 +212,25 @@ function AppShell({ user, logout }) {
             />
 
             <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+function GuestShell() {
+  const { t } = useTranslation();
+  return (
+    <div className="min-h-screen bg-pattern px-4 md:px-8 pb-16">
+      <div className="max-w-6xl mx-auto">
+        <Navbar user={null} onLogout={() => {}} />
+        <main>
+          <Routes>
+            <Route path="/discover" element={<DiscoverStudios />} />
+            <Route path="/studios/:studioId" element={<StudioDetailPage />} />
+            <Route path="/map" element={<MapPage />} />
+            <Route path="*" element={<Navigate to="/discover" replace />} />
           </Routes>
         </main>
       </div>

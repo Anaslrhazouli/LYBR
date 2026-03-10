@@ -11,5 +11,7 @@ export default function Index() {
     return <Redirect href="/(tabs)/discover" />;
   }
 
+  // Guests go to onboarding first — the onboarding screen offers a
+  // "Browse studios" button that leads to (tabs)/discover without login.
   return <Redirect href="/(auth)/onboarding" />;
 }

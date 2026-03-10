@@ -125,7 +125,7 @@ function TimePicker({
 }
 
 // Success Animation Component
-const bookingConfirmedImg = require('../../../assets/booking-confirmed.png');
+const bookingConfirmedImg = require('../../assets/booking-confirmed.png');
 
 function SuccessAnimation({ studioName, slotStart, slotEnd }: { studioName: string; slotStart: Date; slotEnd: Date }) {
   const scaleAnim = useRef(new Animated.Value(0)).current;

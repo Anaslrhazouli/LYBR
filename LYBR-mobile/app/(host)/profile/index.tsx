@@ -141,7 +141,7 @@ export default function HostProfileScreen() {
   const handleLogout = () => {
     RNAlert.alert('Déconnexion', 'Êtes-vous sûr de vouloir vous déconnecter ?', [
       { text: 'Annuler', style: 'cancel' },
-      { text: 'Déconnexion', style: 'destructive', onPress: () => logout() },
+      { text: 'Déconnexion', style: 'destructive', onPress: () => { logout(); router.replace('/(auth)/login'); } },
     ]);
   };
 
