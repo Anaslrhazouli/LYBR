@@ -95,6 +95,7 @@ import {
   faFileLines,
   faCommentDots,
   faMapLocationDot,
+  faQrcode,
 } from '@fortawesome/free-solid-svg-icons';
 import { 
   faHeart as faHeartRegular, 
@@ -206,6 +207,7 @@ export const SignOut = createIcon(faSignOutAlt);
 export const ImageIcon = createIcon(faImage);
 export const MapLocationDot = createIcon(faMapLocationDot);
 export const CommentDots = createIcon(faCommentDots);
+export const QrCode = createIcon(faQrcode);
 
 // Spinner with animation (Note: animation handled by parent)
 export const Spinner = createIcon(faSpinner);
@@ -339,6 +341,7 @@ export const icons = {
   faGlobe,
   faQuestionCircle,
   faSignOutAlt,
+  faQrcode,
   // Notifications
   faBell,
   faBellRegular,

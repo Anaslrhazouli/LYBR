@@ -32,6 +32,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { format, differenceInHours } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import * as Calendar from 'expo-calendar';
+import QRCode from 'react-native-qrcode-svg';
 import { apiClient } from '../../../src/services/api/client';
 import { colors } from '../../../src/theme';
 import { Badge } from '../../../src/components/ui/Badge';
@@ -500,6 +501,25 @@ export default function BookingDetailPage() {
                 </Text>
               </View>
             </View>
+          </View>
+        </View>
+
+        {/* QR Code Section */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>QR Code</Text>
+          <View style={[styles.detailsCard, styles.qrCodeContainer]}>
+            <QRCode
+              value={booking.id}
+              size={180}
+              color={colors.dark}
+              backgroundColor="white"
+            />
+            <Text style={[styles.detailValue, styles.referenceValue, { marginTop: 16 }]}>
+              REF: {booking.id.slice(0, 8).toUpperCase()}
+            </Text>
+            <Text style={styles.qrCodeHelper}>
+              Présentez ce code à votre arrivée au studio
+            </Text>
           </View>
         </View>
 
@@ -1040,6 +1060,18 @@ const styles = StyleSheet.create({
   referenceValue: {
     fontFamily: 'Satoshi-Bold',
     letterSpacing: 1,
+  },
+  qrCodeContainer: {
+    alignItems: 'center',
+    paddingVertical: 24,
+    paddingHorizontal: 16,
+  },
+  qrCodeHelper: {
+    fontFamily: 'Satoshi-Regular',
+    fontSize: 13,
+    color: colors.muted,
+    marginTop: 8,
+    textAlign: 'center',
   },
   detailAction: {
     fontFamily: 'Satoshi-Bold',

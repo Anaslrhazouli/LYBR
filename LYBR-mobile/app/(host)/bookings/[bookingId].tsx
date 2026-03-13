@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -13,10 +13,15 @@ import {
   Pressable,
   Platform,
   KeyboardAvoidingView,
+  Animated,
+  Easing,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { CameraView, useCameraPermissions } from 'expo-camera';
+import { Audio } from 'expo-av';
+import * as Haptics from 'expo-haptics';
 import { apiClient } from '../../../src/services/api/client';
 import { colors } from '../../../src/theme';
 import { useUIStore } from '../../../src/stores/uiStore';
@@ -32,6 +37,8 @@ import {
   Star,
   CircleXmark,
   AlertTriangle,
+  QrCode,
+  Xmark,
 } from '../../../src/components/icons';
 
 
@@ -147,6 +154,78 @@ export default function HostBookingDetailScreen() {
 
   const [showDeclineModal, setShowDeclineModal] = useState(false);
   const [declineReason, setDeclineReason] = useState('');
+  const [showScanner, setShowScanner] = useState(false);
+  const [scanResult, setScanResult] = useState<'success' | 'error' | null>(null);
+  const [cameraPermission, requestCameraPermission] = useCameraPermissions();
+  const scanLock = useRef(false);
+
+  // Toast animation
+  const toastOpacity = useRef(new Animated.Value(0)).current;
+  const toastScale = useRef(new Animated.Value(0.8)).current;
+
+  const playScanSound = async (result: 'success' | 'error') => {
+    try {
+      const sound = result === 'success'
+        ? require('../../../assets/sounds/success.wav')
+        : require('../../../assets/sounds/error.wav');
+      const { sound: audio } = await Audio.Sound.createAsync(sound);
+      await audio.playAsync();
+      audio.setOnPlaybackStatusUpdate((status) => {
+        if ('didJustFinish' in status && status.didJustFinish) {
+          audio.unloadAsync();
+        }
+      });
+    } catch {}
+  };
+
+  const showScanToast = (result: 'success' | 'error') => {
+    setScanResult(result);
+    // Sound + haptics
+    playScanSound(result);
+    if (result === 'success') {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    } else {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    }
+    // Animation
+    toastScale.setValue(0.8);
+    toastOpacity.setValue(0);
+    Animated.parallel([
+      Animated.timing(toastOpacity, { toValue: 1, duration: 300, useNativeDriver: true }),
+      Animated.spring(toastScale, { toValue: 1, friction: 6, tension: 100, useNativeDriver: true }),
+    ]).start(() => {
+      setTimeout(() => {
+        Animated.parallel([
+          Animated.timing(toastOpacity, { toValue: 0, duration: 400, useNativeDriver: true }),
+          Animated.timing(toastScale, { toValue: 0.8, duration: 400, useNativeDriver: true }),
+        ]).start(() => setScanResult(null));
+      }, 3500);
+    });
+  };
+
+  const handleOpenScanner = async () => {
+    if (!cameraPermission?.granted) {
+      const result = await requestCameraPermission();
+      if (!result.granted) {
+        RNAlert.alert('Permission requise', 'Autorisez l\'accès à la caméra pour scanner le QR code.');
+        return;
+      }
+    }
+    scanLock.current = false;
+    setShowScanner(true);
+  };
+
+  const handleBarCodeScanned = ({ data }: { data: string }) => {
+    if (scanLock.current) return;
+    scanLock.current = true;
+    setShowScanner(false);
+
+    if (data === booking?.id) {
+      showScanToast('success');
+    } else {
+      showScanToast('error');
+    }
+  };
 
   // For cancelling confirmed (paid) bookings — triggers Stripe refund
   const refundMutation = useMutation({
@@ -347,6 +426,26 @@ export default function HostBookingDetailScreen() {
           </View>
         )}
 
+        {/* Scan QR Code - only for confirmed bookings */}
+        {isConfirmed && (
+          <View style={{ paddingHorizontal: 16, marginTop: 16 }}>
+            <TouchableOpacity
+              onPress={handleOpenScanner}
+              activeOpacity={0.85}
+              style={scannerStyles.scanButton}
+            >
+              <View style={scannerStyles.scanButtonIcon}>
+                <QrCode size={20} color="#fff" />
+              </View>
+              <View style={{ flex: 1, marginLeft: 14 }}>
+                <Text style={scannerStyles.scanButtonTitle}>Scanner le QR Code</Text>
+                <Text style={scannerStyles.scanButtonSub}>Vérifier l'identité de l'artiste</Text>
+              </View>
+              <ArrowLeft size={14} color={colors.dark} style={{ transform: [{ rotate: '180deg' }] }} />
+            </TouchableOpacity>
+          </View>
+        )}
+
         {/* Cancel confirmed booking */}
         {isConfirmed && (
           <View style={{ paddingHorizontal: 16, marginTop: 16 }}>
@@ -474,6 +573,86 @@ export default function HostBookingDetailScreen() {
         })()}
 
       </ScrollView>
+
+      {/* QR Scanner Modal */}
+      <Modal visible={showScanner} animationType="slide" onRequestClose={() => setShowScanner(false)}>
+        <View style={scannerStyles.scannerContainer}>
+          <CameraView
+            style={StyleSheet.absoluteFill}
+            facing="back"
+            barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
+            onBarcodeScanned={handleBarCodeScanned}
+          />
+          {/* Overlay with cutout */}
+          <View style={scannerStyles.overlay}>
+            <SafeAreaView edges={['top']}>
+              <View style={scannerStyles.scannerHeader}>
+                <TouchableOpacity onPress={() => setShowScanner(false)} style={scannerStyles.closeBtn}>
+                  <Xmark size={22} color="#fff" />
+                </TouchableOpacity>
+                <Text style={scannerStyles.scannerTitle}>Scanner le QR Code</Text>
+                <View style={{ width: 44 }} />
+              </View>
+            </SafeAreaView>
+
+            <View style={scannerStyles.cutoutRow}>
+              <View style={scannerStyles.overlayFill} />
+              <View style={scannerStyles.cutout}>
+                {/* Corner markers */}
+                <View style={[scannerStyles.corner, scannerStyles.cornerTL]} />
+                <View style={[scannerStyles.corner, scannerStyles.cornerTR]} />
+                <View style={[scannerStyles.corner, scannerStyles.cornerBL]} />
+                <View style={[scannerStyles.corner, scannerStyles.cornerBR]} />
+              </View>
+              <View style={scannerStyles.overlayFill} />
+            </View>
+
+            <View style={scannerStyles.bottomOverlay}>
+              <Text style={scannerStyles.scannerHint}>
+                Placez le QR code de l'artiste dans le cadre
+              </Text>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Scan Result Overlay */}
+      {scanResult && (
+        <View style={scannerStyles.toastOverlay}>
+          <Animated.View
+            style={[
+              scannerStyles.toastCard,
+              scanResult === 'success' ? scannerStyles.toastSuccess : scannerStyles.toastError,
+              { opacity: toastOpacity, transform: [{ scale: toastScale }] },
+            ]}
+          >
+            <View style={[
+              scannerStyles.toastIconLarge,
+              { backgroundColor: scanResult === 'success' ? '#05966920' : '#DC262620' },
+            ]}>
+              {scanResult === 'success' ? (
+                <CheckCircle size={40} color="#059669" />
+              ) : (
+                <CircleXmark size={40} color="#DC2626" />
+              )}
+            </View>
+            <Text style={[
+              scannerStyles.toastTitle,
+              { color: scanResult === 'success' ? '#065F46' : '#991B1B' },
+            ]}>
+              {scanResult === 'success' ? 'Artiste vérifié !' : 'QR Code invalide'}
+            </Text>
+            <Text style={[
+              scannerStyles.toastSub,
+              { color: scanResult === 'success' ? '#059669' : '#DC2626' },
+            ]}>
+              {scanResult === 'success'
+                ? `${booking?.artist?.name ?? 'L\'artiste'} est bien le titulaire de cette réservation`
+                : 'Ce QR code ne correspond pas à cette réservation'}
+            </Text>
+          </Animated.View>
+        </View>
+      )}
 
       {/* Decline Reason Modal */}
       <Modal
@@ -799,5 +978,159 @@ const declineStyles = StyleSheet.create({
     fontFamily: 'Satoshi-Bold',
     fontSize: 14,
     color: '#fff',
+  },
+});
+
+const scannerStyles = StyleSheet.create({
+  // Scan button
+  scanButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1.5,
+    borderColor: `${colors.dark}15`,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    elevation: 3,
+  },
+  scanButtonIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: colors.dark,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  scanButtonTitle: {
+    fontFamily: 'Satoshi-Bold',
+    fontSize: 15,
+    color: colors.dark,
+  },
+  scanButtonSub: {
+    fontFamily: 'Satoshi-Medium',
+    fontSize: 12,
+    color: colors.muted,
+    marginTop: 2,
+  },
+  // Scanner modal
+  scannerContainer: {
+    flex: 1,
+    backgroundColor: '#000',
+  },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: 'space-between',
+  },
+  scannerHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingTop: 24,
+    paddingBottom: 12,
+  },
+  closeBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  scannerTitle: {
+    fontFamily: 'Satoshi-Bold',
+    fontSize: 17,
+    color: '#fff',
+  },
+  cutoutRow: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  overlayFill: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+  },
+  cutout: {
+    width: 260,
+    height: 260,
+    borderRadius: 20,
+    position: 'relative',
+  },
+  corner: {
+    position: 'absolute',
+    width: 40,
+    height: 40,
+    borderColor: colors.primary,
+    borderWidth: 4,
+  },
+  cornerTL: { top: 0, left: 0, borderRightWidth: 0, borderBottomWidth: 0, borderTopLeftRadius: 16 },
+  cornerTR: { top: 0, right: 0, borderLeftWidth: 0, borderBottomWidth: 0, borderTopRightRadius: 16 },
+  cornerBL: { bottom: 0, left: 0, borderRightWidth: 0, borderTopWidth: 0, borderBottomLeftRadius: 16 },
+  cornerBR: { bottom: 0, right: 0, borderLeftWidth: 0, borderTopWidth: 0, borderBottomRightRadius: 16 },
+  bottomOverlay: {
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    paddingVertical: 40,
+    alignItems: 'center',
+  },
+  scannerHint: {
+    fontFamily: 'Satoshi-Medium',
+    fontSize: 15,
+    color: 'rgba(255,255,255,0.8)',
+    textAlign: 'center',
+  },
+  // Toast overlay (centered)
+  toastOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    zIndex: 9999,
+  },
+  toastCard: {
+    width: '80%',
+    alignItems: 'center',
+    padding: 32,
+    borderRadius: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.25,
+    shadowRadius: 20,
+    elevation: 12,
+  },
+  toastSuccess: {
+    backgroundColor: '#ECFDF5',
+    borderWidth: 2,
+    borderColor: '#A7F3D0',
+  },
+  toastError: {
+    backgroundColor: '#FEF2F2',
+    borderWidth: 2,
+    borderColor: '#FECACA',
+  },
+  toastIconLarge: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  toastTitle: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 22,
+    textAlign: 'center',
+  },
+  toastSub: {
+    fontFamily: 'Satoshi-Medium',
+    fontSize: 15,
+    marginTop: 8,
+    lineHeight: 22,
+    textAlign: 'center',
   },
 });
