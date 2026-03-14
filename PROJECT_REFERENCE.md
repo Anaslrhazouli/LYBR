@@ -1,6 +1,28 @@
 # LYBR Project Reference
 
-_Documentation refresh: 2026-02-23_
+_Documentation refresh: 2026-03-13_
+
+## Recent Functional Changes (Feb 23 → Mar 13, 2026)
+
+### Web (LYBR-web)
+- **Guest browsing mode** — unauthenticated users can now browse the Discover page and studio detail pages without logging in. A `GuestShell` layout wraps public routes with a simplified navbar showing a login button. Studio detail pages display a CTA card prompting login before booking. Logout now redirects to `/discover` instead of leaving the user on a stale authenticated page.
+- **24-hour time format** — all booking-related components (BookingModal, BookingWithPaymentModal, BookingsCalendar, SlotManager, BookingsBoard, MyStudios) switched from 12h (`2:00 PM`) to 24h (`14:00`) display, matching the French market convention.
+- **Rating filter enhancement** — the Discover page rating filter now also sorts results by available slot count, so studios with more availability rank higher within the same rating tier.
+- **Navbar fix** — removed a stray closing `</div>` that broke the navbar layout.
+- **i18n: guest mode keys** — added French and English translation keys for guest prompts and login CTAs.
+
+### Mobile (LYBR-mobile)
+- **Bookings Calendar** — new shared `BookingsCalendar` component with two view modes. Month view shows a 7-column grid (Mon–Sun) with status-colored dots and booking count badges per day. Week view displays a time grid (7am–11pm) with positioned booking blocks, overlap handling, and a current-time indicator. Both modes include a selected day panel listing that day's bookings as tappable cards. Navigation with prev/next buttons and "Aujourd'hui" reset. Role-aware status legend (host sees confirmed/cancelled/refunded, artist sees confirmed/refunded). Integrated into both artist and host booking screens with a List/Calendar pill toggle.
+- **Calendar utilities** (`src/lib/calendarUtils.ts`) — TypeScript port of the web's calendar helpers: `generateCalendarDays` (Monday-start month grid with overflow days), `getWeekdayHeaders` (French day labels), `getTimeBlockPosition` (pixel positioning for time blocks), `getOverlapGroups` (side-by-side rendering for overlapping bookings).
+- **QR code verification** — host booking detail page now includes a camera-based QR code scanner with a targeting overlay for verifying artist identity at session check-in. Scans produce sound effects (success/error WAV files) and haptic feedback. Artist booking detail page displays a scannable QR code containing the booking reference.
+- **Guest browsing mode** — the onboarding and login screens now offer a "Continuer sans compte" button that opens a guest-accessible Discover tab. Booking actions gate behind a login prompt via Alert.
+- **French equipment names** — studio detail pages on both artist and host sides now display equipment names translated to French instead of raw English keys.
+- **Logout redirects** — both artist and host profile screens now redirect to the login page after logout instead of staying on a broken authenticated screen.
+- **App name** changed to "LYBR" in `app.json`.
+- **BookingModal asset path fix** — corrected a broken import path in the booking modal component.
+
+### Backend (LYBR-api)
+- No backend changes in this period.
 
 ## Recent Functional Changes (Feb 20 → Feb 23, 2026)
 
@@ -66,7 +88,7 @@ _Documentation refresh: 2026-02-23_
 ### Platform history
 - **Mobile app introduction** (Jan 31): React Native + Expo app launched for artist flows (discover, booking, payments, bookings management, reviews).
 
-_Last synchronized with commits on: 2026-02-23_
+_Last synchronized with commits on: 2026-03-13_
 
 ## 1. Vision & Product Scope
 - **Goal**: Build a booking platform where artists discover recording/creation studios, request sessions, and manage collaboration logistics with hosts.
@@ -118,6 +140,8 @@ _Last synchronized with commits on: 2026-02-23_
   - Reviews: Submit reviews with star rating from bookings board, display on studio detail page, success animation, reviewed badge display.
   - Profile: View profile with stats, edit profile form, password change modal.
   - Navbar: Role-aware navigation with active state detection.
+  - Guest Mode: Unauthenticated browsing via GuestShell layout with login prompts on booking actions.
+  - 24-hour Time Format: All booking components use 24h display (French convention).
   - i18n: Full French/English internationalization with browser detection and language switcher (flag icons).
 - **Component Library**:
   - `StudioCard` - Reusable studio preview card.
@@ -125,7 +149,8 @@ _Last synchronized with commits on: 2026-02-23_
   - `EquipmentSelector` - Airbnb-style picker with categories and quantities.
   - `EquipmentDisplay` - Grouped display for studio detail page.
   - `BookingModal` - Dropdown-based time selection (start/end) with auto-calculated duration badge.
-  - `BookingsCalendar` - Monthly calendar view with booking indicators and day selection panel.
+  - `BookingsCalendar` (web) - Monthly/weekly calendar view with booking indicators and day selection panel.
+- `BookingsCalendar` (mobile) - React Native month/week calendar with status dots, time grid, and selected day panel.
   - `ReviewModal` - Star rating picker with success animation.
   - `RefundModal` - Refund confirmation with tiered policy display and amount calculation.
   - `SearchFilters` - Real-time search bar with expandable filters panel.
@@ -146,6 +171,10 @@ _Last synchronized with commits on: 2026-02-23_
 - Recent delivered polish: map UX, tab bar route-aware behavior, and improved auth/session reliability under network instability.
 - **Color system migration** (Feb 2026): all screens now use centralized theme tokens from `src/theme/colors.ts` instead of hardcoded hex values. Skeleton loading placeholders added to key list views.
 - **Refund card redesign** (Feb 2026): tinted background cards with contextual colors and clear cancellation messaging on both artist and host booking detail pages.
+- **Bookings Calendar** (Mar 2026): shared `BookingsCalendar` component with month view (status dots, booking counts) and week view (time grid with positioned blocks). List/Calendar toggle on both artist and host booking screens. Calendar utilities ported from web to TypeScript (`calendarUtils.ts`).
+- **QR code verification** (Mar 2026): hosts scan a QR code from the artist's booking screen to verify identity at check-in. Camera overlay with sound effects and haptic feedback.
+- **Guest browsing** (Mar 2026): unauthenticated users can explore the Discover tab without an account. Booking actions require login via Alert prompt.
+- **French equipment names** (Mar 2026): studio detail pages display equipment in French instead of raw English keys.
 
 ## 3. Completed Milestones
 - ✅ Local infra bootstrap with Docker (Postgres, Redis, MinIO).
@@ -194,6 +223,11 @@ _Last synchronized with commits on: 2026-02-23_
 - ✅ **Mobile refund card redesign**: tinted background cards with contextual messaging on artist and host booking detail pages.
 - ✅ **Backend contact phone**: `GET /bookings/:id` now includes `phone` for both artist and host.
 - ✅ **Price filter euro currency**: Discover price slider displays `€/h` instead of `$`.
+- ✅ **Mobile Bookings Calendar**: shared month/week calendar component on both artist and host screens, with status dots, time-grid booking blocks, day selection panel, and List/Calendar toggle.
+- ✅ **QR Code Verification** (mobile): host-side camera scanner and artist-side QR code display for session check-in, with sound effects and haptic feedback.
+- ✅ **Guest Browsing Mode**: unauthenticated users can browse studios on web (GuestShell layout) and mobile (guest Discover tab) with login gates on booking actions.
+- ✅ **24-hour Time Format** (web): all booking components switched from 12h to 24h display for French market.
+- ✅ **French Equipment Names** (mobile): studio detail pages display translated equipment names.
 
 ## 4. Operational Notes & Known Constraints
 - **Environment**: copy `.env.example` → `.env`; default `DATABASE_URL` targets docker compose Postgres.
@@ -306,7 +340,7 @@ _Infra_
 ## 9. Open Questions & Follow-ups
 1. ✅ **DECIDED**: Stripe for payments (French market optimized, 2.9% + €0.30 per transaction, transparent fees).
 2. Are Redis/MinIO mandatory for MVP, or can we postpone to reduce ops overhead?
-3. Mobile app tech decision outstanding – React Native vs. Flutter vs. shared web.
+3. ✅ **DECIDED**: React Native + Expo for mobile app (shipped with full artist + host flows).
 4. ✅ **DECIDED**: Single French marketplace (France 🇫🇷 only for Phase 1, expand to EU/worldwide in Phase 3).
 5. Define SLA for booking confirmations and cancellation policies.
 6. ✅ **DECIDED**: Simple IBAN-based manual payouts (15% platform fee, 85% host share, €50 min, weekly SEPA transfers by admin). Stripe Connect deferred due to complexity.

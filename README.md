@@ -1,6 +1,6 @@
 # LYBR — Plateforme de Reservation de Studios
 
-> _Documentation refresh: 2026-02-23_
+> _Documentation refresh: 2026-03-13_
 
 > Une plateforme de reservation ou les artistes decouvrent des studios d'enregistrement/creation, reservent des sessions et gerent la collaboration avec les proprietaires.
 
@@ -43,34 +43,43 @@ LYBR/
 ### Pour les Artistes
 - Decouvrir des studios avec recherche et filtres (ville, prix en euros/h, equipements)
 - Explorer les studios sur carte interactive (web + mobile)
+- Naviguer sans compte (mode invite) puis se connecter pour reserver
 - Reserver des creneaux avec selection flexible debut/fin
 - Payer la reservation via Stripe (booking cree apres confirmation paiement)
 - Consulter le detail complet d'une reservation (session, paiement, contact studio)
+- Presenter son QR code au host pour verification d'identite a l'arrivee
 - Laisser des avis apres les sessions terminees
 - Demander un remboursement (politique a paliers : 90%/75%/50% selon le delai)
-- Suivre ses reservations en vue Kanban ou Calendrier
+- Suivre ses reservations en vue Liste ou Calendrier (mois/semaine)
 - Interface Francais/Anglais avec detection automatique de la langue
 
 ### Pour les Hosts
 - Creer et gerer ses studios avec liste d'equipements par categorie
 - Definir les creneaux de disponibilite (calendrier + time pickers)
 - Accepter ou refuser les demandes de reservation (depuis la liste ou la page detail)
+- Scanner le QR code de l'artiste pour verifier son identite a l'arrivee (camera + feedback sonore/haptique)
 - Consulter le detail d'une reservation avec ventilation des paiements (montant total, commission 15%, gains 85%)
 - Annuler une reservation confirmee avec remboursement integral (100%)
 - Consulter les gains et demander des payouts (IBAN, traitement admin SEPA)
 - Voir les avis laisses par les artistes sur ses studios
 
 ### Web (React + Vite)
+- Mode invite : navigation sans compte avec login requis pour reserver
 - Page de detail de reservation complete pour hosts et artistes (hero studio, contact, paiement, actions)
 - Tableau de bord des reservations en vue Kanban avec cartes cliquables
 - Vue calendrier mensuelle avec indicateurs de reservation
+- Format horaire 24h sur tous les composants de reservation
 - Carte interactive avec marqueurs et popups de studios
-- Filtres de recherche en temps reel (ville, prix en euros/h, equipements)
+- Filtres de recherche en temps reel (ville, prix en euros/h, equipements) avec tri par disponibilite
 - Upload d'images (avatar + galerie studio) via Supabase Storage
 
 ### Mobile (Expo)
 - Experience artiste complete : Discover, Map, Bookings, Notifications, Profile
 - Experience host complete : My Studios, Add Slots, Bookings (approve/decline), Notifications, Profile
+- Mode invite : explorer les studios sans compte depuis l'onboarding
+- Vue calendrier des reservations (mois + semaine) avec toggle Liste/Calendrier
+- Verification QR code : scan camera cote host, affichage QR cote artiste
+- Noms d'equipements traduits en francais sur les pages studio
 - Systeme de couleurs unifie via tokens de theme centralises
 - Etats de chargement skeleton sur les ecrans principaux
 - Cartes de remboursement redesignees avec fonds teintes et messages contextuels
@@ -158,6 +167,13 @@ npm start
 - Systeme de couleurs unifie sur mobile
 - Etats de chargement skeleton
 - Cartes de remboursement redesignees
+
+### Phase 1.6 — UX & Accessibilite (Complete)
+- Mode invite web et mobile (navigation sans compte)
+- Vue calendrier mobile (mois/semaine) pour artistes et hosts
+- Verification QR code (scan host + affichage artiste)
+- Format horaire 24h sur le web
+- Traduction des noms d'equipements en francais (mobile)
 
 ### Phase 2 — Messagerie & Temps Reel
 - Chat in-app artistes <-> hosts (WebSocket)

@@ -18,6 +18,7 @@ import { useAuthStore } from '../../../src/stores/authStore';
 import { Skeleton } from '../../../src/components/ui/Skeleton';
 import {
   CalendarDays,
+  List,
   Clock,
   CheckCircle,
   ChevronDown,
@@ -25,6 +26,7 @@ import {
   MusicNote,
   AlertTriangle,
 } from '../../../src/components/icons';
+import BookingsCalendar from '../../../src/components/BookingsCalendar';
 import type { Booking, PaginatedResponse, Studio } from '../../../src/types';
 
 type HostBookingStatus = 'confirmed' | 'cancelled' | 'refunded';
@@ -162,10 +164,13 @@ const FILTERS: { key: FilterKey; label: string }[] = [
   { key: 'cancelled', label: 'Annulées' },
 ];
 
+type ViewMode = 'list' | 'calendar';
+
 export default function HostBookingsScreen() {
   const router = useRouter();
   const { studioId: routeStudioId } = useLocalSearchParams<{ studioId?: string }>();
   const { user } = useAuthStore();
+  const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [filter, setFilter] = useState<FilterKey>('all');
   const [selectedStudioId, setSelectedStudioId] = useState<string | undefined>(routeStudioId ?? undefined);
   const [refreshing, setRefreshing] = useState(false);
@@ -203,6 +208,29 @@ export default function HostBookingsScreen() {
       const response = await apiClient.get<PaginatedResponse<HostBooking>>('/bookings', { params });
       return response.data;
     },
+    staleTime: 1000 * 60,
+  });
+
+  // Calendar query — fetch all bookings when calendar view is active
+  const { data: calendarData, isLoading: calendarLoading } = useQuery({
+    queryKey: ['host-bookings-calendar', selectedStudioId],
+    queryFn: async () => {
+      // Fetch all pages (backend max 100 per page)
+      let allBookings: HostBooking[] = [];
+      let page = 1;
+      let hasMore = true;
+      while (hasMore) {
+        const params: Record<string, string> = { limit: '100', page: String(page) };
+        if (selectedStudioId) params.studioId = selectedStudioId;
+        const response = await apiClient.get<PaginatedResponse<HostBooking>>('/bookings', { params });
+        const pageData = response.data;
+        allBookings = [...allBookings, ...(pageData.data ?? [])];
+        hasMore = pageData.meta?.hasNextPage ?? (allBookings.length < (pageData.meta?.total ?? 0));
+        page++;
+      }
+      return { data: allBookings, meta: { total: allBookings.length, page: 1, limit: allBookings.length, totalPages: 1 } };
+    },
+    enabled: viewMode === 'calendar',
     staleTime: 1000 * 60,
   });
 
@@ -276,22 +304,54 @@ export default function HostBookingsScreen() {
         </View>
       )}
 
-      {/* Filter tabs */}
-      <View style={styles.filtersRow}>
-        {FILTERS.map((f, index) => (
-          <TouchableOpacity
-            key={f.key}
-            onPress={() => setFilter(f.key)}
-            style={[styles.filterTab, filter === f.key && styles.filterTabActive, index > 0 && { marginLeft: 8 }]}
-          >
-            <Text style={[styles.filterTabText, filter === f.key && styles.filterTabTextActive]}>
-              {f.label}
-            </Text>
-          </TouchableOpacity>
-        ))}
+      {/* View Mode Toggle */}
+      <View style={styles.viewModeToggle}>
+        <TouchableOpacity
+          onPress={() => setViewMode('list')}
+          style={[styles.viewModeBtn, viewMode === 'list' && styles.viewModeBtnActive]}
+          activeOpacity={0.7}
+        >
+          <List size={13} color={viewMode === 'list' ? '#fff' : colors.muted} />
+          <Text style={[styles.viewModeBtnText, viewMode === 'list' && styles.viewModeBtnTextActive]}>Liste</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => setViewMode('calendar')}
+          style={[styles.viewModeBtn, viewMode === 'calendar' && styles.viewModeBtnActive]}
+          activeOpacity={0.7}
+        >
+          <CalendarDays size={13} color={viewMode === 'calendar' ? '#fff' : colors.muted} />
+          <Text style={[styles.viewModeBtnText, viewMode === 'calendar' && styles.viewModeBtnTextActive]}>Calendrier</Text>
+        </TouchableOpacity>
       </View>
 
-      {isLoading ? (
+      {/* Filter tabs (list view only) */}
+      {viewMode === 'list' && (
+        <View style={styles.filtersRow}>
+          {FILTERS.map((f, index) => (
+            <TouchableOpacity
+              key={f.key}
+              onPress={() => setFilter(f.key)}
+              style={[styles.filterTab, filter === f.key && styles.filterTabActive, index > 0 && { marginLeft: 8 }]}
+            >
+              <Text style={[styles.filterTabText, filter === f.key && styles.filterTabTextActive]}>
+                {f.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      )}
+
+      {/* Calendar View */}
+      {viewMode === 'calendar' && (
+        <BookingsCalendar
+          bookings={calendarData?.data ?? []}
+          role="host"
+          onBookingPress={(booking) => handleBookingPress(booking.id)}
+          isLoading={calendarLoading}
+        />
+      )}
+
+      {viewMode === 'list' && (isLoading ? (
         // gap: 16 on loadingList (vertical) replaced with marginTop: 16 on 2nd and 3rd children
         <View style={styles.loadingList}>
           <BookingCardSkeleton />
@@ -349,7 +409,7 @@ export default function HostBookingsScreen() {
             />
           }
         />
-      )}
+      ))}
     </SafeAreaView>
   );
 }
@@ -375,6 +435,38 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   totalBadgeText: { fontFamily: 'Satoshi-Bold', fontSize: 16, color: '#fff' },
+  // View Mode Toggle
+  viewModeToggle: {
+    flexDirection: 'row',
+    marginHorizontal: 20,
+    marginBottom: 12,
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 3,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  viewModeBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 8,
+    borderRadius: 10,
+  },
+  viewModeBtnActive: {
+    backgroundColor: colors.dark,
+  },
+  viewModeBtnText: {
+    fontFamily: 'Satoshi-Medium',
+    fontSize: 13,
+    color: colors.muted,
+    marginLeft: 6,
+  },
+  viewModeBtnTextActive: {
+    color: '#fff',
+    fontFamily: 'Satoshi-Bold',
+  },
   filtersRow: {
     flexDirection: 'row',
     paddingHorizontal: 20,

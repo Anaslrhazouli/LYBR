@@ -1,6 +1,17 @@
 # AGENTS.md
 
-_Documentation refresh: 2026-02-23_
+_Documentation refresh: 2026-03-13_
+
+## Recent Pushes (2026-03-13)
+- **Mobile Bookings Calendar** — shared `BookingsCalendar` component for React Native with month view (day cells with status-colored dots and booking counts) and week view (time grid 7am–11pm with positioned booking blocks). Includes selected day panel with booking cards, navigation (prev/next month/week, "Aujourd'hui" button), and role-aware status legend. Integrated into both artist and host booking screens with a List/Calendar toggle.
+- **Calendar utilities** (`src/lib/calendarUtils.ts`) — ported from web: `generateCalendarDays`, `getWeekdayHeaders`, `getTimeBlockPosition`, `getOverlapGroups`. Monday-start weeks, French locale.
+- **QR code verification** (mobile) — hosts can scan a QR code on the artist's booking detail page to verify identity at session check-in. Camera overlay with sound effects (success/error WAV) and haptic feedback. Artists see a generated QR code on their confirmed booking detail.
+- **Guest browsing mode** — both web and mobile now allow unauthenticated users to browse studios and discover pages. Web uses a `GuestShell` layout with login prompts on booking actions. Mobile adds a "Continuer sans compte" button on onboarding/login, with a guest-accessible Discover tab.
+- **French equipment names** — studio detail pages on mobile (artist + host) now display equipment names in French instead of raw English keys.
+- **Logout redirects** — web redirects to `/discover` after logout (prevents stale authenticated pages). Mobile redirects to login screen on both artist and host profile logout.
+- **24-hour time format** — all booking-related components on web (BookingModal, BookingsCalendar, SlotManager, BookingsBoard) now use 24h format (`14:00` instead of `2:00 PM`).
+- **Rating filter enhancement** (web) — Discover page rating filter now also sorts results by available slot count for better relevance.
+- **Navbar fix** (web) — removed stray closing `</div>` that broke layout.
 
 ## Recent Pushes (2026-02-23)
 - **Web Booking Detail Page** (`/bookings/:bookingId`) — a rich, two-column detail page accessible by both hosts and artists. The left column features a studio hero image with a glass overlay, a contact card (avatar, email, phone), an artist review section with star ratings, and refund/cancellation info when applicable. The right column provides session details (date, time, computed duration), a payment breakdown showing the total amount, the 15% platform commission, and the host's 85% earnings, plus role-aware action buttons: hosts can approve or decline pending bookings or cancel confirmed ones via the RefundModal, while artists see a "Write Review" prompt for completed sessions.
@@ -82,6 +93,11 @@ Build a booking platform where artists discover recording/creation studios, requ
     - ✅ **Web Booking Detail Page** — dedicated page at `/bookings/:bookingId` with two-column layout (studio hero, contact info, review, payment breakdown, actions). Fully internationalized (FR/EN). Both host and artist roles supported with role-specific UI.
     - ✅ **Mobile Color System & Skeleton Loading** — unified theme tokens across all mobile screens, plus shimmer loading placeholders on key list views.
     - ✅ **Refund Card Redesign** (mobile) — tinted background cards with contextual colors and clear cancellation messaging on both artist and host booking detail pages.
+    - ✅ **Mobile Bookings Calendar** — shared month/week calendar view on both artist and host booking screens, with day selection panel, status dots, time-grid booking blocks, and List/Calendar toggle.
+    - ✅ **QR Code Verification** (mobile) — host-side camera scanner and artist-side QR code display for session check-in identity verification, with sound effects and haptic feedback.
+    - ✅ **Guest Browsing Mode** — unauthenticated users can browse studios on both web (GuestShell) and mobile (guest Discover tab) with login prompts on booking actions.
+    - ✅ **24-hour Time Format** — all web booking components switched from 12h to 24h time display.
+    - ✅ **French Equipment Names** — mobile studio detail pages display translated equipment names.
 - **Immediate Priorities**:
     1. **Testing**: End-to-end testing of full booking + payout flow.
     2. **Polish**: Error handling, loading states, edge cases.
@@ -154,7 +170,8 @@ Build a booking platform where artists discover recording/creation studios, requ
 - `BookingModal` - Dropdown-based time selection (start/end) with duration badge.
 - `BookingWithPaymentModal` - Full booking + payment flow (3 steps: select time → pay → success).
 - `PaymentForm` - Stripe Elements card input with validation.
-- `BookingsCalendar` - Monthly calendar view with booking indicators and day panel.
+- `BookingsCalendar` (web) - Monthly/weekly calendar view with booking indicators and day panel.
+- `BookingsCalendar` (mobile) - React Native month/week calendar with status dots, time grid, and selected day panel.
 - `ReviewModal` - Star rating picker with success animation.
 - `SearchFilters` - Real-time search with expandable filters panel.
 - `PriceRangeSlider` - Dual-thumb slider for min/max price (€/h).

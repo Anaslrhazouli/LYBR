@@ -19,7 +19,8 @@ import { colors } from '../../../src/theme';
 import { useUIStore } from '../../../src/stores/uiStore';
 import type { Booking, PaginatedResponse } from '../../../src/types';
 import { Skeleton } from '../../../src/components/ui/Skeleton';
-import { Calendar, Clock, LocationDot, Star, ArrowRight, ChevronRight, ChevronDown } from '../../../src/components/icons';
+import { Calendar, CalendarDays, List, Clock, LocationDot, Star, ArrowRight, ChevronRight, ChevronDown } from '../../../src/components/icons';
+import BookingsCalendar from '../../../src/components/BookingsCalendar';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -301,8 +302,11 @@ function FeaturedSkeleton() {
   );
 }
 
+type ViewMode = 'list' | 'calendar';
+
 export default function BookingsScreen() {
   const router = useRouter();
+  const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [activeTab, setActiveTab] = useState<FilterTab>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('confirmed');
   const [showStatusPicker, setShowStatusPicker] = useState(false);
@@ -333,6 +337,29 @@ export default function BookingsScreen() {
       );
       return response.data;
     },
+    staleTime: 1000 * 60 * 2,
+  });
+
+  // Calendar query — fetch all bookings when calendar view is active
+  const { data: calendarData, isLoading: calendarLoading, error: calendarError } = useQuery({
+    queryKey: ['bookings-calendar'],
+    queryFn: async () => {
+      // Fetch all pages (backend max 100 per page)
+      let allBookings: BookingWithStudio[] = [];
+      let page = 1;
+      let hasMore = true;
+      while (hasMore) {
+        const response = await apiClient.get<PaginatedResponse<BookingWithStudio>>(
+          `/bookings?limit=100&page=${page}`
+        );
+        const pageData = response.data;
+        allBookings = [...allBookings, ...(pageData.data ?? [])];
+        hasMore = pageData.meta?.hasNextPage ?? (allBookings.length < (pageData.meta?.total ?? 0));
+        page++;
+      }
+      return { data: allBookings, meta: { total: allBookings.length, page: 1, limit: allBookings.length, totalPages: 1 } };
+    },
+    enabled: viewMode === 'calendar',
     staleTime: 1000 * 60 * 2,
   });
 
@@ -488,8 +515,26 @@ export default function BookingsScreen() {
         </View>
       )}
 
-      {/* Filter Tabs - Pills style */}
-      <View style={styles.tabsContainer}>
+      {/* View Mode Toggle */}
+      <View style={styles.viewModeToggle}>
+        <Pressable
+          onPress={() => setViewMode('list')}
+          style={[styles.viewModeBtn, viewMode === 'list' && styles.viewModeBtnActive]}
+        >
+          <List size={13} color={viewMode === 'list' ? '#fff' : colors.muted} />
+          <Text style={[styles.viewModeBtnText, viewMode === 'list' && styles.viewModeBtnTextActive]}>Liste</Text>
+        </Pressable>
+        <Pressable
+          onPress={() => setViewMode('calendar')}
+          style={[styles.viewModeBtn, viewMode === 'calendar' && styles.viewModeBtnActive]}
+        >
+          <CalendarDays size={13} color={viewMode === 'calendar' ? '#fff' : colors.muted} />
+          <Text style={[styles.viewModeBtnText, viewMode === 'calendar' && styles.viewModeBtnTextActive]}>Calendrier</Text>
+        </Pressable>
+      </View>
+
+      {/* Filter Tabs - Pills style (list view only) */}
+      {viewMode === 'list' && <View style={styles.tabsContainer}>
         {tabs.map((tab) => (
           <Pressable
             key={tab.key}
@@ -520,10 +565,20 @@ export default function BookingsScreen() {
             )}
           </Pressable>
         ))}
-      </View>
+      </View>}
 
-      {/* Content */}
-      {(isLoading || showSkeleton) && (
+      {/* Calendar View */}
+      {viewMode === 'calendar' && (
+        <BookingsCalendar
+          bookings={calendarData?.data ?? []}
+          role="artist"
+          onBookingPress={(booking) => handleBookingPress(booking.id)}
+          isLoading={calendarLoading}
+        />
+      )}
+
+      {/* List Content */}
+      {viewMode === 'list' && (isLoading || showSkeleton) && (
         <View style={styles.loadingContainer}>
           {activeTab === 'all' && <FeaturedSkeleton />}
           <BookingCardSkeleton />
@@ -532,7 +587,7 @@ export default function BookingsScreen() {
         </View>
       )}
 
-      {!(isLoading || showSkeleton) && (
+      {viewMode === 'list' && !(isLoading || showSkeleton) && (
         <Animated.View style={{ opacity: contentOpacity, flex: 1 }}>
         {isError ? (
         <View style={styles.emptyContainer}>
@@ -689,6 +744,38 @@ const styles = StyleSheet.create({
     height: 8,
     borderRadius: 4,
     backgroundColor: colors.accent,
+  },
+  // View Mode Toggle
+  viewModeToggle: {
+    flexDirection: 'row',
+    marginHorizontal: 20,
+    marginBottom: 12,
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 3,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  viewModeBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 8,
+    borderRadius: 10,
+  },
+  viewModeBtnActive: {
+    backgroundColor: colors.dark,
+  },
+  viewModeBtnText: {
+    fontFamily: 'Satoshi-Medium',
+    fontSize: 13,
+    color: colors.muted,
+    marginLeft: 6,
+  },
+  viewModeBtnTextActive: {
+    color: '#fff',
+    fontFamily: 'Satoshi-Bold',
   },
   // Tabs
   tabsContainer: {
