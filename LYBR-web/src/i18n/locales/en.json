@@ -966,7 +966,9 @@
       "view_all": "View all studios",
       "per_hour": "/h",
       "reviews": "reviews",
-      "no_reviews": "New"
+      "no_reviews": "New",
+      "slot": "slot",
+      "slots": "slots"
     },
     "cta": {
       "title": "Ready to take your art to the next level?",

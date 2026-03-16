@@ -239,7 +239,7 @@ function LandingStudioCard({ studio, t }) {
             </div>
             {slotsCount > 0 && (
               <div className="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-md text-xs font-medium text-white/90">
-                {slotsCount} {slotsCount === 1 ? 'slot' : 'slots'}
+                {slotsCount} {slotsCount === 1 ? t('landing.studios_section.slot') : t('landing.studios_section.slots')}
               </div>
             )}
           </div>

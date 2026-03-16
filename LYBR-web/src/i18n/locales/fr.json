@@ -966,7 +966,9 @@
       "view_all": "Voir tous les studios",
       "per_hour": "/h",
       "reviews": "avis",
-      "no_reviews": "Nouveau"
+      "no_reviews": "Nouveau",
+      "slot": "créneau",
+      "slots": "créneaux"
     },
     "cta": {
       "title": "Prêt à propulser votre art au niveau supérieur ?",
