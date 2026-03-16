@@ -922,6 +922,52 @@
       "q5": "Comment fonctionne la vérification au studio ?",
       "a5": "À votre arrivée, le hôte scanne le QR code affiché sur votre application mobile. Cela confirme votre identité et valide le début de la session de manière sécurisée."
     },
+    "heroRotation": {
+      "line1": "Sessions Créatives",
+      "line2": "Enregistrements Pro",
+      "line3": "Mixages Studio",
+      "line4": "Productions Musicales"
+    },
+    "trust": {
+      "stripe": "Paiement Sécurisé",
+      "gdpr": "Conforme RGPD",
+      "support": "Support 7j/7",
+      "french": "100% Français"
+    },
+    "comparison": {
+      "tag": "Pourquoi LYBR ?",
+      "title": "Avant vs Avec LYBR",
+      "subtitle": "Fini les processus compliqués. Découvrez la différence.",
+      "before": "Sans LYBR",
+      "after": "Avec LYBR",
+      "before1": "Appels et messages pour trouver un studio",
+      "after1": "Catalogue complet avec filtres et carte",
+      "before2": "Attendre la confirmation du host par email",
+      "after2": "Réservation instantanée avec paiement sécurisé",
+      "before3": "Aucune garantie sur les équipements",
+      "after3": "Fiches détaillées avec photos et avis vérifiés",
+      "before4": "Paiements en espèces, sans traçabilité",
+      "after4": "Transaction Stripe avec facture automatique",
+      "before5": "Pas de recours en cas de problème",
+      "after5": "Politique d'annulation claire et remboursement garanti"
+    },
+    "toast": {
+      "title": "Réservation confirmée",
+      "message": "Elektra Lab - 14:00 à 18:00",
+      "time": "Il y a 2 min"
+    },
+    "studios_section": {
+      "top_rated_tag": "Les mieux notés",
+      "top_rated_title": "Studios Populaires",
+      "top_rated_subtitle": "Les espaces les mieux évalués par notre communauté d'artistes.",
+      "recent_tag": "Récemment réservés",
+      "recent_title": "En Ce Moment",
+      "recent_subtitle": "Les studios qui font vibrer la scène créative française.",
+      "view_all": "Voir tous les studios",
+      "per_hour": "/h",
+      "reviews": "avis",
+      "no_reviews": "Nouveau"
+    },
     "cta": {
       "title": "Prêt à propulser votre art au niveau supérieur ?",
       "subtitle": "Que vous cherchiez l'acoustique idéale pour votre prochain album ou que vous souhaitiez monétiser votre complexe, la technologie LYBR opère en silence pour vous laisser créer.",

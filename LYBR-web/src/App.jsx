@@ -30,6 +30,40 @@ function App() {
   const { t } = useTranslation();
 
   if (status === 'loading') {
+    // Dark skeleton for landing page, light for the rest of the app
+    const isLanding = window.location.pathname === '/';
+
+    const landingTheme = localStorage.getItem('landing-theme') || 'dark';
+    const isDark = landingTheme === 'dark';
+
+    if (isLanding) {
+      return (
+        <div className={`min-h-screen ${isDark ? 'bg-[#08080A]' : 'bg-[#F5F5F7]'}`}>
+          {/* Navbar skeleton */}
+          <div className="h-20 px-6 flex items-center justify-between max-w-7xl mx-auto">
+            <div className={`h-7 w-20 rounded-lg animate-pulse ${isDark ? 'bg-white/[0.06]' : 'bg-black/[0.06]'}`} />
+            <div className="hidden lg:flex gap-6">
+              <div className={`h-4 w-16 rounded-md animate-pulse ${isDark ? 'bg-white/[0.04]' : 'bg-black/[0.04]'}`} />
+              <div className={`h-4 w-16 rounded-md animate-pulse ${isDark ? 'bg-white/[0.04]' : 'bg-black/[0.04]'}`} />
+              <div className={`h-4 w-16 rounded-md animate-pulse ${isDark ? 'bg-white/[0.04]' : 'bg-black/[0.04]'}`} />
+            </div>
+            <div className={`h-10 w-36 rounded-full animate-pulse ${isDark ? 'bg-white/[0.06]' : 'bg-black/[0.06]'}`} />
+          </div>
+          {/* Hero skeleton */}
+          <div className="max-w-4xl mx-auto px-6 pt-20 flex flex-col items-center">
+            <div className={`h-6 w-64 rounded-full animate-pulse mb-10 ${isDark ? 'bg-white/[0.04]' : 'bg-black/[0.04]'}`} />
+            <div className={`h-14 w-full max-w-2xl rounded-2xl animate-pulse mb-4 ${isDark ? 'bg-white/[0.05]' : 'bg-black/[0.05]'}`} />
+            <div className={`h-14 w-3/4 rounded-2xl animate-pulse mb-8 ${isDark ? 'bg-white/[0.04]' : 'bg-black/[0.04]'}`} />
+            <div className={`h-5 w-96 rounded-lg animate-pulse mb-12 ${isDark ? 'bg-white/[0.03]' : 'bg-black/[0.03]'}`} />
+            <div className="flex gap-4">
+              <div className="h-12 w-48 rounded-full bg-[#FB350E]/20 animate-pulse" />
+              <div className={`h-12 w-40 rounded-full animate-pulse ${isDark ? 'bg-white/[0.04]' : 'bg-black/[0.04]'}`} />
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="min-h-screen bg-surface">
         {/* Navbar skeleton */}

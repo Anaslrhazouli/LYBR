@@ -922,6 +922,52 @@
       "q5": "How does studio verification work?",
       "a5": "Upon arrival, the host scans the QR code displayed on your mobile app. This confirms your identity and securely validates the start of the session."
     },
+    "heroRotation": {
+      "line1": "Creative Sessions",
+      "line2": "Pro Recordings",
+      "line3": "Studio Mixing",
+      "line4": "Music Production"
+    },
+    "trust": {
+      "stripe": "Secure Payment",
+      "gdpr": "GDPR Compliant",
+      "support": "24/7 Support",
+      "french": "100% French"
+    },
+    "comparison": {
+      "tag": "Why LYBR?",
+      "title": "Before vs With LYBR",
+      "subtitle": "No more complicated processes. See the difference.",
+      "before": "Without LYBR",
+      "after": "With LYBR",
+      "before1": "Calls and messages to find a studio",
+      "after1": "Full catalog with filters and map",
+      "before2": "Waiting for host confirmation by email",
+      "after2": "Instant booking with secure payment",
+      "before3": "No guarantee on equipment",
+      "after3": "Detailed listings with photos and verified reviews",
+      "before4": "Cash payments, no traceability",
+      "after4": "Stripe transaction with automatic invoice",
+      "before5": "No recourse in case of issues",
+      "after5": "Clear cancellation policy and guaranteed refund"
+    },
+    "toast": {
+      "title": "Booking confirmed",
+      "message": "Elektra Lab - 14:00 to 18:00",
+      "time": "2 min ago"
+    },
+    "studios_section": {
+      "top_rated_tag": "Top Rated",
+      "top_rated_title": "Popular Studios",
+      "top_rated_subtitle": "The highest-rated spaces by our community of artists.",
+      "recent_tag": "Recently Booked",
+      "recent_title": "Trending Now",
+      "recent_subtitle": "The studios powering the French creative scene.",
+      "view_all": "View all studios",
+      "per_hour": "/h",
+      "reviews": "reviews",
+      "no_reviews": "New"
+    },
     "cta": {
       "title": "Ready to take your art to the next level?",
       "subtitle": "Whether you're looking for the perfect acoustics for your next album or want to monetize your studio, LYBR technology works silently so you can create.",
