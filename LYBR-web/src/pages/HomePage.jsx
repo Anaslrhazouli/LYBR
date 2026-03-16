@@ -226,10 +226,9 @@ function LandingStudioCard({ studio, t }) {
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
 
           {avgRating && (
-            <div className="absolute top-3 right-3 flex items-center gap-1 bg-white/95 backdrop-blur-sm rounded-full px-2.5 py-1 shadow-md">
+            <div className="absolute top-3 right-3 flex items-center gap-1 rounded-full px-2.5 py-1 shadow-md backdrop-blur-sm border border-[var(--landing-border)] bg-[var(--landing-rating-bg)]">
               <Star className="w-3.5 h-3.5 text-amber-400" />
-              <span className="text-xs font-bold text-gray-900">{avgRating}</span>
-              <span className="text-[10px] text-gray-500">({reviewCount})</span>
+              <span className="text-xs font-bold text-[var(--landing-rating-text)]">{avgRating}</span>
             </div>
           )}
 
@@ -1030,6 +1029,8 @@ export default function HomePage() {
           --landing-grain-opacity: 0.035;
           --landing-dot-color: rgba(255,255,255,0.03);
           --landing-shimmer: rgba(255,255,255,0.04);
+          --landing-rating-bg: rgba(20,20,28,0.75);
+          --landing-rating-text: #ffffff;
         }
         .landing-root[data-theme="light"] {
           --landing-bg: #F5F5F7;
@@ -1050,6 +1051,8 @@ export default function HomePage() {
           --landing-grain-opacity: 0.012;
           --landing-dot-color: rgba(26,26,46,0.04);
           --landing-shimmer: rgba(26,26,46,0.06);
+          --landing-rating-bg: rgba(255,255,255,0.95);
+          --landing-rating-text: #1a1a2e;
         }
 
         /* ═══ Animations ═══ */
