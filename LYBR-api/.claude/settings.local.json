@@ -16,7 +16,11 @@
       "Bash(done)",
       "Bash(cat:*)",
       "Bash(grep -n \"interface.*Slot\\\\|type.*Slot\" \"c:\\\\Users\\\\anasl\\\\Desktop\\\\LYBR\\\\LYBR-api\\\\src\\\\studios\"/*.ts)",
-      "Bash(grep -n \"from ''date-fns''\" \"c:\\\\Users\\\\anasl\\\\Desktop\\\\LYBR\\\\LYBR-web\\\\src\\\\components\\\\SlotCalendarModal.jsx\" \"c:\\\\Users\\\\anasl\\\\Desktop\\\\LYBR\\\\LYBR-web\\\\src\\\\components\\\\BookingsCalendar.jsx\" \"c:\\\\Users\\\\anasl\\\\Desktop\\\\LYBR\\\\LYBR-web\\\\src\\\\components\\\\AvailabilityCalendar.jsx\")"
+      "Bash(grep -n \"from ''date-fns''\" \"c:\\\\Users\\\\anasl\\\\Desktop\\\\LYBR\\\\LYBR-web\\\\src\\\\components\\\\SlotCalendarModal.jsx\" \"c:\\\\Users\\\\anasl\\\\Desktop\\\\LYBR\\\\LYBR-web\\\\src\\\\components\\\\BookingsCalendar.jsx\" \"c:\\\\Users\\\\anasl\\\\Desktop\\\\LYBR\\\\LYBR-web\\\\src\\\\components\\\\AvailabilityCalendar.jsx\")",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(git checkout:*)"
     ]
   }
 }

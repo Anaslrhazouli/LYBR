@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find /c/Users/anasl/Desktop/LYBR/LYBR-web/src -type f \\\\\\(-name *.jsx -o -name *.js -o -name *.json \\\\\\))",
+      "Bash(npx prisma:*)",
+      "Bash(grep -r Heart C:UsersanaslDesktopLYBRLYBR-mobileapp C:UsersanaslDesktopLYBRLYBR-mobilesrc --include=*.tsx --include=*.ts)",
+      "Bash(xargs grep:*)"
+    ]
+  }
+}

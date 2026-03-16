@@ -891,7 +891,7 @@ export default function StudioDetailScreen() {
       const timer = setTimeout(() => {
         if (action === 'share') handleShare();
         else if (action === 'list') setSaveToListVisible(true);
-      }, 300);
+      }, 150);
       return () => clearTimeout(timer);
     }
   }, [showMoreMenu]);
@@ -1886,8 +1886,8 @@ export default function StudioDetailScreen() {
               <TouchableOpacity
                 activeOpacity={0.6}
                 onPress={() => {
-                  pendingActionRef.current = 'share';
                   setShowMoreMenu(false);
+                  setTimeout(() => handleShare(), 100);
                 }}
                 style={{ alignItems: 'center', width: 80 }}
               >
