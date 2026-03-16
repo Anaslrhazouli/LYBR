@@ -1,6 +1,26 @@
 # LYBR Project Reference
 
-_Documentation refresh: 2026-03-13_
+_Documentation refresh: 2026-03-16_
+
+## Recent Functional Changes (Mar 13 → Mar 16, 2026)
+
+### Backend (LYBR-api)
+- **Favorites & Studio Lists module** — new `ListsModule` with `StudioList` and `StudioListItem` Prisma models. Users can create custom lists with names and icons, toggle studios in/out of a default "Favoris" list, and organize studios across multiple lists. Two controllers: `ListsController` for list CRUD (`GET/POST/PATCH/DELETE /lists`, `GET /lists/:id/studios`) and `StudiosListsController` for studio-scoped actions (`POST /studios/:id/favorite`, `POST /studios/:id/lists`, `DELETE /studios/:id/lists/:listId`, `GET /studios/:id/list-status`, `POST /studios/favorites/check`). Batch check endpoint returns per-studio data including `inFavorites`, custom list info, and full `lists[]` array. Delete protection: cannot delete a list that still contains studios.
+
+### Web (LYBR-web)
+- **Favorites & Lists UI** — `FavoriteButton` component (filled heart when favorited, outline when not, custom list icon when in a non-default list). `SaveToListModal` with checkboxes per list, inline list creation (name + icon picker), and diff-based toast messages ("Ajoute a [list]" / "Retire de [list]"). `useFavorites` hook with batch check, optimistic updates, and real-time cache invalidation across all related queries.
+- **My Lists page** (`/lists`) — grid of list cards with icon, name, studio count, and preview thumbnails. Default "Favoris" list uses filled heart icon. Delete protection with toast error if list has studios.
+- **List Detail page** (`/lists/:listId`) — studio grid with favorite buttons, inline list edit (name + icon), delete with confirmation dialog. Back navigation to My Lists.
+- **StudioCard integration** — heart button appears on hover, always visible when favorited/in-list. `+` button opens save-to-list modal. List icon click removes studio from that list.
+- **StudioDetailPage integration** — heart button + inline list icons in top-left overlay. List icons are clickable to remove from that list with toast notification.
+- **DiscoverStudios integration** — all studio cards show favorite state via batch check.
+- **ProfilePage integration** — "Mes listes" menu item for artists navigating to `/lists`.
+- **Navbar** — "Mes listes" link added for artist role.
+- **Toast colors** — updated to use app palette (`bg-dark` for success, `bg-primary` for error).
+- **i18n** — added `lists.*` translation keys in both FR and EN.
+
+### Mobile (LYBR-mobile)
+- **Favorites & Lists** — `FavoriteButton` component with animated scale bounce, `SaveToListBottomSheet` with list checkboxes and inline creation, `useFavorites` hook. Integrated on Discover screen and studio detail page. My Lists and List Detail screens accessible from profile.
 
 ## Recent Functional Changes (Feb 23 → Mar 13, 2026)
 
@@ -111,7 +131,8 @@ _Last synchronized with commits on: 2026-03-13_
 - Reviews module: artists can review studios after confirmed bookings pass, with rating (1-5) and optional comment. Auto-updates studio average rating.
 - Users module: profile management (view/edit), password change, public profile lookup.
 - Payments module: Stripe integration with session-based flow (`create-session` → payment → `confirm-session`). Booking created only after payment succeeds. Includes slot splitting logic.
-- Prisma schema models: `User`, `Studio`, `Equipment`, `Slot`, `Booking`, `Review`, `Conversation`, `Message`, `ConversationParticipant`.
+- Lists module: `StudioList` and `StudioListItem` models. List CRUD (create/read/update/delete) with ownership guards. Studio-scoped endpoints: toggle favorite, add to lists, remove from list, list status check, batch favorites check. Default "Favoris" list auto-created on first use. Delete protection (cannot delete list with studios).
+- Prisma schema models: `User`, `Studio`, `Equipment`, `Slot`, `Booking`, `Review`, `Conversation`, `Message`, `ConversationParticipant`, `StudioList`, `StudioListItem`.
 - Testing scaffold: default e2e sample (`test/app.e2e-spec.ts`).
 
 ### Database
@@ -140,6 +161,7 @@ _Last synchronized with commits on: 2026-03-13_
   - Reviews: Submit reviews with star rating from bookings board, display on studio detail page, success animation, reviewed badge display.
   - Profile: View profile with stats, edit profile form, password change modal.
   - Navbar: Role-aware navigation with active state detection.
+  - Favorites & Lists: FavoriteButton on studio cards and detail pages, SaveToListModal with inline list creation, MyListsPage (`/lists`) and ListDetailPage (`/lists/:listId`), useFavorites hook with batch check and optimistic updates. Toast notifications with list names, delete protection for non-empty lists.
   - Guest Mode: Unauthenticated browsing via GuestShell layout with login prompts on booking actions.
   - 24-hour Time Format: All booking components use 24h display (French convention).
   - i18n: Full French/English internationalization with browser detection and language switcher (flag icons).
@@ -157,6 +179,8 @@ _Last synchronized with commits on: 2026-03-13_
   - `PriceRangeSlider` - Dual-thumb slider for min/max price (€/h).
   - `LanguageSwitcher` - Flag-based FR/EN language toggle.
   - `MiniStudioMap` - Inline map preview for studio location.
+  - `FavoriteButton` - Heart toggle with list icon support and animated feedback.
+  - `SaveToListModal` - Modal for saving studios to lists with checkboxes, inline creation, and icon picker.
   - `StarRating` - Filled/unfilled star display for review ratings.
   - Icons system via Font Awesome (centralized in `components/icons/index.jsx`).
 - **i18n System**:
@@ -175,6 +199,7 @@ _Last synchronized with commits on: 2026-03-13_
 - **QR code verification** (Mar 2026): hosts scan a QR code from the artist's booking screen to verify identity at check-in. Camera overlay with sound effects and haptic feedback.
 - **Guest browsing** (Mar 2026): unauthenticated users can explore the Discover tab without an account. Booking actions require login via Alert prompt.
 - **French equipment names** (Mar 2026): studio detail pages display equipment in French instead of raw English keys.
+- **Favorites & Lists** (Mar 2026): `FavoriteButton` with animated scale bounce, `SaveToListBottomSheet` for saving studios to lists, `useFavorites` hook with batch check. Integrated on Discover and studio detail screens. My Lists and List Detail screens accessible from profile. Same feature parity as web.
 
 ## 3. Completed Milestones
 - ✅ Local infra bootstrap with Docker (Postgres, Redis, MinIO).
@@ -228,6 +253,7 @@ _Last synchronized with commits on: 2026-03-13_
 - ✅ **Guest Browsing Mode**: unauthenticated users can browse studios on web (GuestShell layout) and mobile (guest Discover tab) with login gates on booking actions.
 - ✅ **24-hour Time Format** (web): all booking components switched from 12h to 24h display for French market.
 - ✅ **French Equipment Names** (mobile): studio detail pages display translated equipment names.
+- ✅ **Favorites & Studio Lists** (backend + web + mobile): StudioList/StudioListItem models, ListsModule with CRUD + batch check, FavoriteButton, SaveToListModal/BottomSheet, MyListsPage, ListDetailPage, useFavorites hook with optimistic updates. Pinterest-style custom lists with icons, delete protection for non-empty lists, real-time cache invalidation, i18n (FR/EN).
 
 ## 4. Operational Notes & Known Constraints
 - **Environment**: copy `.env.example` → `.env`; default `DATABASE_URL` targets docker compose Postgres.

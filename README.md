@@ -1,6 +1,6 @@
 # LYBR — Plateforme de Reservation de Studios
 
-> _Documentation refresh: 2026-03-13_
+> _Documentation refresh: 2026-03-16_
 
 > Une plateforme de reservation ou les artistes decouvrent des studios d'enregistrement/creation, reservent des sessions et gerent la collaboration avec les proprietaires.
 
@@ -44,6 +44,8 @@ LYBR/
 - Decouvrir des studios avec recherche et filtres (ville, prix en euros/h, equipements)
 - Explorer les studios sur carte interactive (web + mobile)
 - Naviguer sans compte (mode invite) puis se connecter pour reserver
+- Sauvegarder des studios en favoris (coeur) ou dans des listes personnalisees (style Pinterest)
+- Creer, renommer et supprimer des listes avec icones personnalisables
 - Reserver des creneaux avec selection flexible debut/fin
 - Payer la reservation via Stripe (booking cree apres confirmation paiement)
 - Consulter le detail complet d'une reservation (session, paiement, contact studio)
@@ -65,6 +67,7 @@ LYBR/
 
 ### Web (React + Vite)
 - Mode invite : navigation sans compte avec login requis pour reserver
+- Favoris et listes personnalisees : coeur sur les cartes studio, modal "Enregistrer dans une liste", pages Mes Listes et Detail Liste
 - Page de detail de reservation complete pour hosts et artistes (hero studio, contact, paiement, actions)
 - Tableau de bord des reservations en vue Kanban avec cartes cliquables
 - Vue calendrier mensuelle avec indicateurs de reservation
@@ -77,6 +80,7 @@ LYBR/
 - Experience artiste complete : Discover, Map, Bookings, Notifications, Profile
 - Experience host complete : My Studios, Add Slots, Bookings (approve/decline), Notifications, Profile
 - Mode invite : explorer les studios sans compte depuis l'onboarding
+- Favoris et listes : bouton coeur sur les cartes et pages detail, bottom sheet pour sauvegarder dans des listes, ecrans Mes Listes et Detail Liste
 - Vue calendrier des reservations (mois + semaine) avec toggle Liste/Calendrier
 - Verification QR code : scan camera cote host, affichage QR cote artiste
 - Noms d'equipements traduits en francais sur les pages studio
@@ -174,6 +178,15 @@ npm start
 - Verification QR code (scan host + affichage artiste)
 - Format horaire 24h sur le web
 - Traduction des noms d'equipements en francais (mobile)
+
+### Phase 1.7 — Favoris & Listes (Complete)
+- Systeme de favoris avec liste par defaut "Favoris" (toggle coeur)
+- Listes personnalisees avec icones (style Pinterest/Airbnb)
+- Modal "Enregistrer dans une liste" avec creation inline
+- Pages Mes Listes et Detail Liste (web + mobile)
+- Batch check des favoris pour performance
+- Mises a jour optimistes et invalidation de cache en temps reel
+- Integration sur Discover, StudioDetail, et profil artiste
 
 ### Phase 2 — Messagerie & Temps Reel
 - Chat in-app artistes <-> hosts (WebSocket)
