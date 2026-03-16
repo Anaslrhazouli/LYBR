@@ -231,7 +231,7 @@ function LandingStudioCard({ studio, t }) {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-[var(--landing-text-muted)] text-xs">
                 <LocationDot className="w-3 h-3" />
-                <span>{studio.city || studio.location}</span>
+                <span>{studio.city || studio.location?.address || ''}</span>
               </div>
               {avgRating ? (
                 <div className="flex items-center gap-1 text-xs">
