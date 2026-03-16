@@ -11,8 +11,28 @@ import {
   CreditCard, Shield, Star,
   Headphones, ChevronRight, Check,
   ArrowRight, Search, LocationDot, Heart,
-  Filter, Clock, Euro, Menu, Xmark, ChevronDown
+  Filter, Clock, Euro, Menu, Xmark, ChevronDown,
+  ChevronUp, TrendUp, Calendar
 } from '../components/icons';
+
+// --- Constants ---
+const CITIES = ['Paris', 'Lyon', 'Marseille', 'Toulouse', 'Bordeaux', 'Nice', 'Nantes', 'Strasbourg', 'Lille', 'Montpellier'];
+
+const TESTIMONIALS = [
+  { initials: 'YB', name: 'Yasmine B.', role: 'testimonial_role_0', city: 'Lyon', rating: 5, color: '#FB350E' },
+  { initials: 'TL', name: 'Thomas L.', role: 'testimonial_role_1', city: 'Paris', rating: 5, color: '#29235C' },
+  { initials: 'SM', name: 'Sophie M.', role: 'testimonial_role_2', city: 'Marseille', rating: 5, color: '#10B981' },
+  { initials: 'KD', name: 'Karim D.', role: 'testimonial_role_3', city: 'Bordeaux', rating: 4, color: '#FB350E' },
+];
+
+const MARQUEE_ITEMS = [
+  { icon: Headphones, key: 'beatmakers' },
+  { icon: Microphone, key: 'labels' },
+  { icon: MusicNote, key: 'artists' },
+  { icon: Star, key: 'engineers' },
+];
+
+const FAQ_COUNT = 5;
 
 // --- Scroll Reveal Hook ---
 function useScrollReveal() {
@@ -29,16 +49,16 @@ function useScrollReveal() {
   return ref;
 }
 
-function Reveal({ children, delay = 0, className = "", as: Tag = "div" }) {
+function Reveal({ children, delay = 0, className = "" }) {
   const ref = useScrollReveal();
   return (
-    <Tag
+    <div
       ref={ref}
       className={`reveal-element ${className}`}
       style={{ transitionDelay: `${delay}ms` }}
     >
       {children}
-    </Tag>
+    </div>
   );
 }
 
@@ -123,6 +143,13 @@ function LandingNav() {
     return () => { document.body.style.overflow = ''; };
   }, [mobileOpen]);
 
+  const navLinks = [
+    { href: '#solutions', label: t('landing.nav.solutions') },
+    { href: '#platform', label: t('landing.nav.platform') },
+    { href: '#how', label: t('landing.how.tag') },
+    { href: '#network', label: t('landing.nav.network') },
+  ];
+
   return (
     <>
       <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
@@ -135,19 +162,9 @@ function LandingNav() {
             <img src={LogoWhite} alt="LYBR" className="h-7 w-auto object-contain group-hover:opacity-80 transition-opacity" />
           </Link>
 
-          {/* Desktop Nav */}
           <div className="hidden lg:flex items-center gap-1">
-            {[
-              { href: '#solutions', label: t('landing.nav.solutions') },
-              { href: '#platform', label: t('landing.nav.platform') },
-              { href: '#how', label: t('landing.how.tag') },
-              { href: '#network', label: t('landing.nav.network') },
-            ].map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="px-4 py-2 text-sm text-white/60 hover:text-white font-medium transition-colors rounded-lg hover:bg-white/[0.04]"
-              >
+            {navLinks.map((item) => (
+              <a key={item.href} href={item.href} className="px-4 py-2 text-sm text-white/60 hover:text-white font-medium transition-colors rounded-lg hover:bg-white/[0.04]">
                 {item.label}
               </a>
             ))}
@@ -155,47 +172,25 @@ function LandingNav() {
 
           <div className="hidden lg:flex items-center gap-4">
             <LandingLanguageToggle />
-            <Link
-              to="/auth"
-              className="px-5 py-2 text-sm text-white/70 font-medium hover:text-white transition-colors"
-            >
+            <Link to="/auth" className="px-5 py-2 text-sm text-white/70 font-medium hover:text-white transition-colors">
               {t('auth.login', 'Connexion')}
             </Link>
-            <Link
-              to="/discover"
-              className="relative px-6 py-2.5 rounded-full bg-[#FB350E] text-white text-sm font-bold transition-all hover:brightness-110 hover:shadow-[0_0_24px_rgba(251,53,14,0.5)] active:scale-95"
-            >
+            <Link to="/discover" className="relative px-6 py-2.5 rounded-full bg-[#FB350E] text-white text-sm font-bold transition-all hover:brightness-110 hover:shadow-[0_0_24px_rgba(251,53,14,0.5)] active:scale-95">
               {t('landing.nav.cta')}
             </Link>
           </div>
 
-          {/* Mobile menu button */}
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="lg:hidden p-2 text-white/70 hover:text-white transition-colors"
-            aria-label="Menu"
-          >
+          <button onClick={() => setMobileOpen(!mobileOpen)} className="lg:hidden p-2 text-white/70 hover:text-white transition-colors" aria-label="Menu">
             {mobileOpen ? <Xmark className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
       </nav>
 
-      {/* Mobile overlay */}
       {mobileOpen && (
         <div className="fixed inset-0 z-40 bg-[#08080A]/98 backdrop-blur-2xl lg:hidden flex flex-col pt-24 px-8 pb-8">
           <div className="flex flex-col gap-2 flex-1">
-            {[
-              { href: '#solutions', label: t('landing.nav.solutions') },
-              { href: '#platform', label: t('landing.nav.platform') },
-              { href: '#how', label: t('landing.how.tag') },
-              { href: '#network', label: t('landing.nav.network') },
-            ].map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="text-2xl text-white/70 hover:text-white font-medium py-3 border-b border-white/5 transition-colors"
-              >
+            {navLinks.map((item) => (
+              <a key={item.href} href={item.href} onClick={() => setMobileOpen(false)} className="text-2xl text-white/70 hover:text-white font-medium py-3 border-b border-white/5 transition-colors">
                 {item.label}
               </a>
             ))}
@@ -217,17 +212,69 @@ function LandingNav() {
 
 // --- Main ---
 export default function HomePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+
+  // Scroll progress bar
+  const [scrollProgress, setScrollProgress] = useState(0);
+  useEffect(() => {
+    const onScroll = () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(docHeight > 0 ? (scrollTop / docHeight) * 100 : 0);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Hero mouse glow
+  const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
+  const heroRef = useRef(null);
+  const handleMouseMove = useCallback((e) => {
+    if (!heroRef.current) return;
+    const rect = heroRef.current.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    setMousePos({ x, y });
+  }, []);
+
+  // Testimonials carousel
+  const [activeTestimonial, setActiveTestimonial] = useState(0);
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setActiveTestimonial(prev => (prev + 1) % TESTIMONIALS.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // FAQ accordion
+  const [openFaq, setOpenFaq] = useState(null);
 
   return (
     <div className="relative min-h-screen bg-[#08080A] text-white font-sans selection:bg-[#FB350E]/30 selection:text-white overflow-x-hidden">
+      {/* Scroll progress bar */}
+      <div className="fixed top-0 left-0 right-0 z-[60] h-[3px] bg-transparent pointer-events-none">
+        <div className="h-full bg-[#FB350E] shadow-[0_0_8px_rgba(251,53,14,0.6)]" style={{ width: `${scrollProgress}%` }} />
+      </div>
+
       <BackgroundGlows />
       <LandingNav />
 
       <main className="relative z-10 w-full">
 
         {/* ═══════════════ HERO ═══════════════ */}
-        <section className="pt-40 md:pt-52 pb-8 px-6 flex flex-col items-center text-center max-w-7xl mx-auto">
+        <section
+          ref={heroRef}
+          onMouseMove={handleMouseMove}
+          className="relative pt-40 md:pt-52 pb-8 px-6 flex flex-col items-center text-center max-w-7xl mx-auto"
+        >
+          {/* Mouse-following glow */}
+          <div
+            className="absolute inset-0 pointer-events-none transition-opacity duration-500 hidden md:block"
+            style={{
+              background: `radial-gradient(600px circle at ${mousePos.x}% ${mousePos.y}%, rgba(251,53,14,0.07), transparent 60%)`
+            }}
+          />
+
           <Reveal>
             <div className="inline-flex items-center gap-2.5 border border-white/[0.08] rounded-full px-5 py-2.5 text-sm text-white/70 bg-white/[0.03] backdrop-blur-md mb-10">
               <Shield className="w-4 h-4 text-[#FB350E]" />
@@ -270,13 +317,10 @@ export default function HomePage() {
         {/* ═══════════════ PLATFORM MOCKUP ═══════════════ */}
         <section className="py-20 md:py-28 px-6">
           <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-            {/* Left: Laptop mockup — transparent bg */}
             <Reveal className="relative flex justify-center">
               <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[70%] h-[60%] bg-gradient-to-tr from-[#29235C]/40 via-[#FB350E]/10 to-[#29235C]/20 blur-[100px] -z-10 rounded-full" />
               <img src={WebMockup} alt="LYBR Platform" className="w-full max-w-[520px] h-auto object-contain drop-shadow-[0_20px_60px_rgba(41,35,92,0.35)] relative z-0" />
             </Reveal>
-
-            {/* Right: Text */}
             <Reveal delay={150}>
               <div className="flex flex-col items-center lg:items-start text-center lg:text-left">
                 <div className="inline-flex items-center gap-2 border border-white/[0.08] rounded-full px-4 py-2 text-xs text-white/50 bg-white/[0.03] uppercase tracking-[0.15em] mb-6">
@@ -289,10 +333,7 @@ export default function HomePage() {
                 <p className="text-base md:text-lg text-white/45 leading-relaxed font-sans mb-8 max-w-lg">
                   {t('landing.mockup.description')}
                 </p>
-                <Link
-                  to="/discover"
-                  className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-white text-[#08080A] hover:bg-white/90 font-bold transition-all text-sm active:scale-95 hover:shadow-[0_0_30px_rgba(255,255,255,0.15)]"
-                >
+                <Link to="/discover" className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-white text-[#08080A] hover:bg-white/90 font-bold transition-all text-sm active:scale-95 hover:shadow-[0_0_30px_rgba(255,255,255,0.15)]">
                   {t('landing.mockup.cta')} <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
@@ -300,31 +341,40 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ═══════════════ SOCIAL PROOF ═══════════════ */}
-        <section id="network" className="py-24 border-y border-white/[0.04]">
+        {/* ═══════════════ SOCIAL PROOF MARQUEE ═══════════════ */}
+        <section id="network" className="py-20 border-y border-white/[0.04]">
           <div className="max-w-7xl mx-auto px-6">
             <Reveal className="flex flex-col items-center">
               <span className="text-xs font-semibold text-white/30 mb-3 uppercase tracking-[0.2em]">
                 {t('landing.proof.title')}
               </span>
-              <p className="text-white/40 text-sm mb-14 text-center">
+              <p className="text-white/40 text-sm mb-12 text-center">
                 {t('landing.proof.subtitle')}<br className="hidden sm:block" />
                 {t('landing.proof.subtitle2')}
               </p>
-              <div className="flex flex-wrap justify-center gap-8 md:gap-16 lg:gap-24">
-                {[
-                  { icon: Headphones, label: t('landing.proof.beatmakers') },
-                  { icon: Microphone, label: t('landing.proof.labels') },
-                  { icon: MusicNote, label: t('landing.proof.artists') },
-                  { icon: Star, label: t('landing.proof.engineers') },
-                ].map(({ icon: Icon, label }) => (
-                  <div key={label} className="flex items-center gap-3 text-white/40 hover:text-white/70 transition-colors duration-500 group cursor-default">
-                    <Icon className="w-5 h-5 text-white/20 group-hover:text-[#FB350E] transition-colors duration-500" />
-                    <span className="text-lg font-display font-medium">{label}</span>
-                  </div>
-                ))}
-              </div>
             </Reveal>
+          </div>
+          <div className="overflow-hidden">
+            <div className="marquee-track flex">
+              {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS, ...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map(({ icon: Icon, key }, i) => (
+                <div key={i} className="flex items-center gap-3 mx-12 shrink-0">
+                  <Icon className="w-5 h-5 text-white/20" />
+                  <span className="text-lg font-display font-medium text-white/40 whitespace-nowrap">{t(`landing.proof.${key}`)}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ═══════════════ CITY MARQUEE ═══════════════ */}
+        <section className="py-6 overflow-hidden border-b border-white/[0.04]">
+          <div className="city-marquee-track flex">
+            {[...CITIES, ...CITIES, ...CITIES, ...CITIES].map((city, i) => (
+              <div key={i} className="flex items-center gap-2.5 mx-8 shrink-0">
+                <LocationDot className="w-3 h-3 text-[#FB350E]/50" />
+                <span className="text-sm font-medium text-white/20 uppercase tracking-[0.15em] whitespace-nowrap">{city}</span>
+              </div>
+            ))}
           </div>
         </section>
 
@@ -359,7 +409,6 @@ export default function HomePage() {
               <div className="absolute inset-0 bg-gradient-to-r from-[#08080A] via-[#08080A]/85 to-transparent" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#08080A]/60 to-transparent" />
             </div>
-
             <div className="relative z-10 w-full md:w-[60%] p-10 md:p-16 lg:p-20 flex flex-col justify-center">
               <div className="inline-flex items-center gap-2 border border-white/10 rounded-full px-4 py-2 text-sm text-white/80 bg-white/[0.06] backdrop-blur-md mb-8 w-fit">
                 <Star className="w-3.5 h-3.5 text-[#FB350E]" />
@@ -376,6 +425,51 @@ export default function HomePage() {
               </Link>
             </div>
           </Reveal>
+        </section>
+
+        {/* ═══════════════ FOR HOSTS ═══════════════ */}
+        <section id="hosts" className="py-28 px-6">
+          <div className="max-w-7xl mx-auto">
+            <Reveal className="text-center mb-20">
+              <span className="border border-white/[0.08] rounded-full px-4 py-1.5 text-xs text-white/40 uppercase tracking-[0.15em] mb-6 inline-block bg-white/[0.03]">
+                {t('landing.hosts.tag')}
+              </span>
+              <h2 className="text-4xl md:text-6xl font-display font-medium mb-6">{t('landing.hosts.title')}</h2>
+              <p className="text-lg md:text-xl text-white/40 max-w-2xl mx-auto font-sans">{t('landing.hosts.subtitle')}</p>
+            </Reveal>
+
+            <div className="grid md:grid-cols-3 gap-6">
+              {[
+                { icon: Euro, title: t('landing.hosts.earnings_title'), desc: t('landing.hosts.earnings_desc'), stat: '85%', statLabel: t('landing.hosts.earnings_stat'), color: '#FB350E' },
+                { icon: Calendar, title: t('landing.hosts.slots_title'), desc: t('landing.hosts.slots_desc'), stat: '24/7', statLabel: t('landing.hosts.slots_stat'), color: '#29235C' },
+                { icon: TrendUp, title: t('landing.hosts.payouts_title'), desc: t('landing.hosts.payouts_desc'), stat: 'T+2', statLabel: t('landing.hosts.payouts_stat'), color: '#10B981' },
+              ].map((benefit, i) => (
+                <Reveal key={i} delay={i * 120}>
+                  <div className="relative group h-full">
+                    <div className="absolute inset-0 bg-gradient-to-b from-white/[0.03] to-transparent rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    <div className="relative border border-white/[0.06] rounded-3xl p-8 h-full bg-white/[0.01] hover:border-white/[0.1] transition-colors duration-500">
+                      <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-6" style={{ background: `${benefit.color}15`, border: `1px solid ${benefit.color}25` }}>
+                        <benefit.icon className="w-6 h-6" style={{ color: benefit.color }} />
+                      </div>
+                      <h3 className="text-xl font-display font-medium mb-3">{benefit.title}</h3>
+                      <p className="text-sm text-white/40 leading-relaxed font-sans mb-6">{benefit.desc}</p>
+                      <div className="pt-5 border-t border-white/[0.06]">
+                        <span className="text-3xl font-display font-medium text-white">{benefit.stat}</span>
+                        <span className="text-xs text-white/30 ml-2.5">{benefit.statLabel}</span>
+                      </div>
+                    </div>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+
+            <Reveal delay={400} className="flex justify-center mt-12">
+              <Link to="/create-studio" className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-white font-bold transition-all active:scale-95 group">
+                {t('landing.hosts.cta')}
+                <ArrowRight className="w-4 h-4 opacity-50 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+              </Link>
+            </Reveal>
+          </div>
         </section>
 
         {/* ═══════════════ FEATURES SECTION ═══════════════ */}
@@ -404,41 +498,30 @@ export default function HomePage() {
                     {t('landing.mobile.description')}
                   </p>
                   <div className="space-y-4 bg-white/[0.02] border border-white/[0.05] p-6 rounded-2xl mt-4">
-                    <div className="flex items-start gap-4">
-                      <div className="mt-0.5 bg-[#29235C]/60 p-2 rounded-lg text-white shrink-0"><Check className="w-4 h-4" /></div>
-                      <div>
-                        <h4 className="font-bold text-white mb-0.5 text-sm">{t('landing.mobile.search')}</h4>
-                        <p className="text-white/40 text-sm">{t('landing.mobile.search_desc')}</p>
+                    {[
+                      { title: t('landing.mobile.search'), desc: t('landing.mobile.search_desc') },
+                      { title: t('landing.mobile.ratings'), desc: t('landing.mobile.ratings_desc') },
+                      { title: t('landing.mobile.favorites'), desc: t('landing.mobile.favorites_desc') },
+                    ].map((item, i) => (
+                      <div key={i} className="flex items-start gap-4">
+                        <div className="mt-0.5 bg-[#29235C]/60 p-2 rounded-lg text-white shrink-0"><Check className="w-4 h-4" /></div>
+                        <div>
+                          <h4 className="font-bold text-white mb-0.5 text-sm">{item.title}</h4>
+                          <p className="text-white/40 text-sm">{item.desc}</p>
+                        </div>
                       </div>
-                    </div>
-                    <div className="flex items-start gap-4">
-                      <div className="mt-0.5 bg-[#29235C]/60 p-2 rounded-lg text-white shrink-0"><Check className="w-4 h-4" /></div>
-                      <div>
-                        <h4 className="font-bold text-white mb-0.5 text-sm">{t('landing.mobile.ratings')}</h4>
-                        <p className="text-white/40 text-sm">{t('landing.mobile.ratings_desc')}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-4">
-                      <div className="mt-0.5 bg-[#29235C]/60 p-2 rounded-lg text-white shrink-0"><Check className="w-4 h-4" /></div>
-                      <div>
-                        <h4 className="font-bold text-white mb-0.5 text-sm">{t('landing.mobile.favorites')}</h4>
-                        <p className="text-white/40 text-sm">{t('landing.mobile.favorites_desc')}</p>
-                      </div>
-                    </div>
+                    ))}
                   </div>
                 </div>
               </Reveal>
               <Reveal delay={150} className="relative flex justify-center lg:justify-end">
                 <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] bg-gradient-to-tr from-[#29235C] to-[#FB350E]/60 blur-[120px] opacity-30 rounded-full" />
                 <div className="relative">
-                  {/* Floating card: top rated */}
                   <div className="absolute -left-16 top-[18%] p-3.5 rounded-xl bg-[#0E0E12]/90 backdrop-blur-xl border border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.6)] hidden md:flex items-center gap-2.5 floating-card-1">
                     <Star className="w-4 h-4 text-amber-400" />
                     <span className="text-sm font-bold text-white">{t('landing.mobile.top_rated')}</span>
                     <span className="text-xs text-white/40">4.9</span>
                   </div>
-
-                  {/* Floating card: saved to favorites */}
                   <div className="absolute -right-10 bottom-[30%] p-3.5 rounded-xl bg-[#0E0E12]/90 backdrop-blur-xl border border-[#FB350E]/20 shadow-[0_8px_32px_rgba(251,53,14,0.15)] hidden md:flex items-center gap-3 z-10 floating-card-2">
                     <Heart className="w-4 h-4 text-[#FB350E]" />
                     <div className="flex flex-col">
@@ -446,7 +529,6 @@ export default function HomePage() {
                       <span className="text-xs text-white/40">{t('landing.mobile.saved_desc')}</span>
                     </div>
                   </div>
-
                   <img src={MobileMockup} alt="LYBR Mobile — Discover Studios" className="w-[300px] md:w-[360px] object-contain drop-shadow-[0_40px_80px_rgba(0,0,0,0.7)]" />
                 </div>
               </Reveal>
@@ -466,7 +548,6 @@ export default function HomePage() {
                         </div>
                         <span className="text-[10px] font-bold px-2.5 py-1 bg-[#29235C]/60 text-white/80 rounded-md tracking-[0.15em]">{t('landing.slots.live')}</span>
                       </div>
-                      {/* Slot visualization */}
                       <div className="h-16 w-full bg-[#08080A] rounded-xl flex relative border border-white/[0.06] mb-5 overflow-hidden">
                         <div className="w-[30%] flex items-center justify-center text-xs font-medium text-white/25 shrink-0">10:00 - 13:00</div>
                         <div className="w-[40%] bg-gradient-to-r from-[#29235C]/80 to-[#29235C]/60 flex items-center justify-center text-xs font-bold text-white border-x-2 border-[#FB350E]/60 shadow-[inset_0_0_20px_rgba(251,53,14,0.15)] shrink-0">
@@ -558,6 +639,69 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* ═══════════════ TESTIMONIALS ═══════════════ */}
+        <section className="py-28 px-6">
+          <div className="max-w-4xl mx-auto">
+            <Reveal className="text-center mb-16">
+              <span className="border border-white/[0.08] rounded-full px-4 py-1.5 text-xs text-white/40 uppercase tracking-[0.15em] mb-6 inline-block bg-white/[0.03]">
+                {t('landing.testimonials.tag')}
+              </span>
+              <h2 className="text-4xl md:text-6xl font-display font-medium mb-6">{t('landing.testimonials.title')}</h2>
+            </Reveal>
+
+            {/* Carousel */}
+            <div className="relative overflow-hidden rounded-3xl">
+              <div
+                className="flex transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                style={{ transform: `translateX(-${activeTestimonial * 100}%)` }}
+              >
+                {TESTIMONIALS.map((testimonial, i) => (
+                  <div key={i} className="w-full shrink-0 px-2">
+                    <div className="bg-gradient-to-b from-white/[0.04] to-white/[0.01] p-[1px] rounded-3xl">
+                      <div className="bg-[#0A0A0E]/70 backdrop-blur-xl rounded-3xl p-10 md:p-14 text-center">
+                        {/* Avatar */}
+                        <div
+                          className="w-16 h-16 rounded-full mx-auto mb-6 flex items-center justify-center text-white text-xl font-bold"
+                          style={{ background: `${testimonial.color}20`, border: `2px solid ${testimonial.color}40` }}
+                        >
+                          {testimonial.initials}
+                        </div>
+                        {/* Stars */}
+                        <div className="flex justify-center gap-1 mb-6">
+                          {Array.from({ length: 5 }).map((_, s) => (
+                            <Star key={s} className={`w-4 h-4 ${s < testimonial.rating ? 'text-amber-400' : 'text-white/10'}`} />
+                          ))}
+                        </div>
+                        {/* Quote */}
+                        <p className="text-lg md:text-xl text-white/70 leading-relaxed font-sans mb-8 max-w-2xl mx-auto italic">
+                          "{t(`landing.testimonials.quote${i}`)}"
+                        </p>
+                        {/* Author */}
+                        <div className="text-white font-bold">{testimonial.name}</div>
+                        <div className="text-white/40 text-sm">{testimonial.city}</div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Dots */}
+            <div className="flex justify-center gap-2 mt-8">
+              {TESTIMONIALS.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => setActiveTestimonial(i)}
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    i === activeTestimonial ? 'bg-[#FB350E] w-8' : 'bg-white/20 w-2 hover:bg-white/30'
+                  }`}
+                  aria-label={`Testimonial ${i + 1}`}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* ═══════════════ HOW IT WORKS ═══════════════ */}
         <section id="how" className="py-28 px-6">
           <div className="max-w-5xl mx-auto">
@@ -593,15 +737,53 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ═══════════════ BOTTOM CTA ═══════════════ */}
+        {/* ═══════════════ FAQ ═══════════════ */}
+        <section className="py-28 px-6">
+          <div className="max-w-3xl mx-auto">
+            <Reveal className="text-center mb-16">
+              <span className="border border-white/[0.08] rounded-full px-4 py-1.5 text-xs text-white/40 uppercase tracking-[0.15em] mb-6 inline-block bg-white/[0.03]">
+                {t('landing.faq.tag')}
+              </span>
+              <h2 className="text-4xl md:text-6xl font-display font-medium mb-6">{t('landing.faq.title')}</h2>
+            </Reveal>
+
+            <div className="space-y-3">
+              {Array.from({ length: FAQ_COUNT }).map((_, i) => (
+                <Reveal key={i} delay={i * 60}>
+                  <div className="border border-white/[0.06] rounded-2xl bg-white/[0.01] overflow-hidden hover:border-white/[0.1] transition-colors">
+                    <button
+                      onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                      className="w-full flex items-center justify-between p-6 text-left group"
+                    >
+                      <span className="font-medium text-white/90 pr-4">{t(`landing.faq.q${i + 1}`)}</span>
+                      {openFaq === i
+                        ? <ChevronUp className="w-4 h-4 text-[#FB350E] shrink-0 transition-colors" />
+                        : <ChevronDown className="w-4 h-4 text-white/30 group-hover:text-white/50 shrink-0 transition-colors" />
+                      }
+                    </button>
+                    <div className={`overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${openFaq === i ? 'max-h-60 opacity-100' : 'max-h-0 opacity-0'}`}>
+                      <p className="px-6 pb-6 text-sm text-white/40 leading-relaxed font-sans">
+                        {t(`landing.faq.a${i + 1}`)}
+                      </p>
+                    </div>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ═══════════════ BOTTOM CTA (animated border) ═══════════════ */}
         <section className="py-28 px-6 relative overflow-hidden">
           <div className="absolute inset-0 overflow-hidden">
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] h-[50vh] bg-[#29235C] rounded-full blur-[200px] opacity-20" />
             <div className="absolute top-1/3 right-1/4 w-[30vw] h-[30vh] bg-[#FB350E] rounded-full blur-[150px] opacity-10" />
           </div>
           <Reveal className="relative max-w-5xl mx-auto text-center">
-            <div className="bg-gradient-to-b from-white/[0.04] to-white/[0.01] p-[1px] rounded-[2.5rem]">
-              <div className="bg-[#0A0A0E]/70 backdrop-blur-2xl rounded-[2.5rem] px-8 py-16 md:px-16 md:py-24 lg:px-24 lg:py-28">
+            <div className="relative p-[1px] rounded-[2.5rem] overflow-hidden">
+              {/* Spinning conic gradient border */}
+              <div className="absolute inset-[-2px] conic-border-spin rounded-[2.5rem]" />
+              <div className="relative bg-[#0A0A0E]/80 backdrop-blur-2xl rounded-[2.5rem] px-8 py-16 md:px-16 md:py-24 lg:px-24 lg:py-28">
                 <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-medium mb-8 leading-[1.1]">
                   {t('landing.cta.title')}
                 </h2>
@@ -681,12 +863,8 @@ export default function HomePage() {
         }
 
         /* Floating cards */
-        .floating-card-1 {
-          animation: float1 6s ease-in-out infinite;
-        }
-        .floating-card-2 {
-          animation: float2 7s ease-in-out infinite;
-        }
+        .floating-card-1 { animation: float1 6s ease-in-out infinite; }
+        .floating-card-2 { animation: float2 7s ease-in-out infinite; }
         @keyframes float1 {
           0%, 100% { transform: translateY(0); }
           50% { transform: translateY(-12px); }
@@ -706,10 +884,40 @@ export default function HomePage() {
           100% { transform: translateX(100%); }
         }
 
-        /* Smooth scroll */
-        html {
-          scroll-behavior: smooth;
+        /* Social proof marquee */
+        .marquee-track {
+          animation: marquee-scroll 25s linear infinite;
         }
+        @keyframes marquee-scroll {
+          0% { transform: translateX(0); }
+          100% { transform: translateX(-50%); }
+        }
+
+        /* City marquee */
+        .city-marquee-track {
+          animation: city-scroll 35s linear infinite;
+        }
+        @keyframes city-scroll {
+          0% { transform: translateX(0); }
+          100% { transform: translateX(-50%); }
+        }
+
+        /* Conic gradient border */
+        @property --angle {
+          syntax: '<angle>';
+          initial-value: 0deg;
+          inherits: false;
+        }
+        .conic-border-spin {
+          background: conic-gradient(from var(--angle), #FB350E, #29235C, #FB350E, transparent, #29235C, #FB350E);
+          animation: conic-spin 4s linear infinite;
+        }
+        @keyframes conic-spin {
+          to { --angle: 360deg; }
+        }
+
+        /* Smooth scroll */
+        html { scroll-behavior: smooth; }
       `}} />
     </div>
   );

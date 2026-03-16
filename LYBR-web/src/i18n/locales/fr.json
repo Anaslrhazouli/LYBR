@@ -885,6 +885,43 @@
       "step3_title": "Créez",
       "step3_desc": "Présentez-vous au studio, scannez votre QR code et commencez votre session créative."
     },
+    "hosts": {
+      "tag": "Pour les Hôtes",
+      "title": "Monétisez Votre Espace Créatif",
+      "subtitle": "Transformez votre studio en source de revenus. LYBR s'occupe de la logistique pour que vous puissiez vous concentrer sur l'accueil.",
+      "earnings_title": "Revenus Transparents",
+      "earnings_desc": "Recevez 85% de chaque réservation directement sur votre compte. Aucun frais caché, un modèle clair et équitable.",
+      "earnings_stat": "de chaque réservation",
+      "slots_title": "Gestion des Créneaux",
+      "slots_desc": "Définissez vos disponibilités en quelques clics. Le système s'adapte automatiquement aux réservations partielles.",
+      "slots_stat": "disponibilité continue",
+      "payouts_title": "Virements Rapides",
+      "payouts_desc": "Recevez vos gains par virement SEPA automatique. Seuil minimum de 50€, transferts hebdomadaires.",
+      "payouts_stat": "délai de virement",
+      "cta": "Inscrire mon studio"
+    },
+    "testimonials": {
+      "tag": "Témoignages",
+      "title": "Ce Que Disent Nos Utilisateurs",
+      "quote0": "LYBR m'a fait gagner un temps fou. Je trouve et réserve un studio en 2 minutes, là où ça me prenait des heures d'appels et de messages.",
+      "quote1": "En tant que producteur, j'ai besoin de flexibilité. Le système de créneaux intelligents est exactement ce qu'il me fallait.",
+      "quote2": "Depuis que j'ai listé mon studio sur LYBR, mes revenus ont augmenté de 40%. La plateforme gère tout, je me concentre sur l'accueil.",
+      "quote3": "L'app mobile est un game-changer. Je check les dispos, je réserve, je paie — tout depuis mon téléphone entre deux sessions."
+    },
+    "faq": {
+      "tag": "Questions Fréquentes",
+      "title": "Tout Ce Que Vous Devez Savoir",
+      "q1": "Combien coûte l'utilisation de LYBR ?",
+      "a1": "L'inscription est gratuite pour les artistes comme pour les hôtes. LYBR prélève une commission de 15% sur chaque réservation, incluse dans le prix affiché. Aucun abonnement, aucun frais caché.",
+      "q2": "Comment fonctionne l'annulation d'une réservation ?",
+      "a2": "Les artistes peuvent annuler avec un remboursement dégressif : 90% si l'annulation intervient plus de 48h avant la session, 75% entre 24h et 48h, et 50% dans les dernières 24h. Les hôtes bénéficient d'un remboursement intégral à 100%.",
+      "q3": "Que signifie la répartition 85/15 ?",
+      "a3": "Sur chaque réservation, le hôte reçoit 85% du montant payé par l'artiste. Les 15% restants constituent la commission LYBR qui couvre les frais de paiement, la maintenance de la plateforme et le support.",
+      "q4": "Quand les hôtes reçoivent-ils leurs paiements ?",
+      "a4": "Les virements sont effectués par SEPA avec un délai de T+2 jours ouvrés après la session. Un seuil minimum de 50€ est requis. Les transferts sont hebdomadaires et automatiques.",
+      "q5": "Comment fonctionne la vérification au studio ?",
+      "a5": "À votre arrivée, le hôte scanne le QR code affiché sur votre application mobile. Cela confirme votre identité et valide le début de la session de manière sécurisée."
+    },
     "cta": {
       "title": "Prêt à propulser votre art au niveau supérieur ?",
       "subtitle": "Que vous cherchiez l'acoustique idéale pour votre prochain album ou que vous souhaitiez monétiser votre complexe, la technologie LYBR opère en silence pour vous laisser créer.",

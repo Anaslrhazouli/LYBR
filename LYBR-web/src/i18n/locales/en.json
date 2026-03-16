@@ -885,6 +885,43 @@
       "step3_title": "Create",
       "step3_desc": "Show up at the studio, scan your QR code, and start your creative session."
     },
+    "hosts": {
+      "tag": "For Hosts",
+      "title": "Monetize Your Creative Space",
+      "subtitle": "Turn your studio into a revenue stream. LYBR handles the logistics so you can focus on welcoming artists.",
+      "earnings_title": "Transparent Earnings",
+      "earnings_desc": "Receive 85% of every booking directly to your account. No hidden fees, a clear and fair model.",
+      "earnings_stat": "of every booking",
+      "slots_title": "Slot Management",
+      "slots_desc": "Set your availability in a few clicks. The system automatically adapts to partial bookings.",
+      "slots_stat": "continuous availability",
+      "payouts_title": "Fast Payouts",
+      "payouts_desc": "Receive your earnings via automatic SEPA transfer. Minimum threshold of 50 euros, weekly transfers.",
+      "payouts_stat": "transfer delay",
+      "cta": "List my studio"
+    },
+    "testimonials": {
+      "tag": "Testimonials",
+      "title": "What Our Users Say",
+      "quote0": "LYBR saved me so much time. I find and book a studio in 2 minutes, where it used to take me hours of calls and messages.",
+      "quote1": "As a producer, I need flexibility. The intelligent slot system is exactly what I needed.",
+      "quote2": "Since I listed my studio on LYBR, my revenue has increased by 40%. The platform handles everything, I focus on hosting.",
+      "quote3": "The mobile app is a game-changer. I check availability, book, pay — all from my phone between sessions."
+    },
+    "faq": {
+      "tag": "FAQ",
+      "title": "Everything You Need to Know",
+      "q1": "How much does it cost to use LYBR?",
+      "a1": "Registration is free for both artists and hosts. LYBR takes a 15% commission on each booking, included in the displayed price. No subscription, no hidden fees.",
+      "q2": "How does booking cancellation work?",
+      "a2": "Artists can cancel with a tiered refund: 90% if cancelled more than 48h before the session, 75% between 24h and 48h, and 50% within the last 24h. Hosts receive a full 100% refund.",
+      "q3": "What does the 85/15 split mean?",
+      "a3": "On each booking, the host receives 85% of the amount paid by the artist. The remaining 15% is LYBR's commission covering payment fees, platform maintenance, and support.",
+      "q4": "When do hosts receive their payments?",
+      "a4": "Transfers are made via SEPA with a T+2 business day delay after the session. A minimum threshold of 50 euros is required. Transfers are weekly and automatic.",
+      "q5": "How does studio verification work?",
+      "a5": "Upon arrival, the host scans the QR code displayed on your mobile app. This confirms your identity and securely validates the start of the session."
+    },
     "cta": {
       "title": "Ready to take your art to the next level?",
       "subtitle": "Whether you're looking for the perfect acoustics for your next album or want to monetize your studio, LYBR technology works silently so you can create.",
