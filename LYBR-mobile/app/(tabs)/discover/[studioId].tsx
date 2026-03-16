@@ -52,6 +52,9 @@ import {
   CircleExclamation,
 } from '../../../src/components/icons';
 import { BookingModal } from '../../../src/components/BookingModal';
+import { useFavorites } from '../../../src/hooks/useFavorites';
+import FavoriteButton from '../../../src/components/FavoriteButton';
+import SaveToListBottomSheet from '../../../src/components/SaveToListBottomSheet';
 import { addRecentlyViewedStudio } from '../../../src/services/searchStorage';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
@@ -869,8 +872,11 @@ export default function StudioDetailScreen() {
   const [isFacilitiesModalVisible, setIsFacilitiesModalVisible] = useState(false);
   const [showPhoneTooltip, setShowPhoneTooltip] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
+  const [saveToListVisible, setSaveToListVisible] = useState(false);
   const phoneTooltipTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tooltipAnim = useRef(new Animated.Value(0)).current;
+
+  const { isFavorited, toggleFavorite } = useFavorites(studioId ? [studioId] : []);
 
   const { data: studio, isLoading, isError, refetch } = useQuery({
     queryKey: ['studio', studioId],
@@ -1804,33 +1810,43 @@ export default function StudioDetailScreen() {
               </View>
             </Pressable>
 
-            {/* Favorite — Coming Soon */}
-            <View
+            {/* Favorite */}
+            <Pressable
+              onPress={() => {
+                if (studioId) toggleFavorite(studioId);
+                setShowMoreMenu(false);
+              }}
+              onLongPress={() => {
+                setSaveToListVisible(true);
+                setShowMoreMenu(false);
+              }}
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
                 paddingHorizontal: 24,
                 paddingVertical: 16,
-                gap: 16,
               }}
             >
               <View style={{
                 width: 40, height: 40, borderRadius: 20,
-                backgroundColor: `${colors.muted}10`,
+                backgroundColor: isFavorited(studioId ?? '') ? `${colors.accent}15` : `${colors.muted}10`,
                 justifyContent: 'center', alignItems: 'center',
-                opacity: 0.4,
               }}>
-                <Heart size={18} color={colors.muted} />
+                {isFavorited(studioId ?? '') ? (
+                  <Heart size={18} color={colors.accent} />
+                ) : (
+                  <Heart size={18} color={colors.muted} />
+                )}
               </View>
-              <View style={{ flex: 1, opacity: 0.4 }}>
-                <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.muted }}>
-                  Ajouter aux favoris
+              <View style={{ flex: 1, marginLeft: 16 }}>
+                <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.dark }}>
+                  {isFavorited(studioId ?? '') ? 'Retirer des favoris' : 'Ajouter aux favoris'}
                 </Text>
                 <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 12, color: colors.muted, marginTop: 1 }}>
-                  Bientôt disponible
+                  Appui long pour choisir une liste
                 </Text>
               </View>
-            </View>
+            </Pressable>
 
             {/* Report */}
             <Pressable
@@ -1892,6 +1908,11 @@ export default function StudioDetailScreen() {
         }}
         onSlotChange={(slot) => setSelectedSlot(slot)}
         onSuccess={handleBookingSuccess}
+      />
+      <SaveToListBottomSheet
+        visible={saveToListVisible}
+        onClose={() => setSaveToListVisible(false)}
+        studioId={studioId ?? null}
       />
     </View>
   );

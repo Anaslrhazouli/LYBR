@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { format } from 'date-fns';
@@ -6,7 +6,7 @@ import { getDateLocale } from '../i18n';
 import { Button } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { apiClient } from '../lib/apiClient';
-import { Star, LocationDot, CalendarDays, Pen, MusicNote } from '../components/icons';
+import { Star, LocationDot, CalendarDays, Pen, MusicNote, Heart, ArrowRight } from '../components/icons';
 
 const fetchProfile = async () => {
   const { data } = await apiClient.get('/users/profile');
@@ -130,6 +130,25 @@ function ProfilePage() {
           />
         )}
       </div>
+
+      {/* My Lists quick link (artists only) */}
+      {profile.role === 'artist' && (
+        <Link
+          to="/lists"
+          className="group flex items-center justify-between p-4 rounded-2xl bg-light border border-dark/5 hover:border-primary/20 hover:shadow-sm transition-all"
+        >
+          <div className="flex items-center gap-4">
+            <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-accent/10 text-accent">
+              <Heart className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-sm font-semibold text-dark">{t('lists.title')}</div>
+              <div className="text-xs text-muted">{t('lists.viewAll')}</div>
+            </div>
+          </div>
+          <ArrowRight className="w-4 h-4 text-muted group-hover:text-primary transition-colors" />
+        </Link>
+      )}
     </section>
   );
 }

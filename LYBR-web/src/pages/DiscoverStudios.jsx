@@ -1,13 +1,15 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import StudioCard from '../components/StudioCard';
 import SearchFilters from '../components/SearchFilters';
+import SaveToListModal from '../components/SaveToListModal';
 import { Search, MapLocationDot, ArrowRight } from '../components/icons';
 import { apiClient } from '../lib/apiClient';
 import { StudioCardSkeleton } from '../components/ui';
 import { useFilterParams } from '../hooks/useFilterParams';
+import { useFavorites } from '../hooks/useFavorites';
 import mapBg from '../assets/map.jpg';
 
 const fetchStudios = async (filters) => {
@@ -31,6 +33,7 @@ function DiscoverStudios() {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const [filters, setFilters] = useFilterParams();
+  const [saveToListStudioId, setSaveToListStudioId] = useState(null);
 
   // Create a stable query key from filters
   const queryKey = useMemo(() => {
@@ -75,6 +78,9 @@ function DiscoverStudios() {
       return bAvg - aAvg;
     });
   }, [rawData, filters.minRating]);
+
+  const studioIds = useMemo(() => data.map((s) => s.id), [data]);
+  const { isFavorited, getListIcon, toggleFavorite, removeFromList } = useFavorites(studioIds);
 
   return (
     <section className="animate-fade-up space-y-8">
@@ -152,12 +158,23 @@ function DiscoverStudios() {
               <StudioCard
                 key={studio.id}
                 studio={studio}
+                isFavorited={isFavorited(studio.id)}
+                listIcon={getListIcon(studio.id)}
+                onToggleFavorite={toggleFavorite}
+                onRemoveFromList={removeFromList}
+                onSaveToList={setSaveToListStudioId}
                 className={`animate-fade-up delay-${Math.min(index + 1, 5)}`}
               />
             ))}
           </div>
         </>
       )}
+
+      <SaveToListModal
+        isOpen={!!saveToListStudioId}
+        onClose={() => setSaveToListStudioId(null)}
+        studioId={saveToListStudioId}
+      />
     </section>
   );
 }

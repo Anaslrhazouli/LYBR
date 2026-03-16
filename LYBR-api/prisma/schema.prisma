@@ -73,6 +73,7 @@ model User {
   conversations  ConversationParticipant[]
   notifications  Notification[]
   payouts        Payout[]
+  studioLists    StudioList[]
 
   @@index([role])
 }
@@ -95,6 +96,7 @@ model Studio {
   slots      Slot[]
   bookings   Booking[]
   reviews    Review[]
+  listItems  StudioListItem[]
 
   @@index([hostId])
   @@index([name])
@@ -254,4 +256,33 @@ model Payout {
   @@index([hostId])
   @@index([status])
   @@index([createdAt])
+}
+
+model StudioList {
+  id        String   @id @default(uuid())
+  userId    String
+  name      String
+  icon      String   @default("Heart")
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items StudioListItem[]
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+model StudioListItem {
+  id        String   @id @default(uuid())
+  listId    String
+  studioId  String
+  createdAt DateTime @default(now())
+
+  list   StudioList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  studio Studio     @relation(fields: [studioId], references: [id], onDelete: Cascade)
+
+  @@unique([listId, studioId])
+  @@index([studioId])
 }

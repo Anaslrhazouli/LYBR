@@ -17,6 +17,8 @@ import EditProfilePage from './pages/EditProfilePage';
 import HostPayouts from './pages/HostPayouts';
 import PayoutSetup from './pages/PayoutSetup';
 import MapPage from './pages/MapPage';
+import MyListsPage from './pages/MyListsPage';
+import ListDetailPage from './pages/ListDetailPage';
 import HomePage from './pages/HomePage';
 import Logo from './assets/Logo.png';
 import { Skeleton } from './components/ui';
@@ -120,6 +122,23 @@ function AppShell({ user, logout }) {
             />
 
             <Route path="/studios/:studioId" element={<StudioDetailPage />} />
+
+            <Route
+              path="/lists"
+              element={
+                <RequireRole allowed={['artist']}>
+                  <MyListsPage />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="/lists/:listId"
+              element={
+                <RequireRole allowed={['artist']}>
+                  <ListDetailPage />
+                </RequireRole>
+              }
+            />
 
             <Route
               path="/studios/:studioId/edit"

@@ -29,6 +29,7 @@ import {
   RightFromBracket,
   Bell,
   Star,
+  Heart,
   Xmark,
   Check,
   Pen,
@@ -306,12 +307,20 @@ export default function ProfileScreen() {
               label="Mot de passe" 
               onPress={() => setShowPasswordModal(true)} 
             />
-            <MenuItem 
-              icon={<Bell size={16} color={colors.primary} />} 
-              label="Notifications" 
-              onPress={() => router.push('/(tabs)/notifications')} 
-              isLast 
+            <MenuItem
+              icon={<Bell size={16} color={colors.primary} />}
+              label="Notifications"
+              onPress={() => router.push('/(tabs)/notifications')}
+              isLast={user?.role !== 'artist'}
             />
+            {user?.role === 'artist' && (
+              <MenuItem
+                icon={<Heart size={16} color={colors.accent} />}
+                label="Mes listes"
+                onPress={() => router.push('/(tabs)/profile/lists')}
+                isLast
+              />
+            )}
           </View>
 
           {/* Preferences Section */}

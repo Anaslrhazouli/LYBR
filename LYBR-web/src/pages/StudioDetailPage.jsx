@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { format, isSameDay, parseISO } from 'date-fns';
 import { useTranslation } from 'react-i18next';
 import { getDateLocale } from '../i18n';
@@ -9,6 +9,11 @@ import { apiClient } from '../lib/apiClient';
 import { useAuth } from '../context/AuthContext';
 import { Button, Card, Alert, Input, ConfirmDialog, Skeleton } from '../components/ui';
 import { MusicNote, Star, StarOutline, StarRating, Pen, Share, Heart, LocationDot, User, Xmark, ChevronLeft, ChevronRight, ChevronDown, CalendarDays, Clock } from '../components/icons';
+import FavoriteButton from '../components/FavoriteButton';
+import SaveToListModal, { ICON_MAP } from '../components/SaveToListModal';
+import { useFavorites } from '../hooks/useFavorites';
+import { removeStudioFromList } from '../lib/listsApi';
+import { useToast } from '../context/ToastContext';
 import BookingWithPaymentModal from '../components/BookingWithPaymentModal';
 import EquipmentDisplay from '../components/EquipmentDisplay';
 import MiniStudioMap from '../components/map/MiniStudioMap';
@@ -30,12 +35,32 @@ function StudioDetailPage() {
   const { t } = useTranslation();
   const [feedback, setFeedback] = useState(null);
   const [lightboxIndex, setLightboxIndex] = useState(null);
+  const [saveToListOpen, setSaveToListOpen] = useState(false);
 
   const { data: studio, isLoading, isError } = useQuery({
     queryKey: ['studio', studioId],
     queryFn: () => fetchStudio(studioId),
     enabled: Boolean(studioId),
   });
+
+  const { isFavorited, getListIcon, getLists, toggleFavorite, removeFromList } = useFavorites(studioId ? [studioId] : []);
+  const { addToast } = useToast();
+
+  const removeListItemMutation = useMutation({
+    mutationFn: ({ studioId, listId }) => removeStudioFromList(studioId, listId),
+    onSuccess: (_, { listName }) => {
+      addToast({ message: t('lists.removedFrom', { list: listName }), variant: 'success' });
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['favorites'] });
+      queryClient.invalidateQueries({ queryKey: ['lists'] });
+      queryClient.invalidateQueries({ queryKey: ['studio-list-status'] });
+    },
+  });
+
+  const removeListItem = (studioId, listId, listName) => {
+    removeListItemMutation.mutate({ studioId, listId, listName });
+  };
 
   if (isLoading) {
     return (
@@ -94,26 +119,37 @@ function StudioDetailPage() {
         )}
 
         {/* Hero Action Buttons */}
-        <div className="absolute top-6 left-6 z-20 flex gap-3">
+        <div className="absolute top-6 left-6 z-20 flex gap-2">
           {isHostOwner && (
-            <button 
+            <button
               onClick={() => navigate(`/studios/${studioId}/edit`)}
-              className="w-10 h-10 rounded-xl bg-white/90 backdrop-blur-sm border border-dark/10 flex items-center justify-center hover:bg-white transition-colors group"
+              className="w-9 h-9 rounded-lg bg-white/92 backdrop-blur-sm shadow-sm flex items-center justify-center hover:bg-white hover:shadow-md transition-all group"
               title={t('studio.editStudio')}
             >
-              <Pen className="w-5 h-5 text-dark group-hover:text-primary transition-colors" />
+              <Pen className="w-4 h-4 text-dark group-hover:text-primary transition-colors" />
             </button>
           )}
-          <button className="w-10 h-10 rounded-xl bg-white/90 backdrop-blur-sm border border-dark/10 flex items-center justify-center hover:bg-white transition-colors">
-            <Share className="w-5 h-5 text-dark" />
-          </button>
-          <button
-            className="w-10 h-10 rounded-xl bg-dark/10 backdrop-blur-sm border border-dark/10 flex items-center justify-center cursor-not-allowed opacity-60"
-            disabled
-            title={t('common.comingSoon')}
-          >
-            <Heart className="w-5 h-5 text-muted" />
-          </button>
+          <FavoriteButton
+            isFavorited={isFavorited(studioId)}
+            onToggle={() => toggleFavorite(studioId)}
+            onSaveToList={() => setSaveToListOpen(true)}
+            size="md"
+          />
+          {/* List icons — clickable to remove from that list */}
+          {getLists(studioId).filter((l) => !l.isDefault).map((list) => {
+            const ListIcon = ICON_MAP[list.icon] || Heart;
+            return (
+              <button
+                key={list.id}
+                type="button"
+                onClick={() => removeListItem(studioId, list.id, list.name)}
+                className="w-9 h-9 rounded-lg bg-white/92 backdrop-blur-sm shadow-sm flex items-center justify-center hover:bg-white hover:shadow-md active:scale-90 transition-all"
+                title={list.name}
+              >
+                <ListIcon className="w-4 h-4 text-primary" />
+              </button>
+            );
+          })}
         </div>
 
         {/* Studio name overlay at bottom */}
@@ -292,6 +328,12 @@ function StudioDetailPage() {
 
       {/* Host tools */}
       {isHostOwner && <SlotManager studioId={studioId} />}
+
+      <SaveToListModal
+        isOpen={saveToListOpen}
+        onClose={() => setSaveToListOpen(false)}
+        studioId={studioId}
+      />
 
       {/* Image Lightbox Modal */}
       {lightboxIndex !== null && studio.images?.length > 0 && (

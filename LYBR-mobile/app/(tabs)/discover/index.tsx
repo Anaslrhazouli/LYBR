@@ -23,6 +23,9 @@ import FilterModal from '../../../src/components/FilterModal';
 import type { FilterState } from '../../../src/components/FilterModal';
 import { useUIStore } from '../../../src/stores/uiStore';
 import { addRecentlyViewedStudio } from '../../../src/services/searchStorage';
+import { useFavorites } from '../../../src/hooks/useFavorites';
+import FavoriteButton from '../../../src/components/FavoriteButton';
+import SaveToListBottomSheet from '../../../src/components/SaveToListBottomSheet';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const FEATURED_CARD_WIDTH = SCREEN_WIDTH * 0.42;
@@ -66,7 +69,7 @@ function getStudioCity(studio: StudioWithSlots): string {
 }
 
 // Featured Studio Card - Compact Square Design for Carousel
-function FeaturedStudioCard({ studio, onPress }: { studio: StudioWithSlots; onPress: () => void }) {
+function FeaturedStudioCard({ studio, onPress, isFavorited, onToggleFavorite, onSaveToList }: { studio: StudioWithSlots; onPress: () => void; isFavorited?: boolean; onToggleFavorite?: (id: string) => void; onSaveToList?: (id: string) => void }) {
   const slotsCount = getAvailableSlotsCount(studio);
   const imageUrl = getStudioImage(studio);
   const city = getStudioCity(studio);
@@ -131,12 +134,24 @@ function FeaturedStudioCard({ studio, onPress }: { studio: StudioWithSlots; onPr
           </View>
         )}
 
-        {/* Rating Badge - Top Right */}
+        {/* Favorite Button - Top Right */}
+        {onToggleFavorite && (
+          <View style={{ position: 'absolute', top: 8, right: 8 }}>
+            <FavoriteButton
+              isFavorited={!!isFavorited}
+              onToggle={() => onToggleFavorite(studio.id)}
+              onLongPress={() => onSaveToList?.(studio.id)}
+              size={28}
+            />
+          </View>
+        )}
+
+        {/* Rating Badge - Bottom Right */}
         {rating > 0 && (
           <View
             style={{
               position: 'absolute',
-              top: 8,
+              bottom: 8,
               right: 8,
               flexDirection: 'row',
               alignItems: 'center',
@@ -222,7 +237,7 @@ function FeaturedStudioCard({ studio, onPress }: { studio: StudioWithSlots; onPr
 }
 
 // Other Studios Card - Horizontal card with image left, content right
-function OtherStudioCard({ studio, onPress }: { studio: StudioWithSlots; onPress: () => void }) {
+function OtherStudioCard({ studio, onPress, isFavorited, onToggleFavorite, onSaveToList }: { studio: StudioWithSlots; onPress: () => void; isFavorited?: boolean; onToggleFavorite?: (id: string) => void; onSaveToList?: (id: string) => void }) {
   const imageUrl = getStudioImage(studio);
   const city = getStudioCity(studio);
   const rating = studio.rating ?? 0;
@@ -258,6 +273,16 @@ function OtherStudioCard({ studio, onPress }: { studio: StudioWithSlots; onPress
         ) : (
           <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.light }}>
             <Text style={{ fontSize: 36 }}>🎵</Text>
+          </View>
+        )}
+        {onToggleFavorite && (
+          <View style={{ position: 'absolute', top: 6, right: 6 }}>
+            <FavoriteButton
+              isFavorited={!!isFavorited}
+              onToggle={() => onToggleFavorite(studio.id)}
+              onLongPress={() => onSaveToList?.(studio.id)}
+              size={26}
+            />
           </View>
         )}
       </View>
@@ -437,6 +462,7 @@ export default function DiscoverScreen() {
   const [selectedEquipments, setSelectedEquipments] = useState<string[]>([]);
   const [minRating, setMinRating] = useState<number | null>(null);
   const [showSkeleton, setShowSkeleton] = useState(true);
+  const [saveToListStudioId, setSaveToListStudioId] = useState<string | null>(null);
 
   // Minimum 1s skeleton for polished loading
   useEffect(() => {
@@ -569,6 +595,9 @@ export default function DiscoverScreen() {
     return list;
   }, [studios, minRating]);
   const cities = filterOptions?.cities ?? [];
+
+  const studioIds = useMemo(() => studioList.map((s) => s.id), [studioList]);
+  const { isFavorited, toggleFavorite } = useFavorites(studioIds);
 
   // Featured: only rated studios, sorted by rating (top 4)
   const ratedStudios = studioList
@@ -847,6 +876,9 @@ export default function DiscoverScreen() {
                     key={studio.id}
                     studio={studio}
                     onPress={() => handleStudioPress(studio.id)}
+                    isFavorited={isFavorited(studio.id)}
+                    onToggleFavorite={toggleFavorite}
+                    onSaveToList={setSaveToListStudioId}
                   />
                 ))}
               </ScrollView>
@@ -891,6 +923,9 @@ export default function DiscoverScreen() {
                     key={studio.id}
                     studio={studio}
                     onPress={() => handleStudioPress(studio.id)}
+                    isFavorited={isFavorited(studio.id)}
+                    onToggleFavorite={toggleFavorite}
+                    onSaveToList={setSaveToListStudioId}
                   />
                 ))}
               </View>
@@ -935,6 +970,9 @@ export default function DiscoverScreen() {
                     key={studio.id}
                     studio={studio}
                     onPress={() => handleStudioPress(studio.id)}
+                    isFavorited={isFavorited(studio.id)}
+                    onToggleFavorite={toggleFavorite}
+                    onSaveToList={setSaveToListStudioId}
                   />
                 ))}
               </View>
@@ -965,6 +1003,11 @@ export default function DiscoverScreen() {
           equipments: selectedEquipments,
           minRating,
         }}
+      />
+      <SaveToListBottomSheet
+        visible={!!saveToListStudioId}
+        onClose={() => setSaveToListStudioId(null)}
+        studioId={saveToListStudioId}
       />
     </SafeAreaView>
   );

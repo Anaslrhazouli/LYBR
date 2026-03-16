@@ -1,21 +1,43 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Card } from './ui/Card';
-import { Star } from './icons';
+import { Star, Plus } from './icons';
+import FavoriteButton from './FavoriteButton';
 
 /**
  * Reusable StudioCard component for displaying studio previews
- * @param {Object} studio - Studio data object
- * @param {string} [className] - Additional CSS classes for the wrapper
  */
-function StudioCard({ studio, className = '' }) {
+function StudioCard({ studio, className = '', isFavorited, listIcon, onToggleFavorite, onRemoveFromList, onSaveToList }) {
   const { t } = useTranslation();
 
-  // Compute average rating from reviews array
   const avgRating = studio.reviews?.length
     ? (studio.reviews.reduce((sum, r) => sum + r.rating, 0) / studio.reviews.length).toFixed(1)
     : null;
   const reviewCount = studio.reviews?.length || studio._count?.reviews || 0;
+
+  const isInList = isFavorited || !!listIcon;
+  const favoriteBtn = onToggleFavorite ? (
+    <div className={`absolute top-3 left-3 z-10 flex items-center gap-1.5 transition-opacity duration-200 ${isInList ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
+      <FavoriteButton
+        isFavorited={isFavorited}
+        listIcon={listIcon}
+        onToggle={() => onToggleFavorite(studio.id)}
+        onRemoveFromList={() => onRemoveFromList?.(studio.id)}
+        onSaveToList={() => onSaveToList?.(studio.id)}
+        size="sm"
+      />
+      {onSaveToList && (
+        <button
+          type="button"
+          onClick={(e) => { e.preventDefault(); e.stopPropagation(); onSaveToList(studio.id); }}
+          className="w-8 h-8 rounded-lg bg-white/92 backdrop-blur-sm shadow-sm flex items-center justify-center transition-all hover:bg-white hover:shadow-md active:scale-90 opacity-0 group-hover:opacity-100"
+          title="Enregistrer dans une liste"
+        >
+          <Plus className="w-3 h-3 text-dark/40" />
+        </button>
+      )}
+    </div>
+  ) : null;
 
   return (
     <Link to={`/studios/${studio.id}`} className={className}>
@@ -27,7 +49,7 @@ function StudioCard({ studio, className = '' }) {
               alt={studio.name}
               className="h-full w-full object-cover transition-transform group-hover:scale-105"
             />
-            {/* Top-right rating badge */}
+            {favoriteBtn}
             {avgRating && (
               <div className="absolute top-3 right-3 flex items-center gap-1 bg-white/90 backdrop-blur-sm rounded-full px-2.5 py-1 shadow-sm">
                 <Star className="w-3.5 h-3.5 text-accent" />
@@ -51,6 +73,7 @@ function StudioCard({ studio, className = '' }) {
         ) : (
           <div className="relative h-48 bg-light flex items-center justify-center">
             <span className="text-5xl">🎹</span>
+            {favoriteBtn}
             {avgRating && (
               <div className="absolute top-3 right-3 flex items-center gap-1 bg-white/90 backdrop-blur-sm rounded-full px-2.5 py-1 shadow-sm">
                 <Star className="w-3.5 h-3.5 text-accent" />
