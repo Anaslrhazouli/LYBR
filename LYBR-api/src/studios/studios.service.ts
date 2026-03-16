@@ -409,7 +409,8 @@ export class StudiosService {
   }
 
   async getTopRated() {
-    return this.prisma.studio.findMany({
+    const rated = await this.prisma.studio.findMany({
+      where: { rating: { not: null, gt: 0 } },
       orderBy: { rating: 'desc' },
       take: 8,
       include: {
@@ -422,6 +423,25 @@ export class StudiosService {
         },
       },
     });
+
+    // Fallback to newest studios if no rated studios exist yet
+    if (rated.length === 0) {
+      return this.prisma.studio.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 8,
+        include: {
+          host: {
+            select: { id: true, name: true, avatarUrl: true },
+          },
+          slots: {
+            where: { start: { gte: new Date() }, isBooked: false },
+            select: { id: true },
+          },
+        },
+      });
+    }
+
+    return rated;
   }
 
   async getRecentlyBooked() {
