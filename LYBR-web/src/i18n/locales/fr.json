@@ -6,6 +6,7 @@
     "payouts": "Virements",
     "discover": "Découvrir",
     "analytics": "Analytiques",
+    "lists": "Mes listes",
     "signOut": "Déconnexion"
   },
   "notifications": {
@@ -741,6 +742,29 @@
     "title": "Disponibilités",
     "available": "Disponible",
     "booked": "Réservé"
+  },
+  "lists": {
+    "title": "Mes listes",
+    "subtitle": "Organise tes studios favoris",
+    "favorites": "Favoris",
+    "createList": "Créer une liste",
+    "saveToList": "Enregistrer dans une liste",
+    "selectLists": "Sélectionnez les listes pour ce studio",
+    "newListName": "Nom de la liste",
+    "studios": "studios",
+    "emptyList": "Cette liste est vide",
+    "emptyListHint": "Ajoute des studios depuis Discover",
+    "deleteConfirm": "Supprimer cette liste ?",
+    "deleteHint": "Les studios ne seront pas supprimés",
+    "noLists": "Aucune liste",
+    "noListsHint": "Ajoute des studios en favoris depuis Discover",
+    "defaultList": "Par défaut",
+    "viewAll": "Voir tout",
+    "addedTo": "Ajouté à {{list}}",
+    "removedFrom": "Retiré de {{list}}",
+    "saved": "Listes mises à jour",
+    "cannotDeleteNonEmpty": "Supprime d'abord les studios de cette liste",
+    "hasStudios": "Cette liste contient des studios"
   },
   "analytics": {
     "title": "Analytiques",

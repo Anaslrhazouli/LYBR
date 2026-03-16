@@ -6,6 +6,7 @@
     "payouts": "Payouts",
     "discover": "Discover",
     "analytics": "Analytics",
+    "lists": "My Lists",
     "signOut": "Sign Out"
   },
   "notifications": {
@@ -741,6 +742,29 @@
     "title": "Availability",
     "available": "Available",
     "booked": "Booked"
+  },
+  "lists": {
+    "title": "My Lists",
+    "subtitle": "Organize your favorite studios",
+    "favorites": "Favorites",
+    "createList": "Create a list",
+    "saveToList": "Save to list",
+    "selectLists": "Select lists for this studio",
+    "newListName": "List name",
+    "studios": "studios",
+    "emptyList": "This list is empty",
+    "emptyListHint": "Add studios from Discover",
+    "deleteConfirm": "Delete this list?",
+    "deleteHint": "Studios won't be deleted",
+    "noLists": "No lists yet",
+    "noListsHint": "Add studios to favorites from Discover",
+    "defaultList": "Default",
+    "viewAll": "View all",
+    "addedTo": "Added to {{list}}",
+    "removedFrom": "Removed from {{list}}",
+    "saved": "Lists updated",
+    "cannotDeleteNonEmpty": "Remove all studios from this list first",
+    "hasStudios": "This list contains studios"
   },
   "analytics": {
     "title": "Analytics",

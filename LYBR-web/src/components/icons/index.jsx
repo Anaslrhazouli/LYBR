@@ -60,7 +60,6 @@ import {
   faPen,
   faPlus,
   faMinus,
-  faHeart,
   faShare,
   faUser,
   faEnvelope,
@@ -83,8 +82,9 @@ import {
   faBars,
   faMapLocationDot,
   faPhone,
+  faHeart,
 } from '@fortawesome/free-solid-svg-icons';
-import { faHeart as faHeartRegular, faStar as faStarRegular } from '@fortawesome/free-regular-svg-icons';
+import { faStar as faStarRegular, faHeart as faHeartRegular } from '@fortawesome/free-regular-svg-icons';
 
 // Studio & Music Icons
 export const MusicNote = (props) => <FontAwesomeIcon icon={faMusic} {...props} />;
@@ -149,7 +149,8 @@ export const List = (props) => <FontAwesomeIcon icon={faList} {...props} />;
 export const Pen = (props) => <FontAwesomeIcon icon={faPen} {...props} />;
 export const Plus = (props) => <FontAwesomeIcon icon={faPlus} {...props} />;
 export const Minus = (props) => <FontAwesomeIcon icon={faMinus} {...props} />;
-export const Heart = (props) => <FontAwesomeIcon icon={faHeart} {...props} />;
+export const Heart = (props) => <FontAwesomeIcon icon={faHeartRegular} {...props} />;
+export const HeartFilled = (props) => <FontAwesomeIcon icon={faHeart} {...props} />;
 export const HeartOutline = (props) => <FontAwesomeIcon icon={faHeartRegular} {...props} />;
 export const Share = (props) => <FontAwesomeIcon icon={faShare} {...props} />;
 export const User = (props) => <FontAwesomeIcon icon={faUser} {...props} />;

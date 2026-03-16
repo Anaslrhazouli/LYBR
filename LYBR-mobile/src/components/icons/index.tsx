@@ -64,7 +64,6 @@ import {
   faPen,
   faPlus,
   faMinus,
-  faHeart,
   faShare,
   faUser,
   faEnvelope,
@@ -96,9 +95,10 @@ import {
   faCommentDots,
   faMapLocationDot,
   faQrcode,
+  faHeart,
 } from '@fortawesome/free-solid-svg-icons';
-import { 
-  faHeart as faHeartRegular, 
+import {
+  faHeart as faHeartRegular,
   faStar as faStarRegular,
   faBell as faBellRegular,
   faCalendar as faCalendarRegular,
@@ -189,7 +189,8 @@ export const List = createIcon(faList);
 export const Pen = createIcon(faPen);
 export const Plus = createIcon(faPlus);
 export const Minus = createIcon(faMinus);
-export const Heart = createIcon(faHeart);
+export const Heart = createIcon(faHeartRegular);
+export const HeartFilled = createIcon(faHeart);
 export const HeartOutline = createIcon(faHeartRegular);
 export const Share = createIcon(faShare);
 export const User = createIcon(faUser);
@@ -326,7 +327,6 @@ export const icons = {
   faPen,
   faPlus,
   faMinus,
-  faHeart,
   faHeartRegular,
   faShare,
   faUser,

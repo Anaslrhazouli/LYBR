@@ -7,15 +7,15 @@ let toastId = 0;
 
 const variantConfig = {
   success: {
-    bg: 'bg-green-600',
+    bg: 'bg-dark',
     icon: CheckCircle,
   },
   error: {
-    bg: 'bg-coral',
+    bg: 'bg-primary',
     icon: CircleXmark,
   },
   info: {
-    bg: 'bg-dark',
+    bg: 'bg-dark/80',
     icon: CircleInfo,
   },
 };
