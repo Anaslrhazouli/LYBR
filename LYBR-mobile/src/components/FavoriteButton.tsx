@@ -8,6 +8,12 @@ interface FavoriteButtonProps {
   onToggle: () => void;
   onLongPress?: () => void;
   size?: number;
+  /** When studio is in a custom list (not favorites), render this icon instead of heart */
+  listIconComponent?: React.ComponentType<{ size: number; color: string }>;
+  /** Called when tapping the list icon to remove from that list */
+  onRemoveFromList?: () => void;
+  /** Remove shadow from the button */
+  noShadow?: boolean;
 }
 
 export default function FavoriteButton({
@@ -15,6 +21,9 @@ export default function FavoriteButton({
   onToggle,
   onLongPress,
   size = 32,
+  listIconComponent: ListIcon,
+  onRemoveFromList,
+  noShadow,
 }: FavoriteButtonProps) {
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
@@ -33,12 +42,21 @@ export default function FavoriteButton({
         bounciness: 15,
       }),
     ]).start();
-    onToggle();
+
+    // If showing list icon (not favorited but in a list), remove from list
+    if (!isFavorited && ListIcon && onRemoveFromList) {
+      onRemoveFromList();
+    } else {
+      onToggle();
+    }
   };
 
   const iconSize = size * 0.5;
   const height = size;
   const paddingH = size * 0.3;
+
+  // Determine which icon to show
+  const showListIcon = !isFavorited && !!ListIcon;
 
   return (
     <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
@@ -53,10 +71,13 @@ export default function FavoriteButton({
             paddingHorizontal: paddingH,
             borderRadius: 8,
           },
+          noShadow && { shadowOpacity: 0, elevation: 0 },
         ]}
       >
         {isFavorited ? (
           <HeartFilled size={iconSize} color={colors.accent} />
+        ) : showListIcon ? (
+          <ListIcon size={iconSize} color={colors.primary} />
         ) : (
           <HeartOutline size={iconSize} color={`${colors.dark}80`} />
         )}

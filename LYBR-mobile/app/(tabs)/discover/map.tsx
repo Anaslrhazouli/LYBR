@@ -18,6 +18,10 @@ import * as Location from 'expo-location';
 import { apiClient } from '../../../src/services/api/client';
 import { colors } from '../../../src/theme';
 import { ArrowLeft, Filter, Star, LocationDot } from '../../../src/components/icons';
+import FavoriteButton from '../../../src/components/FavoriteButton';
+import SaveToListBottomSheet from '../../../src/components/SaveToListBottomSheet';
+import { useFavorites } from '../../../src/hooks/useFavorites';
+import { getIconComponent } from '../../../src/components/listIcons';
 import FilterModal from '../../../src/components/FilterModal';
 import type { FilterState, FilterOptions } from '../../../src/components/FilterModal';
 import type { Studio } from '../../../src/types';
@@ -103,9 +107,19 @@ function StudioMarkerView({
 function StudioCard({
   studio,
   onBook,
+  isFavorited,
+  onToggleFavorite,
+  onSaveToList,
+  listIconComponent,
+  onRemoveFromList,
 }: {
   studio: StudioWithLocation;
   onBook: () => void;
+  isFavorited?: boolean;
+  onToggleFavorite?: (id: string) => void;
+  onSaveToList?: (id: string) => void;
+  listIconComponent?: React.ComponentType<{ size: number; color: string }>;
+  onRemoveFromList?: () => void;
 }) {
   const imageUrl = getStudioImage(studio);
   const city = getStudioCity(studio);
@@ -136,12 +150,24 @@ function StudioCard({
             <Text style={styles.cardName} numberOfLines={1}>
               {studio.name}
             </Text>
-            {rating > 0 && (
-              <View style={styles.cardRating}>
-                <Star size={14} color={colors.warning} />
-                <Text style={styles.cardRatingText}>{rating.toFixed(1)}</Text>
-              </View>
-            )}
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              {rating > 0 && (
+                <View style={[styles.cardRating, { marginRight: onToggleFavorite ? 8 : 0 }]}>
+                  <Star size={14} color={colors.warning} />
+                  <Text style={styles.cardRatingText}>{rating.toFixed(1)}</Text>
+                </View>
+              )}
+              {onToggleFavorite && (
+                <FavoriteButton
+                  isFavorited={!!isFavorited}
+                  onToggle={() => onToggleFavorite(studio.id)}
+                  onLongPress={() => onSaveToList?.(studio.id)}
+                  size={30}
+                  listIconComponent={listIconComponent}
+                  onRemoveFromList={onRemoveFromList}
+                />
+              )}
+            </View>
           </View>
 
           <View style={styles.cardLocation}>
@@ -177,6 +203,7 @@ export default function MapScreen() {
   const [minPrice, setMinPrice] = useState(0);
   const [selectedEquipments, setSelectedEquipments] = useState<string[]>([]);
   const [minRating, setMinRating] = useState<number | null>(null);
+  const [saveToListStudioId, setSaveToListStudioId] = useState<string | null>(null);
   const cardAnim = useRef(new RNAnimated.Value(0)).current;
   const markerPressedRef = useRef(false);
   const hasAutoSelected = useRef(false);
@@ -249,6 +276,9 @@ export default function MapScreen() {
     if (minRating === null) return studios;
     return studios.filter((s) => (s.rating ?? 0) >= minRating);
   }, [studios, minRating]);
+
+  const studioIds = useMemo(() => filteredStudios.map((s) => s.id), [filteredStudios]);
+  const { isFavorited, toggleFavorite, getListIcon, removeFromList } = useFavorites(studioIds);
 
   const hasModalFilters = selectedCity !== null || (filterOptions && (maxPrice < filterOptions.priceRange.max || minPrice > filterOptions.priceRange.min)) || selectedEquipments.length > 0 || minRating !== null;
   const priceRange = filterOptions?.priceRange ?? { min: 0, max: 500 };
@@ -416,9 +446,23 @@ export default function MapScreen() {
             },
           ]}
         >
-          <StudioCard studio={selectedStudio} onBook={handleBook} />
+          <StudioCard
+            studio={selectedStudio}
+            onBook={handleBook}
+            isFavorited={isFavorited(selectedStudio.id)}
+            onToggleFavorite={toggleFavorite}
+            onSaveToList={setSaveToListStudioId}
+            listIconComponent={getIconComponent(getListIcon(selectedStudio.id)) ?? undefined}
+            onRemoveFromList={() => removeFromList(selectedStudio.id)}
+          />
         </RNAnimated.View>
       )}
+
+      <SaveToListBottomSheet
+        visible={!!saveToListStudioId}
+        onClose={() => setSaveToListStudioId(null)}
+        studioId={saveToListStudioId}
+      />
 
       {/* Filter Modal */}
       <FilterModal

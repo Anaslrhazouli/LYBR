@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
   Modal,
-  Pressable,
+  TouchableOpacity,
   TextInput,
   ScrollView,
   StyleSheet,
@@ -13,12 +13,12 @@ import {
 } from 'react-native';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { queryClient } from '../services/queryClient';
+import { useUIStore } from '../stores/uiStore';
 import { getStudioListStatus, addStudioToLists, createList } from '../services/api/lists';
 import {
-  Heart, Star, MusicNote, Microphone, Headphones, LocationDot, Calendar, Guitar,
+  Heart, HeartFilled, Star, MusicNote, Microphone, Headphones, LocationDot, Calendar, Guitar,
   Check, Plus, Xmark,
 } from './icons';
-import { colors } from '../theme';
 
 const ICON_OPTIONS = [
   { name: 'Heart', Component: Heart },
@@ -44,7 +44,9 @@ interface SaveToListBottomSheetProps {
 }
 
 export default function SaveToListBottomSheet({ visible, onClose, studioId }: SaveToListBottomSheetProps) {
+  const showToast = useUIStore((s) => s.showToast);
   const [selectedListIds, setSelectedListIds] = useState<Set<string>>(new Set());
+  const initialListIdsRef = useRef<Set<string>>(new Set());
   const [showCreate, setShowCreate] = useState(false);
   const [newListName, setNewListName] = useState('');
   const [newListIcon, setNewListIcon] = useState('Heart');
@@ -57,13 +59,38 @@ export default function SaveToListBottomSheet({ visible, onClose, studioId }: Sa
 
   useEffect(() => {
     if (lists.length > 0) {
-      setSelectedListIds(new Set(lists.filter((l: any) => l.hasStudio).map((l: any) => l.id)));
+      const initial = new Set(lists.filter((l: any) => l.hasStudio).map((l: any) => l.id));
+      setSelectedListIds(initial);
+      initialListIdsRef.current = new Set(initial);
     }
   }, [lists]);
+
+  // Reset create form when modal closes
+  useEffect(() => {
+    if (!visible) {
+      setShowCreate(false);
+      setNewListName('');
+      setNewListIcon('Heart');
+    }
+  }, [visible]);
 
   const saveMutation = useMutation({
     mutationFn: () => addStudioToLists(studioId!, Array.from(selectedListIds)),
     onSuccess: () => {
+      const added = [...selectedListIds].filter((id) => !initialListIdsRef.current.has(id));
+      const removed = [...initialListIdsRef.current].filter((id) => !selectedListIds.has(id));
+      const listMap = new Map(lists.map((l: any) => [l.id, l.name]));
+
+      if (added.length > 0) {
+        const names = added.map((id) => listMap.get(id) || 'liste').join(', ');
+        showToast({ type: 'success', title: `Ajouté à ${names}`, duration: 2000 });
+      } else if (removed.length > 0) {
+        const names = removed.map((id) => listMap.get(id) || 'liste').join(', ');
+        showToast({ type: 'info', title: `Retiré de ${names}`, duration: 2000 });
+      } else {
+        showToast({ type: 'success', title: 'Listes mises à jour', duration: 2000 });
+      }
+
       queryClient.invalidateQueries({ queryKey: ['favorites'] });
       queryClient.invalidateQueries({ queryKey: ['lists'] });
       queryClient.invalidateQueries({ queryKey: ['list-studios'] });
@@ -92,6 +119,17 @@ export default function SaveToListBottomSheet({ visible, onClose, studioId }: Sa
     });
   };
 
+  const hasChanges = (() => {
+    if (selectedListIds.size !== initialListIdsRef.current.size) return true;
+    for (const id of selectedListIds) {
+      if (!initialListIdsRef.current.has(id)) return true;
+    }
+    for (const id of initialListIdsRef.current) {
+      if (!selectedListIds.has(id)) return true;
+    }
+    return false;
+  })();
+
   return (
     <Modal
       visible={visible}
@@ -99,297 +137,353 @@ export default function SaveToListBottomSheet({ visible, onClose, studioId }: Sa
       animationType="slide"
       onRequestClose={onClose}
     >
-      <Pressable style={styles.backdrop} onPress={onClose} />
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.sheetContainer}
-      >
-        <View style={styles.sheet}>
-          {/* Drag handle */}
-          <View style={styles.handleBar} />
+      <View style={s.overlay}>
+        <TouchableOpacity activeOpacity={1} style={s.backdrop} onPress={onClose} />
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          <View style={s.sheet}>
+            {/* Handle bar */}
+            <View style={s.handleRow}>
+              <View style={s.handle} />
+            </View>
 
-          {/* Header */}
-          <View style={styles.header}>
-            <Text style={styles.title}>Enregistrer dans une liste</Text>
-            <Pressable onPress={onClose} hitSlop={10}>
-              <Xmark size={18} color={colors.muted} />
-            </Pressable>
-          </View>
+            {/* Header */}
+            <View style={s.header}>
+              <Text style={s.title}>Enregistrer dans...</Text>
+              <TouchableOpacity activeOpacity={0.6} onPress={onClose} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
+                <View style={s.closeBtn}>
+                  <Xmark size={14} color="#29235C" />
+                </View>
+              </TouchableOpacity>
+            </View>
 
-          <ScrollView
-            style={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
-            bounces={false}
-          >
-            {/* List rows */}
-            {isLoading ? (
-              <View>
-                {[1, 2, 3].map((i) => (
-                  <View key={i} style={styles.skeletonRow} />
-                ))}
-              </View>
-            ) : (
-              lists.map((list: any) => {
-                const IconComp = ICON_MAP[list.icon] || Heart;
-                const isSelected = selectedListIds.has(list.id);
-                return (
-                  <Pressable
-                    key={list.id}
-                    onPress={() => toggleList(list.id)}
-                    style={[
-                      styles.listRow,
-                      isSelected && styles.listRowSelected,
-                    ]}
+            {/* Lists */}
+            <ScrollView
+              style={{ maxHeight: SCREEN_HEIGHT * 0.4 }}
+              showsVerticalScrollIndicator={false}
+              bounces={false}
+              contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 4 }}
+            >
+              {isLoading ? (
+                <>
+                  {[1, 2, 3].map((i) => (
+                    <View key={i} style={s.skeleton} />
+                  ))}
+                </>
+              ) : (
+                lists.map((list: any) => {
+                  const isDefault = !!list.isDefault;
+                  const isSelected = selectedListIds.has(list.id);
+                  const IconComp = isDefault
+                    ? (isSelected ? HeartFilled : Heart)
+                    : (ICON_MAP[list.icon] || Heart);
+                  const iconColor = isDefault ? '#FB350E' : '#6B7280';
+
+                  return (
+                    <TouchableOpacity
+                      key={list.id}
+                      activeOpacity={0.7}
+                      onPress={() => toggleList(list.id)}
+                      style={s.listRow}
+                    >
+                      {/* Icon circle */}
+                      <View style={[
+                        s.iconCircle,
+                        isDefault && isSelected && { backgroundColor: 'rgba(251,53,14,0.08)' },
+                        !isDefault && isSelected && { backgroundColor: 'rgba(41,35,92,0.06)' },
+                      ]}>
+                        <IconComp size={16} color={iconColor} />
+                      </View>
+
+                      {/* Name */}
+                      <Text style={s.listName}>{list.name}</Text>
+
+                      {/* Checkbox */}
+                      <View style={[
+                        s.checkbox,
+                        isSelected && {
+                          backgroundColor: isDefault ? '#FB350E' : '#29235C',
+                          borderColor: isDefault ? '#FB350E' : '#29235C',
+                        },
+                      ]}>
+                        {isSelected && <Check size={11} color="#FFFFFF" />}
+                      </View>
+                    </TouchableOpacity>
+                  );
+                })
+              )}
+
+              {/* Create new list */}
+              {showCreate ? (
+                <View style={s.createCard}>
+                  <TextInput
+                    value={newListName}
+                    onChangeText={setNewListName}
+                    placeholder="Nom de la liste"
+                    placeholderTextColor="#9CA3AF"
+                    style={s.createInput}
+                    maxLength={50}
+                    autoFocus
+                    returnKeyType="done"
+                    onSubmitEditing={() => newListName.trim() && createMutation.mutate()}
+                  />
+
+                  {/* Icon picker */}
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    style={{ marginTop: 12 }}
+                    contentContainerStyle={{ paddingRight: 8 }}
                   >
-                    <IconComp size={16} color={`${colors.dark}99`} />
-                    <Text style={styles.listName}>{list.name}</Text>
-                    {isSelected && <Check size={14} color={colors.primary} />}
-                  </Pressable>
-                );
-              })
-            )}
+                    {ICON_OPTIONS.map(({ name, Component }) => {
+                      const active = newListIcon === name;
+                      return (
+                        <TouchableOpacity
+                          key={name}
+                          activeOpacity={0.6}
+                          onPress={() => setNewListIcon(name)}
+                          style={[
+                            s.iconPickerItem,
+                            active && s.iconPickerItemActive,
+                          ]}
+                        >
+                          <Component size={16} color={active ? '#FB350E' : '#9CA3AF'} />
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </ScrollView>
 
-            {/* Create new list */}
-            {showCreate ? (
-              <View style={styles.createForm}>
-                <TextInput
-                  value={newListName}
-                  onChangeText={setNewListName}
-                  placeholder="Nom de la liste"
-                  placeholderTextColor={colors.muted}
-                  style={styles.createInput}
-                  maxLength={50}
-                  autoFocus
-                  returnKeyType="done"
-                  onSubmitEditing={() => newListName.trim() && createMutation.mutate()}
-                />
-                <View style={styles.iconGrid}>
-                  {ICON_OPTIONS.map(({ name, Component }) => (
-                    <Pressable
-                      key={name}
-                      onPress={() => setNewListIcon(name)}
+                  {/* Actions */}
+                  <View style={s.createActions}>
+                    <TouchableOpacity
+                      activeOpacity={0.6}
+                      onPress={() => { setShowCreate(false); setNewListName(''); }}
+                      style={s.cancelBtn}
+                    >
+                      <Text style={s.cancelText}>Annuler</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      activeOpacity={0.7}
+                      onPress={() => createMutation.mutate()}
+                      disabled={!newListName.trim() || createMutation.isPending}
                       style={[
-                        styles.iconOption,
-                        newListIcon === name && styles.iconOptionSelected,
+                        s.createBtn,
+                        (!newListName.trim() || createMutation.isPending) && { opacity: 0.4 },
                       ]}
                     >
-                      <Component size={16} color={`${colors.dark}B3`} />
-                    </Pressable>
-                  ))}
+                      <Text style={s.createBtnText}>
+                        {createMutation.isPending ? '...' : 'Créer'}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
                 </View>
-                <View style={styles.createActions}>
-                  <Pressable
-                    onPress={() => { setShowCreate(false); setNewListName(''); }}
-                    style={styles.cancelBtn}
-                  >
-                    <Text style={styles.cancelBtnText}>Annuler</Text>
-                  </Pressable>
-                  <Pressable
-                    onPress={() => createMutation.mutate()}
-                    disabled={!newListName.trim() || createMutation.isPending}
-                    style={[
-                      styles.createBtn,
-                      (!newListName.trim() || createMutation.isPending) && styles.createBtnDisabled,
-                    ]}
-                  >
-                    <Text style={styles.createBtnText}>
-                      {createMutation.isPending ? '...' : 'Créer'}
-                    </Text>
-                  </Pressable>
-                </View>
-              </View>
-            ) : (
-              <Pressable onPress={() => setShowCreate(true)} style={styles.addListBtn}>
-                <Plus size={14} color={colors.muted} />
-                <Text style={styles.addListText}>Créer une liste</Text>
-              </Pressable>
-            )}
-          </ScrollView>
+              ) : (
+                <TouchableOpacity
+                  activeOpacity={0.6}
+                  onPress={() => setShowCreate(true)}
+                  style={s.newListBtn}
+                >
+                  <View style={s.newListIcon}>
+                    <Plus size={14} color="#FB350E" />
+                  </View>
+                  <Text style={s.newListText}>Nouvelle liste</Text>
+                </TouchableOpacity>
+              )}
+            </ScrollView>
 
-          {/* Save button */}
-          <Pressable
-            onPress={() => saveMutation.mutate()}
-            disabled={saveMutation.isPending}
-            style={[styles.saveBtn, saveMutation.isPending && styles.saveBtnDisabled]}
-          >
-            <Text style={styles.saveBtnText}>
-              {saveMutation.isPending ? '...' : 'Enregistrer'}
-            </Text>
-          </Pressable>
-        </View>
-      </KeyboardAvoidingView>
+            {/* Save button */}
+            <View style={{ paddingHorizontal: 20, paddingTop: 16 }}>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => saveMutation.mutate()}
+                disabled={saveMutation.isPending || !hasChanges}
+                style={[
+                  s.saveBtn,
+                  (saveMutation.isPending || !hasChanges) && { opacity: 0.4 },
+                ]}
+              >
+                <Text style={s.saveBtnText}>
+                  {saveMutation.isPending ? '...' : 'Enregistrer'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
 }
 
-const styles = StyleSheet.create({
-  backdrop: {
+const s = StyleSheet.create({
+  overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'flex-end',
   },
-  sheetContainer: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
+  backdrop: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.35)',
   },
   sheet: {
-    backgroundColor: colors.surface,
+    backgroundColor: '#FFFFFF',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    maxHeight: SCREEN_HEIGHT * 0.7,
-    paddingBottom: 34,
+    paddingTop: 10,
+    paddingBottom: 36,
   },
-  handleBar: {
-    width: 40,
+  handleRow: {
+    alignItems: 'center',
+    paddingBottom: 16,
+  },
+  handle: {
+    width: 36,
     height: 4,
     borderRadius: 2,
-    backgroundColor: `${colors.dark}20`,
-    alignSelf: 'center',
-    marginTop: 12,
-    marginBottom: 8,
+    backgroundColor: '#E5E7EB',
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
-    paddingBottom: 16,
+    marginBottom: 16,
   },
   title: {
     fontFamily: 'Satoshi-Bold',
-    fontSize: 17,
-    color: colors.dark,
+    fontSize: 18,
+    color: '#29235C',
   },
-  scrollContent: {
-    paddingHorizontal: 20,
-    maxHeight: SCREEN_HEIGHT * 0.4,
+  closeBtn: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: '#F3F4F6',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  skeletonRow: {
-    height: 48,
-    backgroundColor: `${colors.dark}08`,
-    borderRadius: 12,
+  skeleton: {
+    height: 52,
+    backgroundColor: '#F3F4F6',
+    borderRadius: 14,
     marginBottom: 8,
   },
   listRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
     paddingVertical: 14,
-    borderRadius: 14,
-    backgroundColor: `${colors.dark}05`,
-    borderWidth: 2,
-    borderColor: 'transparent',
-    marginBottom: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F3F4F6',
   },
-  listRowSelected: {
-    backgroundColor: `${colors.primary}10`,
-    borderColor: colors.primary,
+  iconCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#F9FAFB',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   listName: {
     flex: 1,
     fontFamily: 'Satoshi-Medium',
-    fontSize: 14,
-    color: colors.dark,
-    marginLeft: 12,
+    fontSize: 15,
+    color: '#29235C',
+    marginLeft: 14,
   },
-  createForm: {
-    marginTop: 8,
+  checkbox: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: '#D1D5DB',
+    backgroundColor: '#FFFFFF',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  createCard: {
+    marginTop: 12,
     padding: 16,
-    backgroundColor: `${colors.dark}05`,
-    borderRadius: 14,
+    backgroundColor: '#F9FAFB',
+    borderRadius: 16,
   },
   createInput: {
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: `${colors.dark}15`,
-    backgroundColor: colors.surface,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: '#E5E7EB',
     fontFamily: 'Satoshi-Medium',
     fontSize: 14,
-    color: colors.dark,
+    color: '#29235C',
   },
-  iconGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginTop: 12,
-  },
-  iconOption: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: colors.surface,
+  iconPickerItem: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 8,
-    marginBottom: 8,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
   },
-  iconOptionSelected: {
-    backgroundColor: `${colors.primary}15`,
-    borderWidth: 2,
-    borderColor: colors.primary,
+  iconPickerItemActive: {
+    backgroundColor: 'rgba(251,53,14,0.06)',
+    borderColor: '#FB350E',
   },
   createActions: {
     flexDirection: 'row',
-    marginTop: 12,
+    justifyContent: 'flex-end',
+    marginTop: 14,
   },
   cancelBtn: {
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 10,
     marginRight: 8,
   },
-  cancelBtnText: {
+  cancelText: {
     fontFamily: 'Satoshi-Medium',
     fontSize: 14,
-    color: colors.muted,
+    color: '#9CA3AF',
   },
   createBtn: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 10,
-    backgroundColor: colors.accent,
-  },
-  createBtnDisabled: {
-    opacity: 0.5,
+    backgroundColor: '#FB350E',
   },
   createBtnText: {
     fontFamily: 'Satoshi-Bold',
     fontSize: 14,
-    color: '#fff',
+    color: '#FFFFFF',
   },
-  addListBtn: {
+  newListBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
     paddingVertical: 14,
-    borderRadius: 14,
-    borderWidth: 2,
-    borderStyle: 'dashed',
-    borderColor: `${colors.dark}20`,
     marginTop: 4,
   },
-  addListText: {
-    fontFamily: 'Satoshi-Medium',
-    fontSize: 14,
-    color: colors.muted,
-    marginLeft: 12,
-  },
-  saveBtn: {
-    marginHorizontal: 20,
-    marginTop: 16,
-    paddingVertical: 14,
-    borderRadius: 12,
-    backgroundColor: colors.primary,
+  newListIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(251,53,14,0.06)',
+    justifyContent: 'center',
     alignItems: 'center',
   },
-  saveBtnDisabled: {
-    opacity: 0.5,
+  newListText: {
+    fontFamily: 'Satoshi-Medium',
+    fontSize: 15,
+    color: '#FB350E',
+    marginLeft: 14,
+  },
+  saveBtn: {
+    paddingVertical: 15,
+    borderRadius: 14,
+    backgroundColor: '#FB350E',
+    alignItems: 'center',
   },
   saveBtnText: {
     fontFamily: 'Satoshi-Bold',
     fontSize: 15,
-    color: '#fff',
+    color: '#FFFFFF',
   },
 });

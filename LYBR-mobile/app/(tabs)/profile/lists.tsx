@@ -8,6 +8,7 @@ import {
   RefreshControl,
   Alert,
   StyleSheet,
+  TextInput,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -49,6 +50,9 @@ const ICON_MAP: Record<string, typeof Heart> = Object.fromEntries(
 export default function MyListsScreen() {
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
+  const [showCreate, setShowCreate] = useState(false);
+  const [newListName, setNewListName] = useState('');
+  const [newListIcon, setNewListIcon] = useState('Heart');
 
   const { data: lists = [], isLoading, refetch } = useQuery({
     queryKey: ['lists'],
@@ -58,6 +62,16 @@ export default function MyListsScreen() {
   const deleteMutation = useMutation({
     mutationFn: (listId: string) => deleteList(listId),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['lists'] });
+    },
+  });
+
+  const createMutation = useMutation({
+    mutationFn: () => createList({ name: newListName, icon: newListIcon }),
+    onSuccess: () => {
+      setShowCreate(false);
+      setNewListName('');
+      setNewListIcon('Heart');
       queryClient.invalidateQueries({ queryKey: ['lists'] });
     },
   });
@@ -85,7 +99,7 @@ export default function MyListsScreen() {
 
     return (
       <Pressable
-        onPress={() => router.push({ pathname: '/(tabs)/profile/list-detail', params: { listId: item.id, listName: item.name } })}
+        onPress={() => router.push({ pathname: '/(tabs)/profile/list-detail', params: { listId: item.id, listName: item.name, listIcon: item.icon || 'Heart', isDefault: String(!!item.isDefault) } })}
         onLongPress={() => !item.isDefault && handleDelete(item)}
         style={styles.listCard}
       >
@@ -127,8 +141,72 @@ export default function MyListsScreen() {
           <ArrowLeft size={20} color={colors.dark} />
         </Pressable>
         <Text style={styles.headerTitle}>Mes listes</Text>
-        <View style={{ width: 20 }} />
+        <Pressable
+          onPress={() => setShowCreate(!showCreate)}
+          hitSlop={10}
+          style={{
+            width: 32,
+            height: 32,
+            borderRadius: 16,
+            backgroundColor: showCreate ? `${colors.primary}15` : `${colors.dark}08`,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        >
+          <Plus size={16} color={showCreate ? colors.primary : colors.dark} />
+        </Pressable>
       </View>
+
+      {/* Create List Form */}
+      {showCreate && (
+        <View style={styles.createForm}>
+          <TextInput
+            value={newListName}
+            onChangeText={setNewListName}
+            placeholder="Nom de la liste"
+            placeholderTextColor={colors.muted}
+            style={styles.createInput}
+            maxLength={50}
+            autoFocus
+            returnKeyType="done"
+            onSubmitEditing={() => newListName.trim() && createMutation.mutate()}
+          />
+          <View style={styles.iconGrid}>
+            {ICON_OPTIONS.map(({ name, Component }) => (
+              <Pressable
+                key={name}
+                onPress={() => setNewListIcon(name)}
+                style={[
+                  styles.iconOption,
+                  newListIcon === name && styles.iconOptionSelected,
+                ]}
+              >
+                <Component size={16} color={newListIcon === name ? colors.primary : `${colors.dark}B3`} />
+              </Pressable>
+            ))}
+          </View>
+          <View style={{ flexDirection: 'row', marginTop: 12 }}>
+            <Pressable
+              onPress={() => { setShowCreate(false); setNewListName(''); }}
+              style={styles.cancelBtn}
+            >
+              <Text style={styles.cancelBtnText}>Annuler</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => createMutation.mutate()}
+              disabled={!newListName.trim() || createMutation.isPending}
+              style={[
+                styles.createBtn,
+                (!newListName.trim() || createMutation.isPending) && styles.createBtnDisabled,
+              ]}
+            >
+              <Text style={styles.createBtnText}>
+                {createMutation.isPending ? '...' : 'Créer'}
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      )}
 
       {isLoading ? (
         <View style={{ padding: 20 }}>
@@ -257,5 +335,70 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.muted,
     textAlign: 'center',
+  },
+  createForm: {
+    marginHorizontal: 20,
+    marginBottom: 16,
+    padding: 16,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  createInput: {
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: `${colors.dark}15`,
+    backgroundColor: colors.background,
+    fontFamily: 'Satoshi-Medium',
+    fontSize: 14,
+    color: colors.dark,
+  },
+  iconGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginTop: 12,
+  },
+  iconOption: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: colors.background,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 8,
+    marginBottom: 8,
+  },
+  iconOptionSelected: {
+    backgroundColor: `${colors.primary}15`,
+    borderWidth: 2,
+    borderColor: colors.primary,
+  },
+  cancelBtn: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 10,
+    marginRight: 8,
+  },
+  cancelBtnText: {
+    fontFamily: 'Satoshi-Medium',
+    fontSize: 14,
+    color: colors.muted,
+  },
+  createBtn: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 10,
+    backgroundColor: colors.accent,
+  },
+  createBtnDisabled: {
+    opacity: 0.5,
+  },
+  createBtnText: {
+    fontFamily: 'Satoshi-Bold',
+    fontSize: 14,
+    color: '#fff',
   },
 });

@@ -26,6 +26,7 @@ import { addRecentlyViewedStudio } from '../../../src/services/searchStorage';
 import { useFavorites } from '../../../src/hooks/useFavorites';
 import FavoriteButton from '../../../src/components/FavoriteButton';
 import SaveToListBottomSheet from '../../../src/components/SaveToListBottomSheet';
+import { getIconComponent } from '../../../src/components/listIcons';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const FEATURED_CARD_WIDTH = SCREEN_WIDTH * 0.42;
@@ -69,7 +70,7 @@ function getStudioCity(studio: StudioWithSlots): string {
 }
 
 // Featured Studio Card - Compact Square Design for Carousel
-function FeaturedStudioCard({ studio, onPress, isFavorited, onToggleFavorite, onSaveToList }: { studio: StudioWithSlots; onPress: () => void; isFavorited?: boolean; onToggleFavorite?: (id: string) => void; onSaveToList?: (id: string) => void }) {
+function FeaturedStudioCard({ studio, onPress, isFavorited, onToggleFavorite, onSaveToList, listIconComponent, onRemoveFromList }: { studio: StudioWithSlots; onPress: () => void; isFavorited?: boolean; onToggleFavorite?: (id: string) => void; onSaveToList?: (id: string) => void; listIconComponent?: React.ComponentType<{ size: number; color: string }>; onRemoveFromList?: () => void }) {
   const slotsCount = getAvailableSlotsCount(studio);
   const imageUrl = getStudioImage(studio);
   const city = getStudioCity(studio);
@@ -142,6 +143,8 @@ function FeaturedStudioCard({ studio, onPress, isFavorited, onToggleFavorite, on
               onToggle={() => onToggleFavorite(studio.id)}
               onLongPress={() => onSaveToList?.(studio.id)}
               size={28}
+              listIconComponent={listIconComponent}
+              onRemoveFromList={onRemoveFromList}
             />
           </View>
         )}
@@ -237,13 +240,11 @@ function FeaturedStudioCard({ studio, onPress, isFavorited, onToggleFavorite, on
 }
 
 // Other Studios Card - Horizontal card with image left, content right
-function OtherStudioCard({ studio, onPress, isFavorited, onToggleFavorite, onSaveToList }: { studio: StudioWithSlots; onPress: () => void; isFavorited?: boolean; onToggleFavorite?: (id: string) => void; onSaveToList?: (id: string) => void }) {
+function OtherStudioCard({ studio, onPress, isFavorited, onToggleFavorite, onSaveToList, listIconComponent, onRemoveFromList }: { studio: StudioWithSlots; onPress: () => void; isFavorited?: boolean; onToggleFavorite?: (id: string) => void; onSaveToList?: (id: string) => void; listIconComponent?: React.ComponentType<{ size: number; color: string }>; onRemoveFromList?: () => void }) {
   const imageUrl = getStudioImage(studio);
   const city = getStudioCity(studio);
   const rating = studio.rating ?? 0;
   const price = studio.priceHour ?? 0;
-  const slotsCount = getAvailableSlotsCount(studio);
-
   return (
     <Pressable
       onPress={onPress}
@@ -275,60 +276,53 @@ function OtherStudioCard({ studio, onPress, isFavorited, onToggleFavorite, onSav
             <Text style={{ fontSize: 36 }}>🎵</Text>
           </View>
         )}
-        {onToggleFavorite && (
-          <View style={{ position: 'absolute', top: 6, right: 6 }}>
-            <FavoriteButton
-              isFavorited={!!isFavorited}
-              onToggle={() => onToggleFavorite(studio.id)}
-              onLongPress={() => onSaveToList?.(studio.id)}
-              size={26}
-            />
-          </View>
-        )}
       </View>
+
+      {/* Favorite icon - top right of card */}
+      {onToggleFavorite && (
+        <View style={{ position: 'absolute', top: 8, right: 8, zIndex: 2 }}>
+          <FavoriteButton
+            isFavorited={!!isFavorited}
+            onToggle={() => onToggleFavorite(studio.id)}
+            onLongPress={() => onSaveToList?.(studio.id)}
+            size={30}
+            listIconComponent={listIconComponent}
+            onRemoveFromList={onRemoveFromList}
+            noShadow
+          />
+        </View>
+      )}
 
       {/* Content - Right side */}
       <View style={{ flex: 1, marginLeft: 14, justifyContent: 'space-between', paddingVertical: 4 }}>
-        
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <View style={{ flex: 1, paddingRight: 8 }}>
+
+        <View style={{ flex: 1, paddingRight: 28 }}>
+          <Text
+            style={{
+              fontFamily: 'Satoshi-Bold',
+              fontSize: 18,
+              color: colors.dark,
+              marginBottom: 4,
+            }}
+            numberOfLines={2}
+          >
+            {studio.name}
+          </Text>
+
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <LocationDot size={12} color={colors.muted} />
             <Text
               style={{
-                fontFamily: 'Satoshi-Bold',
-                fontSize: 18,
-                color: colors.dark,
-                marginBottom: 4,
+                fontFamily: 'Satoshi-Medium',
+                fontSize: 13,
+                color: colors.muted,
+                marginLeft: 5,
               }}
-              numberOfLines={2}
+              numberOfLines={1}
             >
-              {studio.name}
+              {city}
             </Text>
-            
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <LocationDot size={12} color={colors.muted} />
-              <Text
-                style={{
-                  fontFamily: 'Satoshi-Medium',
-                  fontSize: 13,
-                  color: colors.muted,
-                  marginLeft: 5,
-                }}
-                numberOfLines={1}
-              >
-                {city}
-              </Text>
-            </View>
           </View>
-
-          {/* Rating Top Right */}
-          {rating > 0 && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: `${colors.warning}15`, paddingHorizontal: 6, paddingVertical: 4, borderRadius: 8 }}>
-              <Star size={11} color={colors.warning} />
-              <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 12, color: colors.dark, marginLeft: 4 }}>
-                {rating.toFixed(1)}
-              </Text>
-            </View>
-          )}
         </View>
 
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
@@ -336,12 +330,13 @@ function OtherStudioCard({ studio, onPress, isFavorited, onToggleFavorite, onSav
           <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 18, color: colors.dark }}>
             {price} €<Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 13, color: colors.muted }}>/h</Text>
           </Text>
-          
-          {/* Slots Bottom Right */}
-          {slotsCount > 0 && (
-            <View style={{ backgroundColor: `${colors.success}15`, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 }}>
-              <Text style={{ color: colors.success, fontSize: 11, fontFamily: 'Satoshi-Bold' }}>
-                {slotsCount} dispo
+
+          {/* Rating Bottom Right */}
+          {rating > 0 && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: `${colors.warning}15`, paddingHorizontal: 6, paddingVertical: 4, borderRadius: 8 }}>
+              <Star size={11} color={colors.warning} />
+              <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 12, color: colors.dark, marginLeft: 4 }}>
+                {rating.toFixed(1)}
               </Text>
             </View>
           )}
@@ -597,7 +592,7 @@ export default function DiscoverScreen() {
   const cities = filterOptions?.cities ?? [];
 
   const studioIds = useMemo(() => studioList.map((s) => s.id), [studioList]);
-  const { isFavorited, toggleFavorite } = useFavorites(studioIds);
+  const { isFavorited, toggleFavorite, getListIcon, removeFromList } = useFavorites(studioIds);
 
   // Featured: only rated studios, sorted by rating (top 4)
   const ratedStudios = studioList
@@ -879,6 +874,8 @@ export default function DiscoverScreen() {
                     isFavorited={isFavorited(studio.id)}
                     onToggleFavorite={toggleFavorite}
                     onSaveToList={setSaveToListStudioId}
+                    listIconComponent={getIconComponent(getListIcon(studio.id)) ?? undefined}
+                    onRemoveFromList={() => removeFromList(studio.id)}
                   />
                 ))}
               </ScrollView>
@@ -926,6 +923,8 @@ export default function DiscoverScreen() {
                     isFavorited={isFavorited(studio.id)}
                     onToggleFavorite={toggleFavorite}
                     onSaveToList={setSaveToListStudioId}
+                    listIconComponent={getIconComponent(getListIcon(studio.id)) ?? undefined}
+                    onRemoveFromList={() => removeFromList(studio.id)}
                   />
                 ))}
               </View>
@@ -973,6 +972,8 @@ export default function DiscoverScreen() {
                     isFavorited={isFavorited(studio.id)}
                     onToggleFavorite={toggleFavorite}
                     onSaveToList={setSaveToListStudioId}
+                    listIconComponent={getIconComponent(getListIcon(studio.id)) ?? undefined}
+                    onRemoveFromList={() => removeFromList(studio.id)}
                   />
                 ))}
               </View>

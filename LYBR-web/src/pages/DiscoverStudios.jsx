@@ -10,6 +10,7 @@ import { apiClient } from '../lib/apiClient';
 import { StudioCardSkeleton } from '../components/ui';
 import { useFilterParams } from '../hooks/useFilterParams';
 import { useFavorites } from '../hooks/useFavorites';
+import { useAuth } from '../context/AuthContext';
 import mapBg from '../assets/map.jpg';
 
 const fetchStudios = async (filters) => {
@@ -31,6 +32,7 @@ const fetchStudios = async (filters) => {
 
 function DiscoverStudios() {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const [filters, setFilters] = useFilterParams();
   const [saveToListStudioId, setSaveToListStudioId] = useState(null);
@@ -158,11 +160,11 @@ function DiscoverStudios() {
               <StudioCard
                 key={studio.id}
                 studio={studio}
-                isFavorited={isFavorited(studio.id)}
-                listIcon={getListIcon(studio.id)}
-                onToggleFavorite={toggleFavorite}
-                onRemoveFromList={removeFromList}
-                onSaveToList={setSaveToListStudioId}
+                isFavorited={user ? isFavorited(studio.id) : false}
+                listIcon={user ? getListIcon(studio.id) : null}
+                onToggleFavorite={user ? toggleFavorite : null}
+                onRemoveFromList={user ? removeFromList : null}
+                onSaveToList={user ? setSaveToListStudioId : null}
                 className={`animate-fade-up delay-${Math.min(index + 1, 5)}`}
               />
             ))}
@@ -170,11 +172,13 @@ function DiscoverStudios() {
         </>
       )}
 
-      <SaveToListModal
-        isOpen={!!saveToListStudioId}
-        onClose={() => setSaveToListStudioId(null)}
-        studioId={saveToListStudioId}
-      />
+      {user && (
+        <SaveToListModal
+          isOpen={!!saveToListStudioId}
+          onClose={() => setSaveToListStudioId(null)}
+          studioId={saveToListStudioId}
+        />
+      )}
     </section>
   );
 }

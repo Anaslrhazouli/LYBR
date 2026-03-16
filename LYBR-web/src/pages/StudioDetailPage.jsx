@@ -129,27 +129,30 @@ function StudioDetailPage() {
               <Pen className="w-4 h-4 text-dark group-hover:text-primary transition-colors" />
             </button>
           )}
-          <FavoriteButton
-            isFavorited={isFavorited(studioId)}
-            onToggle={() => toggleFavorite(studioId)}
-            onSaveToList={() => setSaveToListOpen(true)}
-            size="md"
-          />
-          {/* List icons — clickable to remove from that list */}
-          {getLists(studioId).filter((l) => !l.isDefault).map((list) => {
-            const ListIcon = ICON_MAP[list.icon] || Heart;
-            return (
-              <button
-                key={list.id}
-                type="button"
-                onClick={() => removeListItem(studioId, list.id, list.name)}
-                className="w-9 h-9 rounded-lg bg-white/92 backdrop-blur-sm shadow-sm flex items-center justify-center hover:bg-white hover:shadow-md active:scale-90 transition-all"
-                title={list.name}
-              >
-                <ListIcon className="w-4 h-4 text-primary" />
-              </button>
-            );
-          })}
+          {user && (
+            <>
+              <FavoriteButton
+                isFavorited={isFavorited(studioId)}
+                onToggle={() => toggleFavorite(studioId)}
+                onSaveToList={() => setSaveToListOpen(true)}
+                size="md"
+              />
+              {getLists(studioId).filter((l) => !l.isDefault).map((list) => {
+                const ListIcon = ICON_MAP[list.icon] || Heart;
+                return (
+                  <button
+                    key={list.id}
+                    type="button"
+                    onClick={() => removeListItem(studioId, list.id, list.name)}
+                    className="w-9 h-9 rounded-lg bg-white/92 backdrop-blur-sm shadow-sm flex items-center justify-center hover:bg-white hover:shadow-md active:scale-90 transition-all"
+                    title={list.name}
+                  >
+                    <ListIcon className="w-4 h-4 text-primary" />
+                  </button>
+                );
+              })}
+            </>
+          )}
         </div>
 
         {/* Studio name overlay at bottom */}
@@ -329,11 +332,13 @@ function StudioDetailPage() {
       {/* Host tools */}
       {isHostOwner && <SlotManager studioId={studioId} />}
 
-      <SaveToListModal
-        isOpen={saveToListOpen}
-        onClose={() => setSaveToListOpen(false)}
-        studioId={studioId}
-      />
+      {user && (
+        <SaveToListModal
+          isOpen={saveToListOpen}
+          onClose={() => setSaveToListOpen(false)}
+          studioId={studioId}
+        />
+      )}
 
       {/* Image Lightbox Modal */}
       {lightboxIndex !== null && studio.images?.length > 0 && (

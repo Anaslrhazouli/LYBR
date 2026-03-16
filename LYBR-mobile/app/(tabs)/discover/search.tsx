@@ -29,6 +29,10 @@ import {
   Filter,
   MusicNote,
 } from '../../../src/components/icons';
+import { useFavorites } from '../../../src/hooks/useFavorites';
+import FavoriteButton from '../../../src/components/FavoriteButton';
+import SaveToListBottomSheet from '../../../src/components/SaveToListBottomSheet';
+import { getIconComponent } from '../../../src/components/listIcons';
 import {
   getRecentSearches,
   addRecentSearch,
@@ -79,10 +83,20 @@ function ResultCard({
   studio,
   onPress,
   index,
+  isFavorited,
+  onToggleFavorite,
+  onSaveToList,
+  listIconComponent,
+  onRemoveFromList,
 }: {
   studio: StudioResult;
   onPress: () => void;
   index: number;
+  isFavorited?: boolean;
+  onToggleFavorite?: (id: string) => void;
+  onSaveToList?: (id: string) => void;
+  listIconComponent?: React.ComponentType<{ size: number; color: string }>;
+  onRemoveFromList?: () => void;
 }) {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
@@ -190,34 +204,44 @@ function ResultCard({
             </View>
           )}
 
-          {/* Rating badge */}
-          {rating > 0 && (
-            <View
-              style={{
-                position: 'absolute',
-                top: 14,
-                right: 14,
-                flexDirection: 'row',
-                alignItems: 'center',
-                backgroundColor: 'rgba(255,255,255,0.92)',
-                paddingHorizontal: 9,
-                paddingVertical: 5,
-                borderRadius: 20,
-              }}
-            >
-              <Star size={11} color={colors.warning} />
-              <Text
+          {/* Top right: favorite + rating */}
+          <View style={{ position: 'absolute', top: 10, right: 10, alignItems: 'flex-end' }}>
+            {onToggleFavorite && (
+              <FavoriteButton
+                isFavorited={!!isFavorited}
+                onToggle={() => onToggleFavorite(studio.id)}
+                onLongPress={() => onSaveToList?.(studio.id)}
+                size={30}
+                listIconComponent={listIconComponent}
+                onRemoveFromList={onRemoveFromList}
+              />
+            )}
+            {rating > 0 && (
+              <View
                 style={{
-                  fontFamily: 'Satoshi-Bold',
-                  fontSize: 12,
-                  color: colors.dark,
-                  marginLeft: 4,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  backgroundColor: 'rgba(255,255,255,0.92)',
+                  paddingHorizontal: 9,
+                  paddingVertical: 5,
+                  borderRadius: 20,
+                  marginTop: 6,
                 }}
               >
-                {rating.toFixed(1)}
-              </Text>
-            </View>
-          )}
+                <Star size={11} color={colors.warning} />
+                <Text
+                  style={{
+                    fontFamily: 'Satoshi-Bold',
+                    fontSize: 12,
+                    color: colors.dark,
+                    marginLeft: 4,
+                  }}
+                >
+                  {rating.toFixed(1)}
+                </Text>
+              </View>
+            )}
+          </View>
 
           {/* Name + city on image */}
           <View
@@ -504,6 +528,7 @@ export default function SearchScreen() {
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [recentlyViewed, setRecentlyViewed] = useState<RecentlyViewedStudio[]>([]);
   const [showFilterModal, setShowFilterModal] = useState(false);
+  const [saveToListStudioId, setSaveToListStudioId] = useState<string | null>(null);
 
   // Filters
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
@@ -604,6 +629,9 @@ export default function SearchScreen() {
     }
     return list;
   }, [searchResults, minRating]);
+
+  const studioIds = useMemo(() => (filteredResults ?? []).map((s) => s.id), [filteredResults]);
+  const { isFavorited, toggleFavorite, getListIcon, removeFromList } = useFavorites(studioIds);
 
   const hasResults = !!debouncedQuery.trim();
   const cities = filterOptions?.cities ?? [];
@@ -875,6 +903,11 @@ export default function SearchScreen() {
                 studio={studio}
                 onPress={() => handleStudioPress(studio.id)}
                 index={index}
+                isFavorited={isFavorited(studio.id)}
+                onToggleFavorite={toggleFavorite}
+                onSaveToList={setSaveToListStudioId}
+                listIconComponent={getIconComponent(getListIcon(studio.id)) ?? undefined}
+                onRemoveFromList={() => removeFromList(studio.id)}
               />
             ))
           )}
@@ -986,6 +1019,12 @@ export default function SearchScreen() {
           )}
         </ScrollView>
       )}
+
+      <SaveToListBottomSheet
+        visible={!!saveToListStudioId}
+        onClose={() => setSaveToListStudioId(null)}
+        studioId={saveToListStudioId}
+      />
 
       {/* Filter Modal */}
       <FilterModal

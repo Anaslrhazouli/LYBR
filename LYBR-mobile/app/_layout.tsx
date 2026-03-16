@@ -11,6 +11,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useAuthStore } from '../src/stores/authStore';
 import { colors } from '../src/theme';
 import { Logo } from '../src/components/ui/Logo';
+import Toast from '../src/components/Toast';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -65,6 +66,7 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="(host)" options={{ headerShown: false }} />
         </Stack>
+        <Toast />
       </QueryClientProvider>
     </SafeAreaProvider>
   );

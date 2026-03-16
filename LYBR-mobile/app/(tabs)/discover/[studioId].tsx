@@ -14,6 +14,8 @@ import {
   Animated,
   Share,
   Alert,
+  StyleSheet,
+  TouchableOpacity,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -48,14 +50,19 @@ import {
   Phone,
   Share as ShareIcon,
   Heart,
+  HeartFilled,
+  HeartOutline,
+  Plus,
   LinkIcon,
   CircleExclamation,
+  ChevronRight,
 } from '../../../src/components/icons';
 import { BookingModal } from '../../../src/components/BookingModal';
 import { useFavorites } from '../../../src/hooks/useFavorites';
 import FavoriteButton from '../../../src/components/FavoriteButton';
 import SaveToListBottomSheet from '../../../src/components/SaveToListBottomSheet';
 import { addRecentlyViewedStudio } from '../../../src/services/searchStorage';
+import { getIconComponent } from '../../../src/components/listIcons';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 const IMAGE_HEIGHT = SCREEN_WIDTH;
@@ -873,10 +880,24 @@ export default function StudioDetailScreen() {
   const [showPhoneTooltip, setShowPhoneTooltip] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [saveToListVisible, setSaveToListVisible] = useState(false);
+  const pendingActionRef = useRef<'share' | 'list' | null>(null);
   const phoneTooltipTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Run pending action after modal closes
+  useEffect(() => {
+    if (!showMoreMenu && pendingActionRef.current) {
+      const action = pendingActionRef.current;
+      pendingActionRef.current = null;
+      const timer = setTimeout(() => {
+        if (action === 'share') handleShare();
+        else if (action === 'list') setSaveToListVisible(true);
+      }, 300);
+      return () => clearTimeout(timer);
+    }
+  }, [showMoreMenu]);
   const tooltipAnim = useRef(new Animated.Value(0)).current;
 
-  const { isFavorited, toggleFavorite } = useFavorites(studioId ? [studioId] : []);
+  const { isFavorited, toggleFavorite, getLists } = useFavorites(studioId ? [studioId] : []);
 
   const { data: studio, isLoading, isError, refetch } = useQuery({
     queryKey: ['studio', studioId],
@@ -1008,13 +1029,14 @@ export default function StudioDetailScreen() {
   };
 
   const handleShare = async () => {
-    setShowMoreMenu(false);
     if (!studio) return;
     const city = studio.address?.city ?? '';
     const price = studio.priceHour ?? 0;
+    const url = `https://lybr.up.railway.app/studios/${studioId}`;
     try {
       await Share.share({
-        message: `${studio.name} — Studio d'enregistrement${city ? ` à ${city}` : ''} • ${price} €/h\n\nDécouvre ce studio sur LYBR !`,
+        message: `${studio.name} — Studio d'enregistrement${city ? ` à ${city}` : ''} • ${price} €/h\n\nDécouvre ce studio sur LYBR !\n${url}`,
+        url,
       });
     } catch {}
   };
@@ -1192,6 +1214,53 @@ export default function StudioDetailScreen() {
             <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 22, color: colors.dark }}>
               {studio.name}
             </Text>
+
+            {/* ===== Saved lists ===== */}
+            {studioId && getLists(studioId).length > 0 && (() => {
+              const allLists = getLists(studioId);
+              const sorted = [...allLists].sort((a, b) => (a.isDefault === b.isDefault ? 0 : a.isDefault ? -1 : 1));
+              return (
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={() => setSaveToListVisible(true)}
+                  style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 10 }}
+                >
+                  {sorted.map((list) => {
+                    const isFav = list.isDefault;
+                    const IconComp = isFav ? HeartFilled : (getIconComponent(list.icon) || Heart);
+                    return (
+                      <View
+                        key={list.id}
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          backgroundColor: isFav ? 'rgba(251,53,14,0.07)' : '#F3F4F6',
+                          paddingHorizontal: 10,
+                          paddingVertical: 6,
+                          borderRadius: 10,
+                          marginRight: 8,
+                          marginBottom: 6,
+                          borderWidth: 1,
+                          borderColor: isFav ? 'rgba(251,53,14,0.15)' : '#E5E7EB',
+                        }}
+                      >
+                        <IconComp size={12} color={isFav ? '#FB350E' : '#29235C'} />
+                        <Text
+                          style={{
+                            fontFamily: 'Satoshi-Medium',
+                            fontSize: 12,
+                            color: isFav ? '#FB350E' : '#29235C',
+                            marginLeft: 6,
+                          }}
+                        >
+                          {list.name}
+                        </Text>
+                      </View>
+                    );
+                  })}
+                </TouchableOpacity>
+              );
+            })()}
 
             {/* Location + Rating + Phone */}
             <View
@@ -1735,148 +1804,109 @@ export default function StudioDetailScreen() {
       </View>
 
       {/* ===== More Menu (3-dots) ===== */}
-      <Modal visible={showMoreMenu} animationType="fade" transparent>
-        <Pressable
-          style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}
-          onPress={() => setShowMoreMenu(false)}
-        >
-          <Pressable
+      <Modal
+        visible={showMoreMenu}
+        animationType="none"
+        transparent
+        onRequestClose={() => setShowMoreMenu(false)}
+      >
+        <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+          <TouchableOpacity
+            activeOpacity={1}
+            style={{ ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.4)' }}
+            onPress={() => setShowMoreMenu(false)}
+          />
+          <View
             style={{
               backgroundColor: '#FFFFFF',
               borderTopLeftRadius: 20,
               borderTopRightRadius: 20,
-              paddingTop: 12,
-              paddingBottom: insets.bottom > 0 ? insets.bottom : 24,
+              paddingTop: 14,
+              paddingBottom: insets.bottom > 0 ? insets.bottom + 12 : 28,
+              paddingHorizontal: 24,
             }}
           >
             {/* Handle */}
-            <View style={{ alignItems: 'center', marginBottom: 8 }}>
-              <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border }} />
+            <View style={{ alignItems: 'center', marginBottom: 20 }}>
+              <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: '#E5E7EB' }} />
             </View>
 
-            {/* Share */}
-            <Pressable
-              onPress={handleShare}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                paddingHorizontal: 24,
-                paddingVertical: 16,
-                gap: 16,
-              }}
-            >
-              <View style={{
-                width: 40, height: 40, borderRadius: 20,
-                backgroundColor: `${colors.primary}10`,
-                justifyContent: 'center', alignItems: 'center',
-              }}>
-                <ShareIcon size={18} color={colors.primary} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.dark }}>
-                  Partager le studio
-                </Text>
-                <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 12, color: colors.muted, marginTop: 1 }}>
-                  Envoyer à un ami
-                </Text>
-              </View>
-            </Pressable>
+            {/* 3 action buttons in a row */}
+            <View style={{ flexDirection: 'row', justifyContent: 'space-around', alignItems: 'flex-start' }}>
 
-            {/* Copy Address */}
-            <Pressable
-              onPress={handleCopyAddress}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                paddingHorizontal: 24,
-                paddingVertical: 16,
-                gap: 16,
-              }}
-            >
-              <View style={{
-                width: 40, height: 40, borderRadius: 20,
-                backgroundColor: `${LINK_COLOR}10`,
-                justifyContent: 'center', alignItems: 'center',
-              }}>
-                <LinkIcon size={18} color={LINK_COLOR} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.dark }}>
-                  Copier l'adresse
+              {/* Favorite */}
+              <TouchableOpacity
+                activeOpacity={0.6}
+                onPress={() => {
+                  if (studioId) toggleFavorite(studioId);
+                  setShowMoreMenu(false);
+                }}
+                style={{ alignItems: 'center', width: 80 }}
+              >
+                <View style={{
+                  width: 52, height: 52, borderRadius: 26,
+                  backgroundColor: isFavorited(studioId ?? '') ? 'rgba(251,53,14,0.1)' : '#F3F4F6',
+                  justifyContent: 'center', alignItems: 'center',
+                  marginBottom: 8,
+                }}>
+                  {isFavorited(studioId ?? '') ? (
+                    <HeartFilled size={22} color="#FB350E" />
+                  ) : (
+                    <HeartOutline size={22} color="#FB350E" />
+                  )}
+                </View>
+                <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 12, color: '#FB350E', textAlign: 'center' }}>
+                  {isFavorited(studioId ?? '') ? 'Retirer' : 'Favori'}
                 </Text>
-                <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 12, color: colors.muted, marginTop: 1 }}>
-                  {studio?.address?.city ?? 'Adresse du studio'}
-                </Text>
-              </View>
-            </Pressable>
+              </TouchableOpacity>
 
-            {/* Favorite */}
-            <Pressable
-              onPress={() => {
-                if (studioId) toggleFavorite(studioId);
-                setShowMoreMenu(false);
-              }}
-              onLongPress={() => {
-                setSaveToListVisible(true);
-                setShowMoreMenu(false);
-              }}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                paddingHorizontal: 24,
-                paddingVertical: 16,
-              }}
-            >
-              <View style={{
-                width: 40, height: 40, borderRadius: 20,
-                backgroundColor: isFavorited(studioId ?? '') ? `${colors.accent}15` : `${colors.muted}10`,
-                justifyContent: 'center', alignItems: 'center',
-              }}>
-                {isFavorited(studioId ?? '') ? (
-                  <Heart size={18} color={colors.accent} />
-                ) : (
-                  <Heart size={18} color={colors.muted} />
-                )}
-              </View>
-              <View style={{ flex: 1, marginLeft: 16 }}>
-                <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.dark }}>
-                  {isFavorited(studioId ?? '') ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+              {/* Add to List */}
+              <TouchableOpacity
+                activeOpacity={0.6}
+                onPress={() => {
+                  pendingActionRef.current = 'list';
+                  setShowMoreMenu(false);
+                }}
+                style={{ alignItems: 'center', width: 80 }}
+              >
+                <View style={{
+                  width: 52, height: 52, borderRadius: 26,
+                  backgroundColor: '#F3F4F6',
+                  justifyContent: 'center', alignItems: 'center',
+                  marginBottom: 8,
+                }}>
+                  <Plus size={20} color="#29235C" />
+                </View>
+                <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 12, color: '#29235C', textAlign: 'center' }}>
+                  Liste
                 </Text>
-                <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 12, color: colors.muted, marginTop: 1 }}>
-                  Appui long pour choisir une liste
-                </Text>
-              </View>
-            </Pressable>
+              </TouchableOpacity>
 
-            {/* Report */}
-            <Pressable
-              onPress={() => setShowMoreMenu(false)}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                paddingHorizontal: 24,
-                paddingVertical: 16,
-                gap: 16,
-              }}
-            >
-              <View style={{
-                width: 40, height: 40, borderRadius: 20,
-                backgroundColor: `${colors.muted}10`,
-                justifyContent: 'center', alignItems: 'center',
-              }}>
-                <CircleExclamation size={18} color={colors.muted} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontFamily: 'Satoshi-Bold', fontSize: 15, color: colors.dark }}>
-                  Signaler un problème
+              {/* Share */}
+              <TouchableOpacity
+                activeOpacity={0.6}
+                onPress={() => {
+                  pendingActionRef.current = 'share';
+                  setShowMoreMenu(false);
+                }}
+                style={{ alignItems: 'center', width: 80 }}
+              >
+                <View style={{
+                  width: 52, height: 52, borderRadius: 26,
+                  backgroundColor: '#F3F4F6',
+                  justifyContent: 'center', alignItems: 'center',
+                  marginBottom: 8,
+                }}>
+                  <ShareIcon size={20} color="#29235C" />
+                </View>
+                <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 12, color: '#29235C', textAlign: 'center' }}>
+                  Partager
                 </Text>
-                <Text style={{ fontFamily: 'Satoshi-Medium', fontSize: 12, color: colors.muted, marginTop: 1 }}>
-                  Contenu inapproprié ou incorrect
-                </Text>
-              </View>
-            </Pressable>
-          </Pressable>
-        </Pressable>
+              </TouchableOpacity>
+
+            </View>
+          </View>
+        </View>
       </Modal>
 
       {/* ===== Facilities Modal ===== */}

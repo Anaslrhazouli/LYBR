@@ -7,22 +7,31 @@ import {
   Image,
   RefreshControl,
   StyleSheet,
+  TextInput,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
-import { getListStudios } from '../../../src/services/api/lists';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { queryClient } from '../../../src/services/queryClient';
+import { getListStudios, updateList, deleteList } from '../../../src/services/api/lists';
 import { useFavorites } from '../../../src/hooks/useFavorites';
 import FavoriteButton from '../../../src/components/FavoriteButton';
 import SaveToListBottomSheet from '../../../src/components/SaveToListBottomSheet';
 import { colors } from '../../../src/theme';
+import { useUIStore } from '../../../src/stores/uiStore';
 import {
   ArrowLeft,
   HeartOutline,
   Star,
   LocationDot,
+  Trash,
+  Pen,
+  Xmark,
+  Check,
 } from '../../../src/components/icons';
 import { Skeleton } from '../../../src/components/ui/Skeleton';
+import { LIST_ICON_OPTIONS, LIST_ICON_MAP } from '../../../src/components/listIcons';
 
 function getStudioCity(studio: any): string {
   if (studio.address?.city) return studio.address.city;
@@ -30,10 +39,21 @@ function getStudioCity(studio: any): string {
 }
 
 export default function ListDetailScreen() {
-  const { listId, listName } = useLocalSearchParams<{ listId: string; listName: string }>();
+  const { listId, listName: initialListName, listIcon: initialListIcon, isDefault: isDefaultParam } = useLocalSearchParams<{
+    listId: string;
+    listName: string;
+    listIcon?: string;
+    isDefault?: string;
+  }>();
   const router = useRouter();
+  const showToast = useUIStore((s) => s.showToast);
   const [refreshing, setRefreshing] = useState(false);
   const [saveToListStudioId, setSaveToListStudioId] = useState<string | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editName, setEditName] = useState(initialListName || '');
+  const [editIcon, setEditIcon] = useState(initialListIcon || 'Heart');
+
+  const isDefault = isDefaultParam === 'true';
 
   const { data: listData, isLoading, refetch } = useQuery({
     queryKey: ['list-studios', listId],
@@ -45,11 +65,55 @@ export default function ListDetailScreen() {
   const studioIds = useMemo(() => studios.map((s: any) => s.id), [studios]);
   const { isFavorited, toggleFavorite } = useFavorites(studioIds);
 
+  const updateMutation = useMutation({
+    mutationFn: () => updateList(listId!, { name: editName, icon: editIcon }),
+    onSuccess: () => {
+      setIsEditing(false);
+      showToast({ type: 'success', title: 'Liste mise à jour', duration: 2000 });
+      queryClient.invalidateQueries({ queryKey: ['lists'] });
+      queryClient.invalidateQueries({ queryKey: ['list-studios'] });
+      queryClient.invalidateQueries({ queryKey: ['favorites'] });
+      queryClient.invalidateQueries({ queryKey: ['studio-list-status'] });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: () => deleteList(listId!),
+    onSuccess: () => {
+      showToast({ type: 'success', title: 'Liste supprimée', duration: 2000 });
+      queryClient.invalidateQueries({ queryKey: ['lists'] });
+      queryClient.invalidateQueries({ queryKey: ['favorites'] });
+      queryClient.invalidateQueries({ queryKey: ['studio-list-status'] });
+      router.back();
+    },
+  });
+
+  const handleDelete = () => {
+    if (studios.length > 0) {
+      Alert.alert(
+        'Impossible de supprimer',
+        'Cette liste contient des studios. Retire-les avant de la supprimer.',
+        [{ text: 'OK' }]
+      );
+      return;
+    }
+    Alert.alert(
+      'Supprimer cette liste ?',
+      'Cette action est irréversible.',
+      [
+        { text: 'Annuler', style: 'cancel' },
+        { text: 'Supprimer', style: 'destructive', onPress: () => deleteMutation.mutate() },
+      ]
+    );
+  };
+
   const handleRefresh = async () => {
     setRefreshing(true);
     await refetch();
     setRefreshing(false);
   };
+
+  const displayName = isEditing ? editName : (initialListName || 'Liste');
 
   const renderStudio = ({ item: studio }: { item: any }) => {
     const imageUrl = studio.images?.[0] ?? null;
@@ -115,9 +179,78 @@ export default function ListDetailScreen() {
         <Pressable onPress={() => router.back()} hitSlop={10}>
           <ArrowLeft size={20} color={colors.dark} />
         </Pressable>
-        <Text style={styles.headerTitle} numberOfLines={1}>{listName || 'Liste'}</Text>
-        <View style={{ width: 20 }} />
+        <Text style={styles.headerTitle} numberOfLines={1}>{displayName}</Text>
+        {!isDefault ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Pressable
+              onPress={() => {
+                if (isEditing) {
+                  setIsEditing(false);
+                  setEditName(initialListName || '');
+                  setEditIcon(initialListIcon || 'Heart');
+                } else {
+                  setIsEditing(true);
+                }
+              }}
+              hitSlop={10}
+              style={styles.headerAction}
+            >
+              {isEditing ? (
+                <Xmark size={16} color={colors.muted} />
+              ) : (
+                <Pen size={16} color={colors.dark} />
+              )}
+            </Pressable>
+            <Pressable onPress={handleDelete} hitSlop={10} style={[styles.headerAction, { marginLeft: 8 }]}>
+              <Trash size={16} color={colors.error} />
+            </Pressable>
+          </View>
+        ) : (
+          <View style={{ width: 20 }} />
+        )}
       </View>
+
+      {/* Edit Form */}
+      {isEditing && (
+        <View style={styles.editForm}>
+          <TextInput
+            value={editName}
+            onChangeText={setEditName}
+            placeholder="Nom de la liste"
+            placeholderTextColor={colors.muted}
+            style={styles.editInput}
+            maxLength={50}
+            autoFocus
+          />
+          <View style={styles.iconGrid}>
+            {LIST_ICON_OPTIONS.map(({ name, Component }) => (
+              <Pressable
+                key={name}
+                onPress={() => setEditIcon(name)}
+                style={[
+                  styles.iconOption,
+                  editIcon === name && styles.iconOptionSelected,
+                ]}
+              >
+                <Component size={16} color={editIcon === name ? colors.primary : `${colors.dark}B3`} />
+              </Pressable>
+            ))}
+          </View>
+          <Pressable
+            onPress={() => editName.trim() && updateMutation.mutate()}
+            disabled={!editName.trim() || updateMutation.isPending}
+            style={[
+              styles.saveBtn,
+              (!editName.trim() || updateMutation.isPending) && styles.saveBtnDisabled,
+            ]}
+          >
+            <Check size={14} color="#fff" />
+            <Text style={styles.saveBtnText}>
+              {updateMutation.isPending ? '...' : 'Enregistrer'}
+            </Text>
+          </Pressable>
+        </View>
+      )}
 
       {isLoading ? (
         <View style={{ padding: 20 }}>
@@ -172,6 +305,72 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
     marginHorizontal: 16,
+  },
+  headerAction: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: `${colors.dark}08`,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  editForm: {
+    marginHorizontal: 20,
+    marginBottom: 16,
+    padding: 16,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  editInput: {
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: `${colors.dark}15`,
+    backgroundColor: colors.background,
+    fontFamily: 'Satoshi-Medium',
+    fontSize: 14,
+    color: colors.dark,
+  },
+  iconGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginTop: 12,
+  },
+  iconOption: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: colors.background,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 8,
+    marginBottom: 8,
+  },
+  iconOptionSelected: {
+    backgroundColor: `${colors.primary}15`,
+    borderWidth: 2,
+    borderColor: colors.primary,
+  },
+  saveBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 12,
+    paddingVertical: 10,
+    borderRadius: 10,
+    backgroundColor: colors.primary,
+  },
+  saveBtnDisabled: {
+    opacity: 0.5,
+  },
+  saveBtnText: {
+    fontFamily: 'Satoshi-Bold',
+    fontSize: 14,
+    color: '#fff',
+    marginLeft: 6,
   },
   studioCard: {
     backgroundColor: colors.surface,
