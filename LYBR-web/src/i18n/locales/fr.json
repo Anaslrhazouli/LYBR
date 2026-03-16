@@ -794,5 +794,116 @@
       "5": "Ven",
       "6": "Sam"
     }
+  },
+  "landing": {
+    "nav": {
+      "platform": "Plateforme",
+      "solutions": "Solutions",
+      "network": "Réseau",
+      "cta": "Rechercher un studio"
+    },
+    "hero": {
+      "tag": "Plateforme approuvée par +50 Studios indépendants",
+      "title": "La Solution de Réservation Pour Vos Sessions Créatives",
+      "subtitle": "Lybr transforme la gestion de vos sessions. Parcourez, réservez et payez en un clic. Des solutions sur-mesure pour les artistes et les créateurs de toutes envergures.",
+      "cta_discover": "Découvrir les Studios",
+      "cta_host": "Devenir Hôte"
+    },
+    "proof": {
+      "title": "Expertise Prouvée",
+      "subtitle": "Propulsant les meilleurs créatifs de France.",
+      "subtitle2": "Des beatmakers émergents aux labels établis.",
+      "beatmakers": "Beatmakers",
+      "labels": "Labels Indés",
+      "artists": "Artistes",
+      "engineers": "Ingénieurs Pro"
+    },
+    "mockup": {
+      "tag": "Découverte de Studios",
+      "title": "Chaque Détail Compte Avant de Réserver",
+      "description": "Explorez chaque studio en profondeur : photos, équipements disponibles, créneaux horaires, avis vérifiés et tarifs. Toutes les informations pour faire le bon choix, en un coup d'oeil.",
+      "cta": "Explorer les studios"
+    },
+    "showcase": {
+      "tag": "Le Cadre Parfait",
+      "title": "L'Acoustique Idéale à Portée de Clic",
+      "description": "Découvrez des espaces équipés du meilleur matériel. De l'analogique vintage aux consoles numériques de pointe, nous référençons les meilleurs studios pour s'adapter à votre identité sonore.",
+      "cta": "Explorer le Catalogue"
+    },
+    "features": {
+      "tag": "Écosystème LYBR",
+      "title": "Plateforme Intelligente",
+      "subtitle": "Une suite d'outils interconnectés pour fluidifier votre organisation créative."
+    },
+    "mobile": {
+      "title": "Trouvez Votre Studio Idéal, Partout",
+      "description": "Parcourez les meilleurs studios près de chez vous depuis votre mobile. Filtrez par ville, consultez les notes, sauvegardez vos coups de coeur et réservez en quelques secondes.",
+      "search": "Recherche & Filtres",
+      "search_desc": "Trouvez par ville, prix, équipement ou disponibilité.",
+      "ratings": "Avis & Notes Vérifiés",
+      "ratings_desc": "Consultez les retours d'autres artistes avant de réserver.",
+      "favorites": "Favoris & Listes",
+      "favorites_desc": "Sauvegardez vos studios préférés pour y revenir facilement.",
+      "top_rated": "Les mieux notés",
+      "saved": "Ajouté aux favoris",
+      "saved_desc": "Session Room Lyon"
+    },
+    "slots": {
+      "title": "Découpe Intelligente des Créneaux",
+      "description": "Fini les contraintes horaires rigides. Notre système adapte dynamiquement les disponibilités. Si un artiste réserve 4 heures au milieu de la journée, le système préserve et restructure instantanément le temps restant.",
+      "timeline": "Timeline Automatisée",
+      "live": "LIVE",
+      "reserved": "Réservé (4h)",
+      "precision": "Découpe Précise",
+      "no_conflict": "Zéro conflit horaire"
+    },
+    "payments": {
+      "title": "Paiements Sécurisés & Modèle Transparent",
+      "description": "Moteur de transaction blindé par Stripe. Nous garantissons la sécurité des fonds avec un modèle équitable : le host perçoit systématiquement 85% du paiement. Annulations et garanties gérées automatiquement.",
+      "cta": "Découvrir l'écosystème",
+      "stripe": "Stripe Connect",
+      "flow": "Flux Financier Cloud",
+      "secured": "Sécurisé",
+      "host_share": "Gains Hôte (85%)",
+      "platform_fee": "Plateforme 15%",
+      "auto_transfer": "Virement Automatique T+2"
+    },
+    "stats": {
+      "studios": "Studios Référencés",
+      "bookings": "Réservations / Mois",
+      "satisfaction": "Taux de Satisfaction",
+      "cities": "Villes en France"
+    },
+    "how": {
+      "tag": "Comment ça marche",
+      "title": "Réservez en 3 Étapes",
+      "subtitle": "Un processus simplifié pour vous concentrer sur l'essentiel : votre art.",
+      "step1_title": "Explorez",
+      "step1_desc": "Parcourez notre catalogue de studios. Filtrez par ville, équipement, prix et disponibilité.",
+      "step2_title": "Réservez",
+      "step2_desc": "Sélectionnez votre créneau, confirmez et payez en ligne de manière sécurisée via Stripe.",
+      "step3_title": "Créez",
+      "step3_desc": "Présentez-vous au studio, scannez votre QR code et commencez votre session créative."
+    },
+    "cta": {
+      "title": "Prêt à propulser votre art au niveau supérieur ?",
+      "subtitle": "Que vous cherchiez l'acoustique idéale pour votre prochain album ou que vous souhaitiez monétiser votre complexe, la technologie LYBR opère en silence pour vous laisser créer.",
+      "button": "Rechercher un Studio"
+    },
+    "footer": {
+      "rights": "Tous droits réservés.",
+      "platform": "Plateforme",
+      "discover_studios": "Découvrir les studios",
+      "become_host": "Devenir hôte",
+      "how_it_works": "Comment ça marche",
+      "company": "Entreprise",
+      "about": "À propos",
+      "legal": "Mentions légales",
+      "terms": "CGU",
+      "support": "Support",
+      "help": "Centre d'aide",
+      "contact": "Contact",
+      "guide": "Guide de réservation"
+    }
   }
 }

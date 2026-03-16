@@ -63,13 +63,13 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Landing page — logged-in users go to dashboard, guests go to discover */}
+        {/* Landing page — logged-in users go to dashboard, guests see HomePage */}
         <Route
           path="/"
           element={
             user
               ? <Navigate to={user.role === 'host' ? '/my-studios' : '/discover'} replace />
-              : <Navigate to="/discover" replace />
+              : <HomePage />
           }
         />
 

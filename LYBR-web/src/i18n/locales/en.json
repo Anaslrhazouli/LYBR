@@ -794,5 +794,116 @@
       "5": "Fri",
       "6": "Sat"
     }
+  },
+  "landing": {
+    "nav": {
+      "platform": "Platform",
+      "solutions": "Solutions",
+      "network": "Network",
+      "cta": "Find a studio"
+    },
+    "hero": {
+      "tag": "Trusted by 50+ Independent Studios",
+      "title": "The Booking Solution For Your Creative Sessions",
+      "subtitle": "Lybr transforms how you manage sessions. Browse, book, and pay in one click. Tailored solutions for artists and creators of all scales.",
+      "cta_discover": "Discover Studios",
+      "cta_host": "Become a Host"
+    },
+    "proof": {
+      "title": "Proven Expertise",
+      "subtitle": "Powering France's best creative minds.",
+      "subtitle2": "From emerging beatmakers to established labels.",
+      "beatmakers": "Beatmakers",
+      "labels": "Indie Labels",
+      "artists": "Artists",
+      "engineers": "Pro Engineers"
+    },
+    "mockup": {
+      "tag": "Studio Discovery",
+      "title": "Every Detail Matters Before You Book",
+      "description": "Explore each studio in depth: photos, available equipment, time slots, verified reviews, and pricing. All the information you need to make the right choice, at a glance.",
+      "cta": "Explore studios"
+    },
+    "showcase": {
+      "tag": "The Perfect Setting",
+      "title": "Perfect Acoustics at Your Fingertips",
+      "description": "Discover spaces equipped with the finest gear. From vintage analog to cutting-edge digital consoles, we list the best studios to match your sonic identity.",
+      "cta": "Explore the Catalog"
+    },
+    "features": {
+      "tag": "LYBR Ecosystem",
+      "title": "Intelligent Platform",
+      "subtitle": "An interconnected suite of tools to streamline your creative workflow."
+    },
+    "mobile": {
+      "title": "Find Your Perfect Studio, Anywhere",
+      "description": "Browse the best studios near you from your mobile. Filter by city, check ratings, save your favorites, and book in seconds.",
+      "search": "Search & Filters",
+      "search_desc": "Find by city, price, equipment, or availability.",
+      "ratings": "Verified Reviews & Ratings",
+      "ratings_desc": "See feedback from other artists before you book.",
+      "favorites": "Favorites & Lists",
+      "favorites_desc": "Save your favorite studios to come back to them easily.",
+      "top_rated": "Top Rated",
+      "saved": "Added to favorites",
+      "saved_desc": "Session Room Lyon"
+    },
+    "slots": {
+      "title": "Intelligent Slot Splitting",
+      "description": "No more rigid time constraints. Our system dynamically adapts availability. When an artist books 4 hours in the middle of the day, the system instantly preserves and restructures the remaining time.",
+      "timeline": "Automated Timeline",
+      "live": "LIVE",
+      "reserved": "Reserved (4h)",
+      "precision": "Precise Splitting",
+      "no_conflict": "Zero time conflicts"
+    },
+    "payments": {
+      "title": "Secure Payments & Transparent Model",
+      "description": "Transaction engine secured by Stripe. We guarantee fund safety with a fair model: hosts consistently receive 85% of the payment. Cancellations and guarantees handled automatically.",
+      "cta": "Discover the ecosystem",
+      "stripe": "Stripe Connect",
+      "flow": "Cloud Financial Flow",
+      "secured": "Secured",
+      "host_share": "Host Earnings (85%)",
+      "platform_fee": "Platform 15%",
+      "auto_transfer": "Automatic Transfer T+2"
+    },
+    "stats": {
+      "studios": "Listed Studios",
+      "bookings": "Bookings / Month",
+      "satisfaction": "Satisfaction Rate",
+      "cities": "Cities in France"
+    },
+    "how": {
+      "tag": "How it works",
+      "title": "Book in 3 Steps",
+      "subtitle": "A simplified process so you can focus on what matters: your art.",
+      "step1_title": "Explore",
+      "step1_desc": "Browse our studio catalog. Filter by city, equipment, price, and availability.",
+      "step2_title": "Book",
+      "step2_desc": "Select your time slot, confirm, and pay online securely via Stripe.",
+      "step3_title": "Create",
+      "step3_desc": "Show up at the studio, scan your QR code, and start your creative session."
+    },
+    "cta": {
+      "title": "Ready to take your art to the next level?",
+      "subtitle": "Whether you're looking for the perfect acoustics for your next album or want to monetize your studio, LYBR technology works silently so you can create.",
+      "button": "Find a Studio"
+    },
+    "footer": {
+      "rights": "All rights reserved.",
+      "platform": "Platform",
+      "discover_studios": "Discover studios",
+      "become_host": "Become a host",
+      "how_it_works": "How it works",
+      "company": "Company",
+      "about": "About",
+      "legal": "Legal notice",
+      "terms": "Terms of service",
+      "support": "Support",
+      "help": "Help center",
+      "contact": "Contact",
+      "guide": "Booking guide"
+    }
   }
 }
