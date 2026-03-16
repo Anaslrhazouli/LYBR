@@ -409,35 +409,32 @@ export class StudiosService {
   }
 
   async getTopRated() {
+    const landingInclude = {
+      host: {
+        select: { id: true, name: true, avatarUrl: true },
+      },
+      slots: {
+        where: { start: { gte: new Date() }, isBooked: false },
+        select: { id: true },
+      },
+      reviews: {
+        select: { rating: true },
+      },
+      _count: { select: { reviews: true, bookings: true } },
+    };
+
     const rated = await this.prisma.studio.findMany({
       where: { rating: { not: null, gt: 0 } },
       orderBy: { rating: 'desc' },
       take: 8,
-      include: {
-        host: {
-          select: { id: true, name: true, avatarUrl: true },
-        },
-        slots: {
-          where: { start: { gte: new Date() }, isBooked: false },
-          select: { id: true },
-        },
-      },
+      include: landingInclude,
     });
 
-    // Fallback to newest studios if no rated studios exist yet
     if (rated.length === 0) {
       return this.prisma.studio.findMany({
         orderBy: { createdAt: 'desc' },
         take: 8,
-        include: {
-          host: {
-            select: { id: true, name: true, avatarUrl: true },
-          },
-          slots: {
-            where: { start: { gte: new Date() }, isBooked: false },
-            select: { id: true },
-          },
-        },
+        include: landingInclude,
       });
     }
 
@@ -445,6 +442,20 @@ export class StudiosService {
   }
 
   async getRecentlyBooked() {
+    const landingInclude = {
+      host: {
+        select: { id: true, name: true, avatarUrl: true },
+      },
+      slots: {
+        where: { start: { gte: new Date() }, isBooked: false },
+        select: { id: true },
+      },
+      reviews: {
+        select: { rating: true },
+      },
+      _count: { select: { reviews: true, bookings: true } },
+    };
+
     const recentBookings = await this.prisma.booking.findMany({
       orderBy: { createdAt: 'desc' },
       distinct: ['studioId'],
@@ -457,29 +468,13 @@ export class StudiosService {
       return this.prisma.studio.findMany({
         orderBy: { createdAt: 'desc' },
         take: 8,
-        include: {
-          host: {
-            select: { id: true, name: true, avatarUrl: true },
-          },
-          slots: {
-            where: { start: { gte: new Date() }, isBooked: false },
-            select: { id: true },
-          },
-        },
+        include: landingInclude,
       });
     }
 
     const studios = await this.prisma.studio.findMany({
       where: { id: { in: studioIds } },
-      include: {
-        host: {
-          select: { id: true, name: true, avatarUrl: true },
-        },
-        slots: {
-          where: { start: { gte: new Date() }, isBooked: false },
-          select: { id: true },
-        },
-      },
+      include: landingInclude,
     });
 
     // Preserve the booking order

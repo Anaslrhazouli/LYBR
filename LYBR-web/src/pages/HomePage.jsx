@@ -209,40 +209,56 @@ function LandingStudioCard({ studio, t }) {
     : null;
   const reviewCount = studio.reviews?.length || studio._count?.reviews || 0;
   const imageUrl = studio.images?.[0];
+  const city = studio.address?.city || '';
+  const slotsCount = studio.slots?.length || 0;
+
   return (
     <Link to={`/studios/${studio.id}`} className="group block">
-      <div className="relative bg-[var(--landing-surface-raised)] p-[1px] rounded-2xl overflow-hidden">
-        <div className="bg-[var(--landing-card-bg)] rounded-2xl overflow-hidden">
-          <div className="relative h-44 overflow-hidden">
-            {imageUrl ? (
-              <img src={imageUrl} alt={studio.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-            ) : (
-              <div className="w-full h-full bg-[#29235C]/20 flex items-center justify-center">
-                <MusicNote className="w-8 h-8 text-[var(--landing-text-faint)]" />
+      <div className="relative rounded-2xl overflow-hidden bg-[var(--landing-card-bg)] border border-[var(--landing-border)] hover:border-[var(--landing-border-hover)] transition-all duration-300 hover:shadow-[0_8px_40px_rgba(0,0,0,0.25)]">
+        <div className="relative h-52 overflow-hidden">
+          {imageUrl ? (
+            <img src={imageUrl} alt={studio.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+          ) : (
+            <div className="w-full h-full bg-[var(--landing-surface-raised)] flex items-center justify-center">
+              <MusicNote className="w-10 h-10 text-[var(--landing-text-faint)]" />
+            </div>
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+
+          {avgRating && (
+            <div className="absolute top-3 right-3 flex items-center gap-1 bg-white/95 backdrop-blur-sm rounded-full px-2.5 py-1 shadow-md">
+              <Star className="w-3.5 h-3.5 text-amber-400" />
+              <span className="text-xs font-bold text-gray-900">{avgRating}</span>
+              <span className="text-[10px] text-gray-500">({reviewCount})</span>
+            </div>
+          )}
+
+          <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
+            <div className="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-md text-sm font-bold text-white">
+              {studio.priceHour}€{t('landing.studios_section.per_hour')}
+            </div>
+            {slotsCount > 0 && (
+              <div className="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-md text-xs font-medium text-white/90">
+                {slotsCount} {slotsCount === 1 ? 'slot' : 'slots'}
               </div>
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-[var(--landing-bg-alt)] via-transparent to-transparent opacity-60" />
-            <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-[var(--landing-overlay)] backdrop-blur-md border border-[var(--landing-border)] text-sm font-bold text-[var(--landing-text)]">
-              {studio.priceHour}<Euro className="w-3 h-3 inline-block ml-0.5 opacity-60" />{t('landing.studios_section.per_hour')}
-            </div>
           </div>
-          <div className="p-4">
-            <h4 className="font-bold text-[var(--landing-text)] text-sm mb-1 truncate group-hover:text-[#FB350E] transition-colors">{studio.name}</h4>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-[var(--landing-text-muted)] text-xs">
-                <LocationDot className="w-3 h-3" />
-                <span>{studio.city || studio.location?.address || ''}</span>
+        </div>
+
+        <div className="p-4 space-y-2">
+          <h4 className="font-bold text-[var(--landing-text)] text-[15px] truncate group-hover:text-[#FB350E] transition-colors">{studio.name}</h4>
+          <div className="flex items-center justify-between gap-2">
+            {city ? (
+              <div className="flex items-center gap-1.5 text-[var(--landing-text-muted)] text-xs min-w-0">
+                <LocationDot className="w-3 h-3 shrink-0" />
+                <span className="truncate">{city}</span>
               </div>
-              {avgRating ? (
-                <div className="flex items-center gap-1 text-xs">
-                  <Star className="w-3 h-3 text-amber-400" />
-                  <span className="text-[var(--landing-text)] font-medium">{avgRating}</span>
-                  <span className="text-[var(--landing-text-dim)]">({reviewCount})</span>
-                </div>
-              ) : (
-                <span className="text-xs text-[var(--landing-text-dim)]">{t('landing.studios_section.no_reviews')}</span>
-              )}
-            </div>
+            ) : (
+              <div />
+            )}
+            {studio.host?.name && (
+              <span className="text-[11px] text-[var(--landing-text-dim)] truncate shrink-0">{studio.host.name}</span>
+            )}
           </div>
         </div>
       </div>
