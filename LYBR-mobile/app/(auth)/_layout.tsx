@@ -9,7 +9,7 @@ export default function AuthLayout() {
         contentStyle: { backgroundColor: colors.background },
       }}
     >
-      <Stack.Screen name="onboarding" options={{ contentStyle: { backgroundColor: colors.dark } }} />
+      <Stack.Screen name="onboarding" options={{ contentStyle: { backgroundColor: '#08080A' } }} />
       <Stack.Screen name="login" />
       <Stack.Screen name="register" />
     </Stack>

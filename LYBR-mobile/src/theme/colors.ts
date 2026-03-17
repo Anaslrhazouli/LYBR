@@ -32,6 +32,22 @@ export const colors = {
     5: 'rgba(41, 35, 92, 0.05)',
     10: 'rgba(41, 35, 92, 0.1)',
   },
+
+  // Landing page dark theme (matches web HomePage.jsx CSS variables)
+  landing: {
+    bg: '#08080A',
+    text: '#FFFFFF',
+    textMuted: 'rgba(255,255,255,0.45)',
+    textDim: 'rgba(255,255,255,0.30)',
+    textFaint: 'rgba(255,255,255,0.15)',
+    border: 'rgba(255,255,255,0.06)',
+    borderHover: 'rgba(255,255,255,0.12)',
+    surface: 'rgba(255,255,255,0.01)',
+    surfaceRaised: 'rgba(255,255,255,0.04)',
+    cardBg: 'rgba(10,10,14,0.80)',
+    glowPurple: '#29235C',
+    glowRed: '#FB350E',
+  },
 } as const;
 
 export type ColorName = keyof typeof colors;
