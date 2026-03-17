@@ -22,7 +22,9 @@ import Animated, {
   interpolate,
   Extrapolation,
   Easing,
+  type SharedValue,
 } from 'react-native-reanimated';
+import * as Haptics from 'expo-haptics';
 import { colors } from '../../src/theme';
 import { Logo } from '../../src/components/ui';
 import {
@@ -30,7 +32,6 @@ import {
   LocationDot,
   Star,
   Headphones,
-  Shield,
   CreditCard,
   CalendarPlus,
   Check,
@@ -38,14 +39,12 @@ import {
   Microphone,
   RecordVinyl,
   Drum,
-  Lock,
   Bell,
-  ChevronRight,
   ChevronLeft,
   Euro,
   QrCode,
-  Calendar,
   CheckCircle,
+  ChevronRight,
 } from '../../src/components/icons';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
@@ -85,8 +84,8 @@ const PAGES = [
   {
     tagIcon: Star,
     tagText: 'Commencer',
-    headline: 'Votre studio\nvous attend',
-    body: 'Rejoignez la communauté LYBR et donnez vie à votre musique dans les meilleurs studios de France.',
+    headline: 'Votre musique\ncommence ici',
+    body: 'Rejoignez la communauté LYBR et accédez aux meilleurs studios de France, en quelques clics.',
     visual: 'cta' as const,
   },
 ];
@@ -145,6 +144,45 @@ function GlowBackground() {
       <GlowOrb cx="50%" cy="45%" rx="30%" ry="25%" color={L.glowPurple} opacity={0.2} breathing breathDuration={7000} />
       <GlowOrb cx="75%" cy="80%" rx="25%" ry="20%" color={L.glowRed} opacity={0.1} breathing breathDuration={4500} />
     </View>
+  );
+}
+
+// ==========================================================
+// Swipe Hint (animated arrow on first page)
+// ==========================================================
+function SwipeHint({ scrollX }: { scrollX: SharedValue<number> }) {
+  const translateX = useSharedValue(0);
+
+  useEffect(() => {
+    translateX.value = withRepeat(
+      withSequence(
+        withTiming(10, { duration: 800, easing: Easing.inOut(Easing.ease) }),
+        withTiming(0, { duration: 800, easing: Easing.inOut(Easing.ease) }),
+      ),
+      -1,
+      false,
+    );
+  }, []);
+
+  const animStyle = useAnimatedStyle(() => {
+    const opacity = interpolate(
+      scrollX.value,
+      [0, SCREEN_WIDTH * 0.3],
+      [1, 0],
+      Extrapolation.CLAMP,
+    );
+    return {
+      opacity,
+      transform: [{ translateX: translateX.value }],
+      pointerEvents: opacity < 0.1 ? 'none' : 'auto',
+    } as any;
+  });
+
+  return (
+    <Animated.View style={[styles.swipeHint, animStyle]}>
+      <ChevronRight size={12} color={L.textDim} />
+      <ChevronRight size={12} color={L.textMuted} />
+    </Animated.View>
   );
 }
 
@@ -437,7 +475,7 @@ function PageVisual({ type }: { type: typeof PAGES[number]['visual'] }) {
 // ==========================================================
 // Top Bar: Back arrow + segmented progress
 // ==========================================================
-function SegmentedProgress({ scrollX }: { scrollX: Animated.SharedValue<number> }) {
+function SegmentedProgress({ scrollX }: { scrollX: SharedValue<number> }) {
   return (
     <View style={styles.segmentsRow}>
       {PAGES.map((_, i) => (
@@ -447,7 +485,7 @@ function SegmentedProgress({ scrollX }: { scrollX: Animated.SharedValue<number> 
   );
 }
 
-function ProgressSegment({ index, scrollX }: { index: number; scrollX: Animated.SharedValue<number> }) {
+function ProgressSegment({ index, scrollX }: { index: number; scrollX: SharedValue<number> }) {
   const style = useAnimatedStyle(() => {
     const currentPage = scrollX.value / SCREEN_WIDTH;
     // Fully filled if past this page, partially filled if on this page, empty if before
@@ -482,7 +520,7 @@ const PAGE_PROOF: { value: string; label: string }[][] = [
   [{ value: '85%', label: 'Revenus' }, { value: 'T+2j', label: 'Versement' }, { value: '0€', label: 'Commission' }],
 ];
 
-function SocialProofStrip({ scrollX, index }: { scrollX: Animated.SharedValue<number>; index: number }) {
+function SocialProofStrip({ scrollX, index }: { scrollX: SharedValue<number>; index: number }) {
   const inputRange = [
     (index - 1) * SCREEN_WIDTH,
     index * SCREEN_WIDTH,
@@ -511,7 +549,7 @@ function SocialProofStrip({ scrollX, index }: { scrollX: Animated.SharedValue<nu
 // ==========================================================
 // Animated Page Text (crossfades headline+body per page in bottom area)
 // ==========================================================
-function AnimatedPageText({ scrollX, index }: { scrollX: Animated.SharedValue<number>; index: number }) {
+function AnimatedPageText({ scrollX, index }: { scrollX: SharedValue<number>; index: number }) {
   const inputRange = [
     (index - 1) * SCREEN_WIDTH,
     index * SCREEN_WIDTH,
@@ -538,7 +576,7 @@ function AnimatedPageText({ scrollX, index }: { scrollX: Animated.SharedValue<nu
 function OnboardingPage({
   page, index, scrollX,
 }: {
-  page: typeof PAGES[number]; index: number; scrollX: Animated.SharedValue<number>;
+  page: typeof PAGES[number]; index: number; scrollX: SharedValue<number>;
 }) {
   const inputRange = [
     (index - 1) * SCREEN_WIDTH,
@@ -579,21 +617,83 @@ function OnboardingPage({
 // ==========================================================
 // Main Onboarding Screen
 // ==========================================================
+const AUTO_ADVANCE_DELAY = 5000; // 5s idle → auto-advance
+
 export default function OnboardingScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const scrollX = useSharedValue(0);
   const scrollViewRef = useRef<Animated.ScrollView>(null);
+  const lastPageRef = useRef(0);
+  const autoAdvanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const userInteracted = useRef(false);
+
+  const scrollToPage = useCallback((page: number) => {
+    scrollViewRef.current?.scrollTo({ x: page * SCREEN_WIDTH, animated: true });
+  }, []);
+
+  // --- Auto-advance logic ---
+  const resetAutoAdvance = useCallback(() => {
+    if (autoAdvanceTimer.current) clearTimeout(autoAdvanceTimer.current);
+    const currentPage = Math.round(scrollX.value / SCREEN_WIDTH);
+    if (currentPage < PAGE_COUNT - 1) {
+      autoAdvanceTimer.current = setTimeout(() => {
+        const page = Math.round(scrollX.value / SCREEN_WIDTH);
+        if (page < PAGE_COUNT - 1) {
+          scrollToPage(page + 1);
+          // Continue auto-advancing after next page settles
+          setTimeout(resetAutoAdvance, 600);
+        }
+      }, AUTO_ADVANCE_DELAY);
+    }
+  }, [scrollToPage, scrollX]);
+
+  useEffect(() => {
+    resetAutoAdvance();
+    return () => {
+      if (autoAdvanceTimer.current) clearTimeout(autoAdvanceTimer.current);
+    };
+  }, [resetAutoAdvance]);
+
+  // --- Haptic feedback on page change ---
+  const triggerHaptic = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  }, []);
 
   const scrollHandler = useAnimatedScrollHandler({
     onScroll: (event) => {
       scrollX.value = event.contentOffset.x;
     },
+    onBeginDrag: () => {
+      // User touched — pause auto-advance
+    },
   });
 
-  const scrollToPage = useCallback((page: number) => {
-    scrollViewRef.current?.scrollTo({ x: page * SCREEN_WIDTH, animated: true });
-  }, []);
+  // Track page changes for haptics
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const currentPage = Math.round(scrollX.value / SCREEN_WIDTH);
+      if (currentPage !== lastPageRef.current) {
+        lastPageRef.current = currentPage;
+        triggerHaptic();
+        // Reset auto-advance on any page change
+        userInteracted.current = true;
+        resetAutoAdvance();
+      }
+    }, 100);
+    return () => clearInterval(interval);
+  }, [scrollX, triggerHaptic, resetAutoAdvance]);
+
+  // --- Skip button visibility (pages 0-3, fades out on last page) ---
+  const skipStyle = useAnimatedStyle(() => {
+    const opacity = interpolate(
+      scrollX.value,
+      [(PAGE_COUNT - 2) * SCREEN_WIDTH, (PAGE_COUNT - 1) * SCREEN_WIDTH],
+      [1, 0],
+      Extrapolation.CLAMP,
+    );
+    return { opacity, pointerEvents: opacity < 0.1 ? 'none' : 'auto' } as any;
+  });
 
   // Back arrow visibility + width collapse (hidden on first page)
   const backStyle = useAnimatedStyle(() => {
@@ -630,7 +730,7 @@ export default function OnboardingScreen() {
     return { opacity, transform: [{ translateY }] };
   });
 
-  // "Continue" button for pages 1-4
+  // "Continue" button for pages 0-3
   const continueStyle = useAnimatedStyle(() => {
     const opacity = interpolate(
       scrollX.value,
@@ -646,14 +746,17 @@ export default function OnboardingScreen() {
       <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
       <GlowBackground />
 
-      {/* Top bar: back arrow + segmented progress */}
+      {/* Top bar: back arrow + segmented progress + skip */}
       <View style={[styles.topBar, { top: insets.top + 8 }]}>
         <Animated.View style={backStyle}>
           <TouchableOpacity
             style={styles.backButton}
             onPress={() => {
               const currentPage = Math.round(scrollX.value / SCREEN_WIDTH);
-              if (currentPage > 0) scrollToPage(currentPage - 1);
+              if (currentPage > 0) {
+                scrollToPage(currentPage - 1);
+                resetAutoAdvance();
+              }
             }}
             activeOpacity={0.7}
           >
@@ -661,6 +764,23 @@ export default function OnboardingScreen() {
           </TouchableOpacity>
         </Animated.View>
         <SegmentedProgress scrollX={scrollX} />
+        <Animated.View style={[styles.skipWrap, skipStyle]}>
+          <TouchableOpacity
+            onPress={() => {
+              if (autoAdvanceTimer.current) clearTimeout(autoAdvanceTimer.current);
+              scrollToPage(PAGE_COUNT - 1);
+            }}
+            activeOpacity={0.7}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Text style={styles.skipText}>Passer</Text>
+          </TouchableOpacity>
+        </Animated.View>
+      </View>
+
+      {/* Swipe hint on first page */}
+      <View style={[styles.swipeHintContainer, { top: SCREEN_HEIGHT * 0.52 }]} pointerEvents="none">
+        <SwipeHint scrollX={scrollX} />
       </View>
 
       {/* Pages */}
@@ -673,13 +793,17 @@ export default function OnboardingScreen() {
         scrollEventThrottle={16}
         bounces={false}
         style={StyleSheet.absoluteFill}
+        onScrollBeginDrag={() => {
+          userInteracted.current = true;
+          resetAutoAdvance();
+        }}
       >
         {PAGES.map((page, index) => (
           <OnboardingPage key={index} page={page} index={index} scrollX={scrollX} />
         ))}
       </Animated.ScrollView>
 
-      {/* Bottom fixed area — text + stats + button flush to bottom */}
+      {/* Bottom fixed area — text + stats + button */}
       <View style={styles.bottomArea} pointerEvents="box-none">
         {/* Headline + body text (crossfades per page, all 5 pages) */}
         <View style={styles.textOverlapWrap} pointerEvents="none">
@@ -703,7 +827,10 @@ export default function OnboardingScreen() {
               style={styles.continueButton}
               onPress={() => {
                 const currentPage = Math.round(scrollX.value / SCREEN_WIDTH);
-                if (currentPage < PAGE_COUNT - 1) scrollToPage(currentPage + 1);
+                if (currentPage < PAGE_COUNT - 1) {
+                  scrollToPage(currentPage + 1);
+                  resetAutoAdvance();
+                }
               }}
               activeOpacity={0.8}
             >
@@ -770,6 +897,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  skipWrap: {
+    marginLeft: 12,
+  },
+  skipText: {
+    fontFamily: 'Satoshi-Medium',
+    fontSize: 14,
+    color: L.textMuted,
+  },
   segmentsRow: {
     flex: 1,
     flexDirection: 'row',
@@ -785,6 +920,17 @@ const styles = StyleSheet.create({
   segmentFill: {
     height: '100%',
     borderRadius: 2,
+  },
+
+  // --- Swipe hint ---
+  swipeHintContainer: {
+    position: 'absolute',
+    right: 24,
+    zIndex: 15,
+  },
+  swipeHint: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
 
   // --- Page layout ---
